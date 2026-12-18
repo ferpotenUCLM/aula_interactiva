@@ -76,6 +76,7 @@
       const e = E(), red = e.reduced, svg = e.mundo.svg, L = A.cuerpo.L;
       let lumi = null, gatito = null, fin = false;
       try {
+        if (son() && son().precargar) son().precargar('m_kawaii');                         // que la canción esté lista al «¡pop!»
         A.cara(1); A.expr('alegria'); A.di('¿Modo kawaii? ¡Un momentito! ✨', { voz: true }); await A.esperar(1500);
         A.puff(A.x(), 560, '💨', 70); A.fx(['✨', '💖', '⭐'], 8, A.x(), 520);
         await A.cuerpo.tween({ op: 0 }, 350, undefined, A.ok);
@@ -108,11 +109,13 @@
         // el baile
         let baile = 'saltitos', cambio = 0, dicho = 0, parp = 0;
         const tIni = LV.ahora(), MAX = 155000;
+        let oida = false;                                                                   // ¿ha llegado a sonar la canción?
         await new Promise((res, rej) => LV.frame((n) => {
           if (!A.ok()) { rej(new LV.Stop()); return false; }
           if (!lumi.isConnected) { res(); return false; }
           const t = (n - tIni) / 1000;
-          if (parar || fin || n - tIni > MAX || (!son() || !son().activo()) && n - tIni > 40000) { res(); return false; }
+          if (!oida && son() && son().activo() && (son().suena ? son().suena('kawaii') : true)) oida = true;
+          if (parar || fin || n - tIni > MAX || !oida && n - tIni > 40000) { res(); return false; }   // sin música (sin sonido o sin red), baile corto
           if (n > cambio) { baile = red ? 'lado' : pick(BAILES.filter((b) => b !== baile)); cambio = n + 2600 + Math.random() * 1600; }
           const s = Math.sin(t * 6.4), c = Math.cos(t * 6.4);
           P.sube = 0; P.ladea = 0; P.giro = 1; P.dx *= 0.96; P.cab = Math.sin(t * 3.2) * 8;

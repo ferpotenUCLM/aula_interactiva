@@ -80,12 +80,25 @@
   const vivos = new Map();                  // clave → { a, id, canal, vol, objetivo, parar }
   let pendientes = [], ctxDuck = 1, ultCtx = {}, rotulo = null, k0 = 0;
   const url = (id) => `/bienvenida/audio/${id}.mp3`;
+  /* Un <audio> que falló al cargar (servidor ocupado, red que se corta…) queda roto para siempre: cada play() da
+   * NotSupportedError. Por eso uno con error se tira y se crea otro, y se reintenta con espera creciente (2 s, 4 s… 30 s). */
+  const averias = {};                       // id → { n: fallos seguidos, hasta: no reintentar antes de (ms) }
+  const averiado = (id) => !!averias[id] && averias[id].hasta > performance.now();
+  function averia(id, a) {
+    const f = averias[id] || (averias[id] = { n: 0, hasta: 0 });
+    f.n++; f.hasta = performance.now() + Math.min(30000, 1000 * 2 ** Math.min(f.n, 5));
+    if (pistas.get(id) === a) pistas.delete(id);
+    for (const [k, v] of vivos) if (v.a === a) { a.__quiere = false; vivos.delete(k); }
+  }
   function pista(id, nueva) {
-    if (!nueva && pistas.has(id)) return pistas.get(id);
+    if (!nueva && pistas.has(id)) { const a = pistas.get(id); if (!a.error) return a; pistas.delete(id); }
     const a = new Audio(url(id)); a.preload = CAT[id][0] === 'e' ? 'auto' : 'none'; if (!nueva) pistas.set(id, a); return a;
   }
   function tocar(a) {
-    const p = a.play(); if (p && p.catch) p.catch((e) => { if (e && e.name === 'NotAllowedError' && !pendientes.includes(a)) pendientes.push(a); });
+    const p = a.play(); if (p && p.catch) p.catch((e) => {
+      if (e && e.name === 'NotAllowedError') { if (!pendientes.includes(a)) pendientes.push(a); }
+      else if (a.error && a.__id) averia(a.__id, a);           // no se pudo cargar: se rehará y se reintentará luego
+    });
   }
   const desbloquear = () => { const p = pendientes; pendientes = []; p.forEach((a) => { if (a.__quiere) tocar(a); }); };
   ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, desbloquear, true));
@@ -110,9 +123,12 @@
   }
   function arrancar(clave, id, canal, { vol = 1, bucle = false, desde = 0, alAcabar = null, fundido = 600 } = {}) {
     const a = canal === 'e' ? pista(id, true) : pista(id);
-    a.loop = bucle; a.__quiere = true; a.volume = 0;
-    if (desde && isFinite(desde)) { try { a.currentTime = desde; } catch (e) { /* */ } }
+    a.loop = bucle; a.__quiere = true; a.volume = 0; a.__id = id;
+    // la música y el ambiente reutilizan su <audio>: sin «desde» empieza por el principio, no donde se quedó la otra vez
+    if (canal !== 'e') { try { a.currentTime = desde && isFinite(desde) ? desde : 0; } catch (e) { /* */ } }
     a.onended = () => { if (vivos.get(clave) && vivos.get(clave).a === a) { vivos.delete(clave); if (alAcabar) alAcabar(); } };
+    a.onerror = () => averia(id, a);
+    a.onplaying = () => { delete averias[id]; };
     const v = { a, id, canal, vol: CAT[id][1] * vol, objetivo: 1, fundido: Math.max(1, fundido), muere: false };
     vivos.set(clave, v); tocar(a); rotular(id);
     return v;
@@ -131,13 +147,13 @@
     if (quiere) {
       const k = 'm:' + quiere.clave + ':' + quiere.id;
       const v = vivos.get(k);
-      if (!v) arrancar(k, quiere.id, 'm', { vol: quiere.vol || 1, bucle: !!quiere.bucle, desde: quiere.pos || 0, alAcabar: () => { const p = S.reglas.musica.get(quiere.clave); if (p && p.id === quiere.id) { S.reglas.soltarMusica(quiere.clave); if (p.alAcabar) p.alAcabar(); } }, fundido: 900 });
+      if (!v) { if (!averiado(quiere.id)) arrancar(k, quiere.id, 'm', { vol: quiere.vol || 1, bucle: !!quiere.bucle, desde: quiere.pos || 0, alAcabar: () => { const p = S.reglas.musica.get(quiere.clave); if (p && p.id === quiere.id) { S.reglas.soltarMusica(quiere.clave); if (p.alAcabar) p.alAcabar(); } }, fundido: 900 }); }
       else if (v.muere) { v.muere = false; v.objetivo = 1; v.__quiere = true; if (v.a.paused) tocar(v.a); }
     }
     cartelSuena(quiere && quiere.clave === 'radio' ? quiere.id : null);   // ♪ solo cuando de verdad suena la radio
     // ambiente: solo si se ve la habitación
     vivos.forEach((v, k) => { if (v.canal === 'a' && (!S.on || !c.visible || !S.reglas.ambiente.has(v.id)) && !v.muere) apagar(k, 1200); });
-    if (S.on && c.visible) S.reglas.ambiente.forEach((id) => { const k = 'a:' + id; if (!vivos.has(k) || vivos.get(k).muere) { if (vivos.has(k)) { const v = vivos.get(k); v.muere = false; v.objetivo = 1; } else arrancar(k, id, 'a', { bucle: true, fundido: 1500 }); } });
+    if (S.on && c.visible) S.reglas.ambiente.forEach((id) => { const k = 'a:' + id; if (!vivos.has(k) || vivos.get(k).muere) { if (vivos.has(k)) { const v = vivos.get(k); v.muere = false; v.objetivo = 1; } else if (!averiado(id)) arrancar(k, id, 'a', { bucle: true, fundido: 1500 }); } });
     if (!S.on || !c.visible) vivos.forEach((v, k) => { if (v.canal === 'e' && !v.muere) apagar(k, 300); });
     // fundidos y volumen final
     const paso = 50;
@@ -212,6 +228,15 @@
     /** Pide una música con su prioridad. clave: quién la pide (una petición por clave). */
     musica(clave, id, op = {}) { if (!CAT[id] || CAT[id][0] !== 'm') return false; S.reglas.pedirMusica(clave, id, op.prio, { vol: op.vol, bucle: !!op.bucle, alAcabar: op.alAcabar }); return true; },
     soltar(clave) { S.reglas.soltarMusica(clave); },
+    /** Empieza a descargar una música que va a hacer falta enseguida (así suena a tiempo y no segundos tarde). */
+    precargar(id) {
+      if (!S.on || !CAT[id] || CAT[id][0] === 'e' || averiado(id)) return false;
+      const a = pista(id); if (a.preload === 'auto') return true;
+      a.preload = 'auto'; if (a.paused && a.readyState === 0) { try { a.load(); } catch (e) { /* */ } }
+      return true;
+    },
+    /** ¿Está sonando de verdad la música que pidió esta clave? (no solo pedida: cargada y en marcha) */
+    suena(clave) { for (const [k, v] of vivos) if (k.startsWith('m:' + clave + ':') && !v.muere && !v.a.paused) return true; return false; },
     /** La radio (spec 038b): una canción por cada vez que se enciende. Suena como mínimo 1 minuto aunque se apague
      *  antes; si al minuto le queda poco, acaba la canción. Al terminar, la radio se apaga sola. */
     radio(on) {
