@@ -5,7 +5,7 @@ La sesión graba el micrófono (o la pestaña, o ambos) en ciclos de 10 s. Cada 
 ```mermaid
 flowchart LR
   A["MediaRecorder<br/>10 s de audio + WAV"] --> B["POST /transcribe<br/>Whisper (Groq)"]
-  B --> C{"¿Quién habla?<br/>MFCC + coseno"}
+  B --> C{"¿Quién habla?<br/>CAM++ · MFCC de respaldo"}
   C --> D["Línea de tiempo"]
   D --> E["Móviles<br/>SSE con PIN"]
   F["Captura de pizarra<br/>a mano o cada 60 s"] --> G["Visión / OCR"] --> D
@@ -16,7 +16,10 @@ Cada fragmento de audio viaja con una copia en WAV para calcular la huella de vo
 
 ## Cómo se identifica a quien habla
 
-Sin redes neuronales: el servidor calcula coeficientes **MFCC** con numpy y scipy, los resume en una huella por persona (6 s de voz al inscribirla) y compara cada fragmento por **similitud coseno**.
+En dos capas:
+
+1. **Huella neuronal sin inscripción** (`lumi_hablantes.py`): detector de voz por energía, huellas **CAM++** (ONNX, 512 dimensiones) cada 0,75 s, agrupación jerárquica por coseno y memoria de sesión entre fragmentos. Las marcas de tiempo por palabra de Whisper reparten el texto entre turnos. Nadie tiene que presentarse antes. Detalle completo en la [wiki de diarización](../wiki-diarizacion.html).
+2. **Respaldo MFCC** (`diarization.py`), si el modelo no está o falla: el servidor calcula coeficientes **MFCC** con numpy y scipy, los resume en una huella por persona (6 s de voz al inscribirla) y compara cada fragmento por **similitud coseno**.
 
 - Solo atribuye el fragmento si la mejor coincidencia supera el umbral (**0,80** por defecto, ajustable en el panel)…
 - …y le saca al menos **0,06** a la segunda. Si dos voces se parecen, prefiere decir «sin identificar» antes que equivocarse.

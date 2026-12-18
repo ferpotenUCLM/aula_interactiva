@@ -39,6 +39,8 @@ header.hero .lead{color:#cfd3ff}
 nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav.toc ul{display:flex;gap:6px;list-style:none;margin:0 auto;padding:10px max(5vw,16px);overflow-x:auto;max-width:1280px}
 nav.toc a{flex:none;display:inline-block;padding:9px 14px;border-radius:999px;text-decoration:none;color:var(--ink);font-size:15px;min-height:44px;line-height:26px}
+nav.toc li{flex:none}
+nav.toc a{white-space:nowrap}
 nav.toc a:hover{background:var(--band)}
 @media(max-width:900px){nav.toc{position:static}}
 section:nth-of-type(even){background:var(--band)}
@@ -89,10 +91,10 @@ footer a{color:#fff}
       <h1>Aula Inclusiva PRO</h1>
       <p class="lead">Una aplicación web que escucha la clase, lee la pizarra y reconoce quién habla, y lo convierte en subtítulos, resúmenes adaptados y material de estudio. La nube es lo primero; el ordenador del profesor es el respaldo cuando la nube falla.</p>
       <div class="nums" aria-label="El proyecto en cifras">
-        <div><b>42</b><span>módulos Python</span></div>
+        <div><b>43</b><span>módulos Python</span></div>
         <div><b>61</b><span>scripts del navegador</span></div>
         <div><b>168</b><span>rutas HTTP</span></div>
-        <div><b>360+</b><span>pruebas automáticas</span></div>
+        <div><b>385</b><span>pruebas automáticas</span></div>
       </div>
     </div>
     <figure style="margin:0">
@@ -142,6 +144,9 @@ footer a{color:#fff}
     <li><a href="#pruebas">Pruebas</a></li>
     <li><a href="#despliegue">Despliegue</a></li>
     <li><a href="#limites">Limitaciones</a></li>
+    <li><a href="wiki-diarizacion.html">Wiki: diarización</a></li>
+    <li><a href="wiki-lumi.html">Wiki: Lumi</a></li>
+    <li><a href="wiki-michi.html">Wiki: Michi</a></li>
   </ul>
 </nav>
 
@@ -164,7 +169,7 @@ footer a{color:#fff}
       <text x="40" y="170" font-size="18" font-weight="700">Servidor · FastAPI + uvicorn (Python 3.11+)</text>
       <g font-size="13">
        <rect x="40" y="186" width="140" height="56" rx="10" fill="var(--band)"/><text x="110" y="210" text-anchor="middle" font-weight="700">Escudo</text><text x="110" y="228" text-anchor="middle">origen · tamaño</text>
-       <rect x="196" y="186" width="140" height="56" rx="10" fill="var(--band)"/><text x="266" y="210" text-anchor="middle" font-weight="700">Transcripción</text><text x="266" y="228" text-anchor="middle">diarización MFCC</text>
+       <rect x="196" y="186" width="140" height="56" rx="10" fill="var(--band)"/><text x="266" y="210" text-anchor="middle" font-weight="700">Transcripción</text><text x="266" y="228" text-anchor="middle">diarización CAM++</text>
        <rect x="352" y="186" width="140" height="56" rx="10" fill="var(--band)"/><text x="422" y="210" text-anchor="middle" font-weight="700">Fusión</text><text x="422" y="228" text-anchor="middle">resumen · 5 modos</text>
        <rect x="508" y="186" width="140" height="56" rx="10" fill="var(--band)"/><text x="578" y="210" text-anchor="middle" font-weight="700">En vivo</text><text x="578" y="228" text-anchor="middle">PIN · SSE · QR</text>
        <rect x="664" y="186" width="140" height="56" rx="10" fill="var(--band)"/><text x="734" y="210" text-anchor="middle" font-weight="700">Lumi</text><text x="734" y="228" text-anchor="middle">chat · voz · memoria</text>
@@ -211,7 +216,7 @@ footer a{color:#fff}
      <g font-size="13" fill="currentColor">
       <rect x="10" y="40" width="160" height="90" rx="12" fill="var(--indigo)"/><text x="90" y="74" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">MediaRecorder</text><text x="90" y="96" text-anchor="middle" fill="#e6e8ff">10 s de audio</text><text x="90" y="114" text-anchor="middle" fill="#e6e8ff">+ WAV para la voz</text>
       <rect x="220" y="40" width="180" height="90" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><text x="310" y="72" text-anchor="middle" font-size="15" font-weight="700">POST /transcribe</text><text x="310" y="94" text-anchor="middle">Whisper large v3</text><text x="310" y="112" text-anchor="middle">filtro de alucinaciones</text>
-      <rect x="450" y="40" width="170" height="90" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><text x="535" y="72" text-anchor="middle" font-size="15" font-weight="700">¿Quién habla?</text><text x="535" y="94" text-anchor="middle">MFCC + coseno</text><text x="535" y="112" text-anchor="middle">umbral 0,80 · margen 0,06</text>
+      <rect x="450" y="40" width="170" height="90" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><text x="535" y="72" text-anchor="middle" font-size="15" font-weight="700">¿Quién habla?</text><text x="535" y="94" text-anchor="middle">CAM++ + agrupación</text><text x="535" y="112" text-anchor="middle">MFCC de respaldo</text>
       <rect x="670" y="40" width="150" height="90" rx="12" fill="var(--sol)"/><text x="745" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#1b1d33">Línea de tiempo</text><text x="745" y="102" text-anchor="middle" fill="#1b1d33">texto + hablante</text>
       <rect x="860" y="40" width="130" height="90" rx="12" fill="var(--menta)"/><text x="925" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">Móviles</text><text x="925" y="102" text-anchor="middle" fill="#fff">SSE con PIN</text>
       <line x1="170" y1="85" x2="216" y2="85" stroke="currentColor" stroke-width="2" marker-end="url(#fd)"/>
@@ -234,7 +239,12 @@ footer a{color:#fff}
    <figcaption>Cada fragmento de audio viaja con una copia en WAV para calcular la huella de voz. Si Lumi está hablando durante un ciclo, ese ciclo se descarta para que su voz no se mezcle con la clase.</figcaption>
   </figure>
   <h3>Cómo se identifica a quien habla</h3>
-  <p>Sin redes neuronales: el servidor calcula coeficientes MFCC con numpy y scipy, los resume en una huella por persona y compara cada fragmento por similitud coseno. Solo atribuye el fragmento si la mejor coincidencia supera el umbral (0,80 por defecto, ajustable) y le saca al menos 0,06 a la segunda: si dos voces se parecen, prefiere decir «sin identificar» antes que equivocarse.</p>
+  <p>En dos capas, y la segunda es la de siempre:</p>
+  <ul>
+   <li><strong>Huella neuronal sin inscripción</strong> (<code>lumi_hablantes.py</code>): un detector de voz por energía corta el fragmento en tramos, un modelo CAM++ en ONNX (29 MB, en la CPU) saca una huella de 512 números por cada ventana de 1,5 s, y una agrupación jerárquica por coseno decide cuántas voces hay. Una memoria de sesión reconoce a «Hablante 1» en el fragmento siguiente, y las marcas de tiempo por palabra de Whisper reparten el texto entre los turnos. No hace falta que nadie se presente: con 7 voces de prueba acertó el 100 % de los turnos, y el 92,6 % con ruido a 10 dB.</li>
+   <li><strong>Huella MFCC de respaldo</strong> (<code>diarization.py</code>): si el modelo no está descargado (por ejemplo en Codespaces) o falla, el servidor calcula coeficientes MFCC con numpy y scipy, y compara cada fragmento con las personas inscritas por similitud coseno. Solo atribuye si la mejor coincidencia supera el umbral (0,80 por defecto, ajustable) y le saca al menos 0,06 a la segunda: si dos voces se parecen, prefiere decir «sin identificar» antes que equivocarse.</li>
+  </ul>
+  <p>La diarización corre en paralelo a la transcripción: no retrasa los subtítulos, y si falla, el fragmento sale entero como antes. Todo, con cifras y fórmulas, en la <a href="wiki-diarizacion.html">wiki de diarización</a>.</p>
   <h3>Resumen que nunca supera el límite de Groq</h3>
   <p>El plan gratuito limita los tokens por minuto. Antes de pedir el resumen, <code>lumi_fusion.py</code> compacta en local sin perder información (frases repetidas, fragmentos seguidos de la misma persona, capturas casi iguales). Si aún no cabe, selecciona las frases más representativas con TextRank, y solo en último caso resume por partes.</p>
  </div>
@@ -306,7 +316,8 @@ footer a{color:#fff}
    <li><div><strong>Memoria.</strong> Recuerda a las personas y lo repasado; lo privado nunca se envía al chat general ni a Groq.</div></li>
    <li><div><strong>Caja negra.</strong> Cada tarea interrumpida y cada despertar quedan anotados con su causa: <code>LumiVida.cajaNegra()</code> en la consola.</div></li>
   </ol>
-  <p>Los juegos de la casa (doble toque en un objeto) usan MediaPipe en un Web Worker para manos, cara y cuerpo, y siempre se pueden jugar también con el dedo, el ratón o el teclado. La cámara no guarda imágenes y nunca se enciende sin un aviso visible.</p>
+  <p>Los juegos de la casa (doble toque en un objeto) usan MediaPipe en un Web Worker para manos, cara y cuerpo, y siempre se pueden jugar también con el dedo, el ratón o el teclado. El detector mide la luz y realza la imagen con poca luz o a contraluz. La cámara no guarda imágenes y nunca se enciende sin un aviso visible.</p>
+  <p class="note">Su cerebro completo (necesidades, IA de utilidad, hábitos, creencias, sueños, idioma, diálogo) está en <a href="wiki-lumi.html">Lumi, diseccionada</a>, y el de su gato en <a href="wiki-michi.html">Michi, diseccionado</a>.</p>
  </div>
 </section>
 
@@ -377,7 +388,7 @@ footer a{color:#fff}
 <section id="pruebas" class="band" aria-labelledby="h-pru">
  <div class="in">
   <h2 id="h-pru">Pruebas y calidad</h2>
-  <p>Más de 360 pruebas con pytest en 46 ficheros: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales, rendimiento y la vida de Lumi (con simulaciones de varios días que comparan el comportamiento con y sin el paquete de scripts). En una copia limpia del repositorio, sin datos ni clave, pasan 355 y se saltan 6 que necesitan modelos descargados.</p>
+  <p>385 pruebas con pytest: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales, rendimiento y la vida de Lumi (con simulaciones de varios días que comparan el comportamiento con y sin el paquete de scripts). En una copia limpia del repositorio, sin datos ni clave, se saltan las que necesitan modelos descargados.</p>
   <pre><code>python -m pytest tests -q</code></pre>
  </div>
 </section>

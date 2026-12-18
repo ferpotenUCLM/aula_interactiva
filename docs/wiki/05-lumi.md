@@ -23,6 +23,8 @@ stateDiagram-v2
 
 Los juegos de la casa (doble toque en un objeto) usan **MediaPipe en un Web Worker** para manos, cara y cuerpo, y siempre se pueden jugar también con el dedo, el ratón o el teclado. La cámara **no guarda imágenes** y nunca se enciende sin un aviso visible.
 
+Para ir a fondo: [Lumi, diseccionada](../wiki-lumi.html) y [Michi, diseccionado](../wiki-michi.html).
+
 ---
 
 [← Anterior](04-modulos.md) · [Inicio](README.md) · [Siguiente →](06-seguridad-y-privacidad.md)

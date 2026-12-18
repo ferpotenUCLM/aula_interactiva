@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiki · ¿Quién habla? La diarización de Aula Inclusiva PRO</title>
+<meta name="description" content="Cómo Aula Inclusiva PRO separa las voces de una clase sin conocer a nadie antes: explicado desde cero hasta el último umbral.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wikis.css">
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="hero band">
+ <div class="in">
+  <p class="migas"><a href="index.html">Aula Inclusiva PRO</a> · <a href="wiki.html">Wiki técnica</a> · Diarización</p>
+  <span class="tag">Wiki a fondo · Diarización</span>
+  <h1>¿Quién habla?</h1>
+  <p class="lead">Cómo la pestaña Aula separa las voces de una clase sin conocer a nadie antes: cuántas personas hablan, cuándo habla cada una, quién dijo cada frase y si es la misma voz que hace diez minutos. Explicado desde cero hasta el último umbral.</p>
+  <div class="nums" aria-label="La diarización en cifras">
+   <div><b>29 MB</b><span>red neuronal de huellas (CAM++)</span></div>
+   <div><b>512</b><span>números por huella de voz</span></div>
+   <div><b>0,2–0,7 s</b><span>por trozo de 10 s, a la vez que se transcribe</span></div>
+   <div><b>0</b><span>segundos de audio guardados</span></div>
+  </div>
+ </div>
+</header>
+
+<div class="barra">
+ <div class="in">
+  <nav aria-label="Índice de la página">
+   <ul>
+    <li><a href="#cero">Desde cero</a></li>
+    <li><a href="#uso">En el Aula</a></li>
+    <li><a href="#historia">Tres generaciones</a></li>
+    <li><a href="#tuberia">La tubería</a></li>
+    <li><a href="#huella">La huella</a></li>
+    <li><a href="#agrupar">Agrupar</a></li>
+    <li><a href="#memoria">Memoria</a></li>
+    <li><a href="#texto">Repartir el texto</a></li>
+    <li><a href="#capas">Respaldo</a></li>
+    <li><a href="#calibracion">Calibración</a></li>
+    <li><a href="#api">API</a></li>
+    <li><a href="#limites">Límites</a></li>
+    <li><a href="#tripas">Las tripas</a></li>
+    <li><a href="#glosario">Glosario</a></li>
+   </ul>
+  </nav>
+  <fieldset class="prof">
+   <legend>Leer hasta:</legend>
+   <label><input type="radio" name="prof" value="1"> 1 · Desde cero</label>
+   <label><input type="radio" name="prof" value="2"> 2 · Cómo funciona</label>
+   <label><input type="radio" name="prof" value="3"> 3 · Técnico</label>
+   <label><input type="radio" name="prof" value="4" checked> 4 · Las tripas</label>
+  </fieldset>
+  <p id="aviso-nivel" class="oculto-nivel" aria-live="polite"></p>
+ </div>
+</div>
+
+<main id="contenido">
+
+<section id="cero" class="band" aria-labelledby="h-cero">
+ <div class="in">
+  <h2 id="h-cero">Desde cero: qué es «diarizar»</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Imagina que grabas una clase con el móvil y luego lees la transcripción. Está todo el texto, pero en un solo bloque: no sabes qué dijo la profesora y qué preguntó el alumno de la segunda fila. <b>Diarizar</b> es responder a la pregunta <i>«¿quién habló, y cuándo?»</i>. El nombre viene de «diario»: llevar un registro de quién toma la palabra.</p>
+   <p>Para una persona sorda o con hipoacusia esto no es un detalle: sin saber quién habla, una conversación de tres personas se convierte en un monólogo imposible de seguir. Por eso la pestaña Aula pone cada frase con su hablante, con un color y un icono propios.</p>
+   <div class="cols">
+    <div class="card"><div class="big" aria-hidden="true">🫆</div><h3>Una huella de la voz</h3><p>Cada voz tiene un «timbre» propio, igual que cada dedo tiene su huella. La app no guarda tu voz: guarda una lista de 512 números que la resume. Con esa lista no se puede reconstruir lo que dijiste.</p></div>
+    <div class="card"><div class="big" aria-hidden="true">🧦</div><h3>Ordenar calcetines</h3><p>Separar hablantes es como emparejar calcetines sin saber cuántos pares hay: juntas los que se parecen y, si uno no se parece a ninguno, es de un par nuevo.</p></div>
+    <div class="card"><div class="big" aria-hidden="true">🗂️</div><h3>Sin presentaciones</h3><p>No hace falta que nadie diga su nombre ni grabe una muestra antes. La primera voz es «Hablante 1», la siguiente distinta, «Hablante 2», y así toda la clase.</p></div>
+   </div>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>Los sistemas de diarización modernos (pyannote, NVIDIA NeMo, WhisperX…) siguen casi siempre la misma receta, y la de Aula Inclusiva PRO también:</p>
+   <ol class="steps">
+    <li><span><b>Detectar la voz</b> (VAD): dónde hay alguien hablando y dónde hay silencio o ruido.</span></li>
+    <li><span><b>Sacar huellas</b> (<i>embeddings</i>) de trocitos cortos de voz con una red neuronal entrenada para distinguir personas.</span></li>
+    <li><span><b>Agrupar</b> (<i>clustering</i>) las huellas que se parecen: cada grupo es una persona.</span></li>
+    <li><span><b>Unir</b> lo que se dijo (la transcripción, con el tiempo de cada palabra) con quién lo dijo.</span></li>
+   </ol>
+   <p>La diferencia está en los detalles: aquí todo corre en el ordenador del profesor, en trozos de 10 segundos y mientras la clase sigue, sin tarjeta gráfica y sin mandar el audio a nadie para esta parte.</p>
+  </div>
+ </div>
+</section>
+
+<section id="uso" class="band" aria-labelledby="h-uso">
+ <div class="in">
+  <h2 id="h-uso">En la pestaña Aula: lo que ves</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <ol class="steps">
+    <li><span>Deja marcada la casilla <b>«Identificar hablantes»</b> (viene marcada) y pulsa <b>▶️ Iniciar sesión</b>.</span></li>
+    <li><span>Cada 10 segundos aparece lo que se ha dicho. Si en esos 10 segundos hablaron dos personas, salen <b>dos entradas</b>, una por persona: «🗣️ Hablante 1» y «💬 Hablante 2».</span></li>
+    <li><span>La misma voz conserva su nombre durante toda la clase: si Hablante 1 vuelve a hablar a los 20 minutos, sigue siendo Hablante 1.</span></li>
+    <li><span>Si quieres nombres de verdad, usa <b>🎙️ Inscribir voz</b> (unos segundos de muestra). A partir de ahí, en vez de «Hablante 1» pone «Marta».</span></li>
+    <li><span>Si emites la clase con <b>📡 En vivo</b>, los móviles reciben una línea por persona, con su nombre. La exportación, el archivo y el resumen también lo llevan.</span></li>
+   </ol>
+   <p class="note aviso"><b>Consejo:</b> si inscribiste a alguien antes de esta versión, vuelve a inscribirle. Así se guarda también su huella neuronal y su nombre será mucho más fiable (ver <a href="#memoria">Memoria</a>).</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>Con una clase nueva (<i>sesión</i>) las voces anónimas empiezan de cero: «Hablante 1» de ayer no tiene por qué ser «Hablante 1» de hoy. Es a propósito: no se guarda nada de las voces anónimas fuera de la memoria del servidor, y se olvidan al reiniciarlo.</p>
+   <p>La identificación no retrasa los subtítulos: se calcula <b>a la vez</b> que Groq (o Whisper local) transcribe, y casi siempre termina antes.</p>
+  </div>
+ </div>
+</section>
+
+<section id="historia" class="band" aria-labelledby="h-hist">
+ <div class="in">
+  <h2 id="h-hist">Tres generaciones de «¿quién habla?»</h2>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>La app no empezó con redes neuronales. Cada generación sigue dentro, como respaldo de la siguiente.</p>
+   <div class="tabla"><table>
+    <thead><tr><th>Generación</th><th>Huella</th><th>¿Hace falta inscribirse?</th><th>Por trozo de 10 s</th><th>Hoy</th></tr></thead>
+    <tbody>
+     <tr><td>v1 · MFCC</td><td>Media de 13 coeficientes MFCC (con c0)</td><td>Sí</td><td>Un hablante</td><td>Retirada: c0 (la energía) dominaba y todas las voces se parecían</td></tr>
+     <tr><td>v4 · MFCC centrada</td><td>Media de c1…c12, centrada y normalizada</td><td>Sí</td><td>Un hablante, solo entre inscritos</td><td>Respaldo si falta la red neuronal, y para inscritos antiguos</td></tr>
+     <tr><td>v5 · CAM++ (spec 049)</td><td>Red neuronal, 512 números por ventana de 1,5 s</td><td>No</td><td>Varios hablantes, con su texto</td><td>Lo principal</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>La v4 (<code>app/diarization.py</code>) calcula MFCC a mano con numpy/scipy: ventanas de 25 ms cada 10 ms, preénfasis 0,97, ventana de Hamming, FFT de 512 puntos, 40 filtros mel de 20 a 7600 Hz, logaritmo y DCT-II ortonormal. Se queda con c1…c12 (sin c0), los promedia en el tiempo, centra el vector y lo normaliza a longitud 1. Compara por coseno: atribuye el trozo si el mejor supera el umbral (0,80 por defecto, ajustable en la app) y le saca 0,06 al segundo.</p>
+   <p>Su límite es de fondo: la <b>media</b> de los MFCC describe sobre todo el canal (micrófono, sala) y el tono medio, no la identidad. Dos personas distintas con el mismo micro se parecen más que una misma persona con dos micros. Por eso solo se usaba con inscritos y un hablante por trozo.</p>
+  </div>
+ </div>
+</section>
+
+<section id="tuberia" class="band" aria-labelledby="h-tub">
+ <div class="in">
+  <h2 id="h-tub">La tubería, paso a paso</h2>
+  <figure>
+   <div class="scroll">
+   <svg class="dia" viewBox="0 0 1040 330" role="img" aria-labelledby="t-tub d-tub">
+    <title id="t-tub">Tubería de la diarización</title>
+    <desc id="d-tub">El navegador envía el audio comprimido y una copia WAV. El audio comprimido va al transcriptor, que devuelve texto y tiempos por palabra. A la vez, el WAV pasa por la detección de voz, el corte en ventanas, el banco de filtros mel, la red CAM++, la agrupación y la memoria de la sesión. Al final se reparte el texto entre los turnos y salen las entradas.</desc>
+    <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+    <g font-size="14" text-anchor="middle">
+     <rect x="10" y="125" width="120" height="80" rx="12" fill="var(--indigo)"/><text x="70" y="160" fill="#fff" font-weight="700" style="fill:#fff">Navegador</text><text x="70" y="180" style="fill:#fff" font-size="12">webm + WAV</text>
+     <rect x="180" y="20" width="170" height="70" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><text x="265" y="50" font-weight="700">Transcribir</text><text x="265" y="70" font-size="12">Groq · OVH · Whisper local</text>
+     <rect x="180" y="230" width="120" height="70" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><text x="240" y="260" font-weight="700">VAD</text><text x="240" y="280" font-size="12">energía 30 ms</text>
+     <rect x="330" y="230" width="120" height="70" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><text x="390" y="260" font-weight="700">Ventanas</text><text x="390" y="280" font-size="12">1,5 s cada 0,75 s</text>
+     <rect x="480" y="230" width="120" height="70" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><text x="540" y="260" font-weight="700">Fbank</text><text x="540" y="280" font-size="12">80 bandas mel</text>
+     <rect x="630" y="230" width="120" height="70" rx="12" fill="var(--sol)"/><text x="690" y="260" font-weight="700" style="fill:#1b1d33">CAM++</text><text x="690" y="280" font-size="12" style="fill:#1b1d33">512 números</text>
+     <rect x="780" y="230" width="120" height="70" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><text x="840" y="260" font-weight="700">Agrupar</text><text x="840" y="280" font-size="12">coseno ≥ 0,48</text>
+     <rect x="780" y="125" width="120" height="70" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><text x="840" y="155" font-weight="700">Memoria</text><text x="840" y="175" font-size="12">de la sesión · 0,62</text>
+     <rect x="780" y="20" width="120" height="70" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><text x="840" y="50" font-weight="700">Repartir</text><text x="840" y="70" font-size="12">palabra a palabra</text>
+     <rect x="935" y="20" width="95" height="70" rx="12" fill="var(--menta)"/><text x="982" y="50" font-weight="700" style="fill:#10223a">Entradas</text><text x="982" y="70" font-size="12" style="fill:#10223a">y emisión</text>
+    </g>
+    <g stroke="currentColor" stroke-width="2.5" fill="none">
+     <path d="M130 150 L178 70" marker-end="url(#fl)"/>
+     <path d="M130 185 L178 255" marker-end="url(#fl)"/>
+     <path d="M300 265 L328 265" marker-end="url(#fl)"/>
+     <path d="M450 265 L478 265" marker-end="url(#fl)"/>
+     <path d="M600 265 L628 265" marker-end="url(#fl)"/>
+     <path d="M750 265 L778 265" marker-end="url(#fl)"/>
+     <path d="M840 230 L840 197" marker-end="url(#fl)"/>
+     <path d="M840 125 L840 92" marker-end="url(#fl)"/>
+     <path d="M350 55 L778 55" marker-end="url(#fl)" stroke-dasharray="7 5"/>
+     <path d="M900 55 L933 55" marker-end="url(#fl)"/>
+    </g>
+    <text x="560" y="45" font-size="13" text-anchor="middle">texto + tiempo de cada palabra</text>
+    <text x="520" y="215" font-size="13" text-anchor="middle">en paralelo, en este ordenador (2 hilos)</text>
+   </svg>
+   </div>
+   <figcaption>Arriba, lo que se dijo; abajo, quién lo dijo. Las dos ramas corren a la vez y se juntan al final. Si la rama de abajo falla, la de arriba sigue sola: es la transcripción de siempre.</figcaption>
+  </figure>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <ol class="steps">
+    <li><span><b>El navegador graba 10 s</b> y manda dos cosas: el audio comprimido (webm, para el transcriptor) y una copia en WAV sin comprimir (para las huellas). La copia solo se manda si «Identificar hablantes» está marcada.</span></li>
+    <li><span><b>Filtro de silencio.</b> Si el trozo es silencio o ruido constante, ni se transcribe (ahorra cupo y evita los «Gracias.» inventados de Whisper).</span></li>
+    <li><span><b>Dos tareas a la vez:</b> transcribir (con el tiempo de cada palabra) y averiguar quién habla.</span></li>
+    <li><span><b>Quién habla:</b> se buscan los tramos con voz, se cortan en ventanas solapadas de 1,5 s, cada ventana da una huella y las huellas se agrupan. Cada grupo se compara con las voces ya oídas en la clase.</span></li>
+    <li><span><b>Unir:</b> cada palabra va a quien hablaba en ese instante. Salen tantas entradas como turnos.</span></li>
+   </ol>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>En <code>POST /transcribe</code> (<code>app/routes.py</code>) la diarización se lanza con <code>asyncio.ensure_future(run_in_threadpool(_diarizar, …))</code> justo antes de <code>await _transcribir(…)</code>: la red y la CPU trabajan solapadas y el bucle de eventos de FastAPI nunca se bloquea. Si la transcripción lanza una excepción, la tarea se cancela. Si la diarización falla, se registra en consola y se sigue con lo de siempre.</p>
+   <p>La sesión ONNX se crea una vez, perezosamente y con cerrojo, con <code>intra_op_num_threads = 2</code> e <code>inter_op_num_threads = 1</code>: deja núcleos libres para Whisper local, el servidor y el navegador.</p>
+  </div>
+ </div>
+</section>
+
+<section id="huella" class="band" aria-labelledby="h-hue">
+ <div class="in">
+  <h2 id="h-hue">La huella neuronal: CAM++</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Piensa en un mapa enorme donde cada voz del mundo es un punto. Las voces de la misma persona caen juntas; las de personas distintas, lejos. La red neuronal es la que sabe colocar un trocito de voz en ese mapa. La «huella» son las coordenadas del punto: 512 números en vez de 2, porque el mapa tiene 512 dimensiones.</p>
+   <p>Para saber si dos trocitos son de la misma persona, se mira el <b>ángulo</b> entre sus flechas desde el centro del mapa: si apuntan casi igual, es la misma voz.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>La red se llama <b>CAM++</b> y la publicó el proyecto WeSpeaker, entrenada con VoxCeleb (miles de famosos hablando en entrevistas de YouTube). Pesa 29 MB, es libre (Apache-2.0) y corre en el procesador con ONNX Runtime, que la app ya usaba para otras cosas. No hubo que instalar nada nuevo: solo descargar el archivo del modelo.</p>
+   <p>Aunque se entrenó sobre todo con inglés, lo que aprende es el timbre (la forma del tracto vocal, la voz), no el idioma: funciona con español.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <h3>Características de entrada</h3>
+   <p>La red espera un banco de filtros mel «estilo Kaldi», que <code>lumi_hablantes.fbank()</code> calcula con numpy sin dependencias nuevas:</p>
+   <ul>
+    <li>Audio a 16 kHz, mono, <b>escalado a 16 bits</b> (×32768): Kaldi trabaja con muestras enteras y la red se entrenó así.</li>
+    <li>Ventanas de 25 ms (400 muestras) cada 10 ms (160), media restada por ventana, preénfasis 0,97.</li>
+    <li>Ventana de Povey: una Hann elevada a 0,85.</li>
+    <li>FFT de 512 puntos, 80 filtros mel triangulares entre 20 y 8000 Hz con la escala mel de Kaldi.</li>
+    <li>Logaritmo de la energía (con suelo en el épsilon de float32) y <b>media restada por banda</b> (CMN), que el modelo declara en sus metadatos como <code>feature_normalize_type: global-mean</code>.</li>
+   </ul>
+   <div class="formula">mel(f) = 1127 · ln(1 + f / 700)  ·  w[n] = (½ − ½ cos(2πn / (N−1)))<sup>0,85</sup></div>
+   <h3>La red</h3>
+   <p>CAM++ (Wang et al., 2023) es una red de verificación de hablante basada en D-TDNN con un módulo convolucional 2D delante y <i>context-aware masking</i>: cada capa aprende a atenuar las partes de la señal que no ayudan a identificar a la persona (ruido, silencios). Tiene unos 7 millones de parámetros y es de las más rápidas de su categoría en CPU. Entrada <code>feats [B, T, 80]</code>, salida <code>embs [B, 512]</code>.</p>
+   <p>La huella se normaliza a longitud 1, así que el coseno entre dos huellas es su producto escalar:</p>
+   <div class="formula">sim(a, b) = a · b / (‖a‖ ‖b‖) = a · b  (si ‖a‖ = ‖b‖ = 1)</div>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <ul>
+    <li>El archivo es <code>wespeaker_en_voxceleb_CAM++.onnx</code> (29.281.675 bytes), de las publicaciones del proyecto k2-fsa/sherpa-onnx. La etiqueta de esa publicación se llama, literalmente, <code>speaker-recongition-models</code>: con la errata. Si algún día la corrigen, el enlace se romperá.</li>
+    <li>Sus metadatos dicen <code>normalize_samples: 0</code>: por eso hay que multiplicar por 32768. Con muestras en [-1, 1] la red «oye» un susurro 90 dB más bajo y las huellas se vuelven casi aleatorias.</li>
+    <li>Ventanas de menos de 0,5 s o con menos de 30 tramas de 10 ms no dan huella: la red necesita algo de contexto, y con menos devuelve ruido.</li>
+    <li>La versión de las huellas es <code>campp_v1</code>. Si un día se cambia de modelo o de características, las huellas inscritas con la versión vieja se ignoran (no se comparan peras con manzanas) y la app vuelve a la v4 para esas personas.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section id="agrupar" class="band" aria-labelledby="h-agr">
+ <div class="in">
+  <h2 id="h-agr">Agrupar: ¿cuántas voces hay en el trozo?</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Tenemos unas 15–25 huellas por trozo de 10 s (una por ventana). Se empieza con cada huella en su propio montón y, una y otra vez, se juntan los dos montones que más se parecen. Se para cuando los dos más parecidos ya no se parecen lo bastante. Los montones que quedan son las personas.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>Una tos, un golpe en la mesa o dos palabras sueltas dan una sola ventana rara. Para que eso no se convierta en un «Hablante 7» fantasma, <b>un montón de una sola ventana no puede ser una persona nueva</b>: se une al montón grande que más se le parece.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Clustering aglomerativo jerárquico con <b>enlace medio</b> (UPGMA) sobre la similitud coseno, con parada por umbral (<code>UMBRAL_GRUPO = 0,48</code>):</p>
+   <div class="formula">s(A, B) = (1 / |A||B|) · Σ<sub>a∈A</sub> Σ<sub>b∈B</sub> e<sub>a</sub> · e<sub>b</sub>   · se une el par con mayor s mientras s ≥ 0,48</div>
+   <p>Se precalcula la matriz <code>S = E·Eᵀ</code> una vez; cada fusión recorre los pares de grupos. Es O(n³) en el peor caso, pero con n ≈ 25 son microsegundos. Después, los grupos con menos de <code>MIN_VENTANAS_NUEVA = 2</code> ventanas se reasignan al grupo grande cuyo centroide tiene mayor coseno con el suyo.</p>
+   <p>¿Por qué enlace medio y no simple o completo? El simple encadena voces parecidas (A≈B≈C acaba juntando A con C); el completo parte a una persona en dos si una ventana sale rara. El medio es el término medio robusto y una elección habitual en la diarización «clásica» por huellas.</p>
+  </div>
+ </div>
+</section>
+
+<section id="memoria" class="band" aria-labelledby="h-mem">
+ <div class="in">
+  <h2 id="h-mem">Memoria de la clase: «es el mismo de antes»</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Agrupar dentro de un trozo dice «aquí hay dos voces». Pero ¿son las mismas dos voces que hace un minuto? Para eso la app recuerda, mientras dura la clase, la huella media de cada hablante. Cada grupo nuevo se compara con esas huellas: si se parece a una, es esa persona; si no se parece a ninguna, es alguien nuevo.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>El orden de preferencia es siempre el mismo:</p>
+   <ol class="steps">
+    <li><span><b>Persona inscrita con huella neuronal</b>: si el grupo se le parece lo bastante, lleva su nombre.</span></li>
+    <li><span><b>Voz ya oída en esta clase</b>: «Hablante N», y su huella media se afina un poco.</span></li>
+    <li><span><b>Alguien nuevo</b>, solo si el grupo tiene al menos 2 ventanas (unos 2,25 s de voz).</span></li>
+    <li><span><b>Inscritos antiguos</b> (solo huella MFCC): pueden poner su nombre a un hablante anónimo, pero solo si el método antiguo coincide al menos 2 veces y en la mayoría de sus turnos.</span></li>
+   </ol>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <div class="tabla"><table>
+    <thead><tr><th>Constante</th><th>Valor</th><th>Para qué</th></tr></thead>
+    <tbody>
+     <tr><td><code>UMBRAL_INSCRITA</code></td><td>0,60</td><td>Coseno mínimo con la huella neuronal de una persona inscrita</td></tr>
+     <tr><td><code>UMBRAL_SESION</code></td><td>0,62</td><td>Coseno mínimo con una voz ya oída en la clase</td></tr>
+     <tr><td>tolerancia corta</td><td>0,47</td><td>Un grupo de 1 ventana se acepta como voz ya oída con 0,15 menos (no puede abrir una nueva)</td></tr>
+     <tr><td><code>MIN_VENTANAS_NUEVA</code></td><td>2</td><td>Ventanas mínimas para abrir un hablante nuevo</td></tr>
+     <tr><td>peso máximo</td><td>40</td><td>El centroide se actualiza con media ponderada, con el peso del pasado limitado a 40 ventanas</td></tr>
+     <tr><td>sesiones</td><td>8</td><td>Clases recordadas a la vez en memoria (LRU)</td></tr>
+    </tbody>
+   </table></div>
+   <div class="formula">c ← normalizar( c · min(peso, 40) + c<sub>grupo</sub> · n )   ·   peso ← peso + n</div>
+   <p>Limitar el peso hace que la huella media siga pudiendo moverse (la voz cambia con el cansancio, la afonía o si la persona se aleja del micro) sin olvidarse de golpe. Los grupos se procesan del más largo al más corto: el que más habla fija primero su identidad.</p>
+   <p>La clave de sesión la manda el navegador (<code>sesion = state.sessionId</code>), así que cada clase tiene sus propias voces, aunque el servidor atienda varias pestañas.</p>
+   <h3>Votación para los inscritos antiguos</h3>
+   <p><code>lumi_hablantes.votar(sesion, anon_id, coincidencia)</code> lleva, por cada hablante anónimo, cuántos turnos de ≥ 2 s se han mirado con el método MFCC y cuántas veces coincidió con cada inscrito. El nombre se pone si <code>k ≥ 2</code> y <code>k / n ≥ 0,6</code>. Nació de una prueba real: un único falso positivo del método antiguo le cambiaba el nombre a la profesora en mitad de la clase.</p>
+  </div>
+ </div>
+</section>
+
+<section id="texto" class="band" aria-labelledby="h-tex">
+ <div class="in">
+  <h2 id="h-tex">Repartir el texto entre quienes hablaron</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Ya sabemos que de 0 a 5 s habló Hablante 1 y de 5 a 9 s, Hablante 2. El transcriptor nos dice además en qué segundo se pronunció cada palabra. Solo queda dar a cada uno sus palabras.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <ul>
+    <li>Con <b>Groq</b> se pide la respuesta detallada, que trae el tiempo de cada palabra. Con <b>Whisper local</b>, igual.</li>
+    <li>Con <b>OVH</b> (que no da tiempos) o si algo falla, las palabras se reparten en orden según cuánto habló cada uno: menos preciso, pero mejor que un solo hablante para todo.</li>
+    <li>Si un turno sería de una sola palabra entre dos del mismo hablante, se une a ellos: un error de un instante no parte una frase.</li>
+    <li>Si solo habló una persona, el texto queda <b>íntegro</b>, exactamente como lo devolvió el transcriptor.</li>
+   </ul>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Cada palabra se asigna al turno que contiene su <b>punto medio</b> <code>(start + end) / 2</code>; si cae en un hueco, al turno más cercano. Las palabras seguidas del mismo hablante se concatenan. Entre turnos, la frontera se pone a mitad del solape de las ventanas (las ventanas se solapan 0,75 s).</p>
+   <pre><code># Groq: verbose_json con granularidad de palabra y de frase
+data = {"model": "whisper-large-v3-turbo", "language": "es",
+        "response_format": "verbose_json",
+        "timestamp_granularities[]": ["word", "segment"]}
+# faster-whisper: word_timestamps=True (los tiempos vuelven a la línea original aunque use VAD)</code></pre>
+   <p>Con Whisper local, el corrector de términos del curso (<code>lumi_offline.correct</code>) se aplica después a cada turno, porque al trocear el texto se perdería la corrección hecha sobre el bloque entero.</p>
+  </div>
+ </div>
+</section>
+
+<section id="capas" class="band" aria-labelledby="h-cap">
+ <div class="in">
+  <h2 id="h-cap">Capas de respaldo: nada de lo anterior se ha quitado</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>La regla de la casa: <b>lo nuevo va delante y lo de siempre se queda detrás</b>, por si lo nuevo falla. Si la red neuronal no está o se rompe, la clase sigue transcribiéndose exactamente como antes.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <div class="tabla"><table>
+    <thead><tr><th>Situación</th><th>Qué pasa</th></tr></thead>
+    <tbody>
+     <tr><td>Todo bien</td><td>Varias voces por trozo, con nombre o «Hablante N», recordadas toda la clase.</td></tr>
+     <tr><td>No está el archivo del modelo (p. ej. en la demo de Codespaces)</td><td>Un hablante por trozo, solo entre personas inscritas (método MFCC v4).</td></tr>
+     <tr><td>La red falla con un trozo</td><td>Se anota en la consola del servidor y ese trozo va por el método MFCC.</td></tr>
+     <tr><td>El transcriptor no da tiempos por palabra</td><td>Reparto por duración de cada turno.</td></tr>
+     <tr><td>Casilla «Identificar hablantes» desmarcada</td><td>No se manda el WAV: solo texto, como siempre.</td></tr>
+     <tr><td>Sin numpy/scipy</td><td>Ni MFCC ni red: «sin identificar».</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>La respuesta de <code>/transcribe</code> no cambia de forma: sigue trayendo <code>text</code> completo y <code>speaker</code>, y <b>añade</b> <code>turnos</code> (lista vacía si hubo un solo hablante). Todo lo que ya leía <code>speaker.name</code> (la emisión en vivo, el modo fácil, la exportación a Markdown y JSON, la fusión con la pizarra, el archivo) sigue funcionando sin tocarlo. Las voces anónimas traen <code>color</code>, <code>icon</code> y <code>confidence</code> como las inscritas, así que la línea de tiempo las pinta igual.</p>
+  </div>
+ </div>
+</section>
+
+<section id="calibracion" class="band" aria-labelledby="h-cal">
+ <div class="in">
+  <h2 id="h-cal">Cómo se eligieron los umbrales</h2>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>Los umbrales no son números mágicos: se midieron con 7 voces distintas (6 voces neuronales de Edge en español de España, México, Argentina y Colombia, y la voz local de Piper), 4 frases por voz, y después con una clase simulada de 12 trozos con una o dos voces cada uno.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <h3>Cosenos medidos (ventanas de 1,5 s)</h3>
+   <div class="tabla"><table>
+    <thead><tr><th>Par</th><th>p5</th><th>p25</th><th>p50</th><th>p95</th><th>p99</th></tr></thead>
+    <tbody>
+     <tr><td>Misma voz, ventanas sueltas</td><td>0,295</td><td>0,573</td><td>0,657</td><td>—</td><td>—</td></tr>
+     <tr><td>Voces distintas, ventanas sueltas</td><td>—</td><td>—</td><td>0,171</td><td>0,444</td><td>0,537</td></tr>
+     <tr><td>Misma voz, centroides de frase</td><td colspan="2">mín. 0,704</td><td>0,836</td><td>—</td><td>—</td></tr>
+     <tr><td>Voces distintas, centroides</td><td>—</td><td>—</td><td>0,211</td><td colspan="2">máx. 0,736</td></tr>
+    </tbody>
+   </table></div>
+   <p>Lectura: una ventana suelta es ruidosa (la misma voz baja a 0,3 a veces), pero un <b>promedio</b> de varias ventanas separa muy bien. Por eso la decisión de «misma persona» se toma con centroides de grupo y no ventana a ventana, y por eso un grupo de una sola ventana no puede crear a nadie.</p>
+   <h3>Barrido en la clase simulada</h3>
+   <div class="tabla"><table>
+    <thead><tr><th>Umbral sesión</th><th>Umbral grupo</th><th>Acierto por instante</th><th>Hablantes creados (de 7)</th><th>Voces fundidas</th><th>Trozos dobles separados</th></tr></thead>
+    <tbody>
+     <tr><td>0,45</td><td>0,50</td><td>100 %</td><td>6</td><td>1</td><td>7/7</td></tr>
+     <tr><td>0,55</td><td>0,50</td><td>100 %</td><td>6</td><td>1</td><td>7/7</td></tr>
+     <tr><td>0,60</td><td>0,50</td><td>100 %</td><td>6</td><td>1</td><td>7/7</td></tr>
+     <tr><td>0,65</td><td>0,50</td><td>100 %</td><td>7</td><td>0</td><td>7/7</td></tr>
+     <tr><td>0,60</td><td>0,45</td><td>100 %</td><td>7</td><td>0</td><td>7/7</td></tr>
+     <tr><td>0,60</td><td>0,55</td><td>94,7 %</td><td>7</td><td>0</td><td>7/7</td></tr>
+     <tr><td><b>0,62</b></td><td><b>0,48</b></td><td><b>100 %</b></td><td><b>7</b></td><td><b>0</b></td><td><b>7/7</b></td></tr>
+    </tbody>
+   </table></div>
+   <p>Con ruido blanco a 10 dB de relación señal-ruido y volumen aleatorio (×0,3 a ×1,5), la configuración elegida acierta el <b>92,6 %</b> de los instantes, separa 5 de 7 trozos con dos voces y no parte ningún trozo de una sola voz. Fallar «hacia» un solo hablante es el error menos dañino: el texto sigue entero.</p>
+   <p class="note aviso"><b>Honestidad:</b> son voces sintéticas y audio limpio de micrófono virtual. Una clase real tiene eco, gente que se pisa y micros de portátil. Los números reales serán peores; los umbrales están elegidos con margen hacia «no inventar hablantes».</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <h3>Prueba de punta a punta</h3>
+   <p>En el navegador, con Groq de verdad y la emisión en vivo encendida: tres trozos de 13 s con dos voces (una profesora y una alumna) dieron 6 entradas, las 6 con su hablante correcto y la misma voz con el mismo nombre de trozo en trozo, y las 6 llegaron a los móviles. Un trozo tarda unos 1,3 s de punta a punta, casi todo en Groq.</p>
+  </div>
+ </div>
+</section>
+
+<section id="api" class="band" aria-labelledby="h-api">
+ <div class="in">
+  <h2 id="h-api">API y datos</h2>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <h3><code>POST /transcribe</code> (multipart)</h3>
+   <div class="tabla"><table>
+    <thead><tr><th>Campo</th><th>Obligatorio</th><th>Qué es</th></tr></thead>
+    <tbody>
+     <tr><td><code>audio</code></td><td>Sí</td><td>El trozo comprimido (webm/ogg) que va al transcriptor</td></tr>
+     <tr><td><code>pcm</code></td><td>No</td><td>Copia WAV para el filtro de silencio y las huellas</td></tr>
+     <tr><td><code>sesion</code></td><td>No (<code>"actual"</code>)</td><td>Clave de la clase: separa las voces de una clase y otra</td></tr>
+    </tbody>
+   </table></div>
+   <pre><code>{
+  "text": "Buenos días a todos. Profe, no lo he entendido.",
+  "speaker": null,
+  "timestamp": "2026-12-18T14:02:11",
+  "skipped": null,
+  "engine": "groq",
+  "turnos": [
+    {"speaker": {"id": "anon1", "name": "Hablante 1", "color": "#0ea5e9", "icon": "🗣️",
+                 "confidence": 1.0, "anonymous": true},
+     "text": "Buenos días a todos.", "start": 0.2, "end": 1.9},
+    {"speaker": {"id": "anon2", "name": "Hablante 2", "color": "#22c55e", "icon": "💬",
+                 "confidence": 1.0, "anonymous": true},
+     "text": "Profe, no lo he entendido.", "start": 2.4, "end": 4.1}
+  ]
+}</code></pre>
+   <p>Con una sola voz, <code>turnos</code> va vacío y <code>speaker</code> lleva el hablante (anónimo o inscrito). Con varias, <code>speaker</code> es <code>null</code> y cada turno lleva el suyo.</p>
+   <h3>Módulo <code>app/lumi_hablantes.py</code></h3>
+   <div class="tabla"><table>
+    <thead><tr><th>Función</th><th>Qué hace</th></tr></thead>
+    <tbody>
+     <tr><td><code>disponible()</code></td><td>¿Hay onnxruntime y archivo de modelo?</td></tr>
+     <tr><td><code>leer_wav(bytes)</code></td><td>WAV de cualquier frecuencia y canales → float32 mono a 16 kHz</td></tr>
+     <tr><td><code>voz(y)</code></td><td>Tramos con voz: energía en tramos de 30 ms, suelo de ruido en el percentil 15</td></tr>
+     <tr><td><code>fbank(y)</code></td><td>80 bandas mel estilo Kaldi con media restada</td></tr>
+     <tr><td><code>huella(y)</code> / <code>huella_wav(bytes)</code></td><td>Huella de 512 números (para inscribir: solo los tramos con voz)</td></tr>
+     <tr><td><code>diarizar(wav, sesion, inscritas)</code></td><td>Turnos <code>(inicio, fin, hablante)</code> del trozo, o <code>None</code></td></tr>
+     <tr><td><code>separar(diar, texto, palabras)</code></td><td>Une texto y turnos → <code>[{speaker, text, start, end}]</code></td></tr>
+     <tr><td><code>repartir</code> / <code>piezas_uniformes</code></td><td>Reparto por palabras, o por duración si no hay tiempos</td></tr>
+     <tr><td><code>votar(sesion, anon, coincidencia)</code></td><td>Votación para los inscritos con huella antigua</td></tr>
+     <tr><td><code>olvidar_sesion(clave)</code> / <code>estado()</code></td><td>Borrar las voces de una clase · estado para diagnóstico</td></tr>
+    </tbody>
+   </table></div>
+   <h3>Lo que se guarda en disco</h3>
+   <p>Solo para las personas inscritas, en <code>aula_data/speakers.json</code>: la huella MFCC de siempre (<code>voiceprint</code>, <code>feat_version</code>) y, desde esta versión, la neuronal (<code>neural</code>, 512 números, y <code>neural_version: "campp_v1"</code>). Nada de audio. Las voces anónimas no se guardan nunca.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <h3>Instalar el modelo</h3>
+   <p>El modelo no va en el repositorio (pesa 29 MB). En un ordenador nuevo, se descarga una vez dentro de <code>aula_data/modelos/voz/</code>:</p>
+   <pre><code>mkdir -p aula_data/modelos/voz
+curl -L -o "aula_data/modelos/voz/wespeaker_en_voxceleb_CAM++.onnx" \
+  "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/wespeaker_en_voxceleb_CAM++.onnx"
+# SHA-256: 00eddc01af58afef93d870df1138e41711619b4b7c1c505b48106ee003daa833</code></pre>
+   <p>Sin el archivo, la app funciona igual con el método MFCC (ver <a href="#capas">Respaldo</a>).</p>
+  </div>
+ </div>
+</section>
+
+<section id="privacidad" class="band" aria-labelledby="h-pri">
+ <div class="in">
+  <h2 id="h-pri">Privacidad</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <ul>
+    <li>Las huellas se calculan <b>en el ordenador del profesor</b>. El WAV no sale de él.</li>
+    <li>No se guarda audio. De las voces anónimas tampoco se guarda la huella: viven en la memoria del servidor mientras dura la clase.</li>
+    <li>A Groq solo va lo de siempre: el audio comprimido para transcribir. La identificación de voces no le manda nada.</li>
+    <li>Si no quieres identificación, desmarca «Identificar hablantes».</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section id="limites" class="band" aria-labelledby="h-lim">
+ <div class="in">
+  <h2 id="h-lim">Límites conocidos y siguientes pasos</h2>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <ul>
+    <li><b>Voces que se pisan.</b> Si dos personas hablan a la vez, ese instante va a una de las dos. Detectar el solape necesita otro modelo.</li>
+    <li><b>Intervenciones muy cortas.</b> Un «sí» de medio segundo no da ventana propia: se queda con la voz de al lado.</li>
+    <li><b>Voces muy parecidas</b> (misma edad, sexo y acento, mismo micro) pueden fundirse en un solo hablante. Es el error preferido: no se inventan personas.</li>
+    <li><b>Turnos que cruzan el corte de 10 s</b> se ven como dos turnos del mismo hablante, en dos entradas seguidas.</li>
+    <li><b>La habitación de Lumi</b> (Lumi reconoce caras y voces) sigue con la huella MFCC; podría usar la neuronal.</li>
+   </ul>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Siguientes pasos razonables, de menos a más coste: re-segmentación de fronteras con Viterbi sobre las similitudes por trama; detección de solape (pyannote <i>segmentation-3.0</i> exportado a ONNX); VAD neuronal (Silero, 2 MB) en lugar de la energía; unir turnos del mismo hablante entre trozos en la interfaz; y aplicar <code>lumi_hablantes.huella_wav</code> también en <code>lumi_personas.py</code>.</p>
+  </div>
+ </div>
+</section>
+
+<section id="tripas" class="band" aria-labelledby="h-tri">
+ <div class="in">
+  <h2 id="h-tri">Las tripas: detalles que no caben en ningún otro sitio</h2>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <ul>
+    <li><b>El truco del doble de pruebas.</b> Las pruebas automáticas sustituyen a Groq por funciones falsas que no saben nada de tiempos por palabra. <code>_con_palabras(fn, …)</code> intenta llamar con <code>palabras=</code> y, si la función responde con un <code>TypeError</code> que menciona ese parámetro (y solo ese), la vuelve a llamar como siempre. Cualquier otro <code>TypeError</code> se deja pasar: así no se esconden errores de verdad.</li>
+    <li><b>La lista que se rellena.</b> Los tiempos por palabra no se devuelven: el transcriptor rellena una lista que le pasan. Así la firma de las funciones (y todo el código que ya las llamaba) no cambia. Antes de cada intento (Groq, OVH, local) la lista se vacía para que un intento fallido a medias no deje palabras de otro.</li>
+    <li><b>El VAD de la diarización no es el de la transcripción.</b> El de <code>/transcribe</code> decide si se llama a Whisper (conservador: ante la duda, transcribe). El de las huellas decide de dónde sacar ventanas: umbral en <i>suelo + 35 % del rango</i> o <i>pico − 35 dB</i>, huecos de menos de 0,3 s no cortan y tramos de menos de 0,3 s no cuentan.</li>
+    <li><b>El final del tramo.</b> Al cortar en ventanas de 1,5 s cada 0,75 s, el final de un tramo podía quedarse fuera. Si sobran más de 0,4 s, se añade una última ventana pegada al final.</li>
+    <li><b>Colores e iconos.</b> Los anónimos usan la misma paleta de 8 colores que los inscritos, con iconos propios (🗣️ 💬 🎙️ 🙋 🧑‍🎓 👥 🔊 🎤) para que no se confundan con ellos.</li>
+    <li><b>Por qué 1,5 s.</b> Es el compromiso habitual: con menos, la huella es ruido; con más, una ventana se come el cambio de turno. Con paso de 0,75 s, cualquier instante cae en dos ventanas.</li>
+    <li><b>«Wild».</b> En la primera prueba de punta a punta, el método antiguo decidió que la voz de la profesora era la de una persona inscrita meses antes. La red neuronal sabía que no. De ahí salió la votación.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section id="pruebas" class="band" aria-labelledby="h-pru">
+ <div class="in">
+  <h2 id="h-pru">Pruebas</h2>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p><code>tests/test_hablantes_049.py</code> (12 pruebas, dentro de las 385 de la app):</p>
+   <ul>
+    <li>Reparto por palabras, unión de turnos de una palabra, reparto por duración sin tiempos, texto íntegro con un solo hablante.</li>
+    <li>El VAD ignora silencio y ruido constante.</li>
+    <li>Con el modelo real: dos voces en un trozo se separan y la primera se reconoce en el trozo siguiente (las voces se fabrican con Piper, cambiando el timbre al remuestrear).</li>
+    <li><code>/transcribe</code> devuelve turnos con su texto; un doble sin tiempos por palabra sigue funcionando; si la diarización falla, queda lo de siempre.</li>
+    <li>La votación: un acierto suelto del método antiguo no pone nombre.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section id="glosario" class="band" aria-labelledby="h-glo">
+ <div class="in">
+  <h2 id="h-glo">Glosario</h2>
+  <dl class="glos">
+   <dt>Diarización</dt><dd>Responder «quién habló y cuándo» en una grabación.</dd>
+   <dt>Huella / embedding</dt><dd>Lista de números que resume una voz; voces iguales dan listas parecidas.</dd>
+   <dt>Coseno</dt><dd>Medida de parecido entre dos huellas: 1 es idéntico, 0 no tienen nada que ver.</dd>
+   <dt>VAD</dt><dd>Detección de actividad de voz: dónde hay alguien hablando.</dd>
+   <dt>MFCC</dt><dd>Coeficientes cepstrales en escala mel: una descripción clásica del sonido de la voz.</dd>
+   <dt>Fbank</dt><dd>Banco de filtros mel: la energía del sonido en 80 bandas de frecuencia, como las oye el oído.</dd>
+   <dt>CAM++</dt><dd>Red neuronal de verificación de hablante (context-aware masking) usada para las huellas.</dd>
+   <dt>Clustering aglomerativo</dt><dd>Agrupar juntando, una y otra vez, los dos grupos más parecidos.</dd>
+   <dt>Centroide</dt><dd>La huella media de un grupo.</dd>
+   <dt>Sesión</dt><dd>Una clase. Las voces anónimas se recuerdan dentro de ella.</dd>
+   <dt>Turno</dt><dd>Un tramo continuo en el que habla una misma persona.</dd>
+  </dl>
+  <div class="sig">
+   <a class="boton sec" href="wiki.html">← Wiki técnica general</a>
+   <a class="boton" href="wiki-lumi.html">Wiki de Lumi →</a>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer class="band">
+ <div class="in">
+  <p>Aula Inclusiva PRO · Diseño de Sistemas Interactivos · Curso 2026-27 · <a href="https://github.com/ferpotenUCLM/aula_interactiva">Código en GitHub</a>. CAM++ (WeSpeaker, Apache-2.0), ONNX Runtime (MIT), Groq y faster-whisper tienen sus propias licencias.</p>
+ </div>
+</footer>
+<script src="wikis.js"></script>
+</body>
+</html>

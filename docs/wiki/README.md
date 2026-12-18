@@ -4,7 +4,7 @@
 
 Diseño de Sistemas Interactivos · Curso 2026‑27 · UCLM
 
-| 42 | 61 | 168 | 360+ |
+| 43 | 61 | 168 | 385 |
 |:--:|:--:|:--:|:--:|
 | módulos Python | scripts del navegador | rutas HTTP | pruebas automáticas |
 
@@ -25,6 +25,12 @@ Diseño de Sistemas Interactivos · Curso 2026‑27 · UCLM
 | 11 | [Limitaciones](11-limitaciones.md) | Lo que aún no hace bien y siguientes pasos |
 
 También hay una versión visual de esta wiki en una sola página: [`docs/wiki.html`](../wiki.html) (ábrela con el navegador).
+
+Y tres wikis a fondo, de nivel «desde cero» a «las tripas», con un selector de profundidad:
+
+- [Diarización](../wiki-diarizacion.html): quién habla, sin inscribir a nadie.
+- [Lumi, diseccionada](../wiki-lumi.html): su vida y su cerebro, fórmula a fórmula.
+- [Michi, diseccionado](../wiki-michi.html): el gato que no es un gato.
 
 ---
 

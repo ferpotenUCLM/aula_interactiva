@@ -75,6 +75,7 @@ footer{padding:34px 0 50px;color:var(--muted);font-size:15px;border-top:1px soli
     <li><a href="#como-se-ve">Cómo se ve</a></li>
     <li><a href="#probar">Probar</a></li>
     <li><a href="#tecnica">Técnica</a></li>
+    <li><a href="#wikis">Wikis</a></li>
     <li><a href="https://github.com/ferpotenUCLM/aula_interactiva">Código</a></li>
    </ul>
   </nav>
@@ -104,7 +105,7 @@ footer{padding:34px 0 50px;color:var(--muted);font-size:15px;border-top:1px soli
    <h2>Qué hace</h2>
    <p class="intro">Todo ocurre en el ordenador del profesor: abre la app, pulsa «Dar clase» y enseña un código QR. Nada que instalar para el alumnado.</p>
    <div class="rejilla">
-    <div class="tarjeta"><span class="icono" aria-hidden="true">🎤</span><h3>Transcribe en directo</h3><p>Cada 10 segundos convierte la voz en texto y reconoce quién habla por su huella de voz.</p></div>
+    <div class="tarjeta"><span class="icono" aria-hidden="true">🎤</span><h3>Transcribe en directo</h3><p>Cada 10 segundos convierte la voz en texto y separa quién habla con una huella de voz neuronal, aunque nadie se haya presentado antes.</p></div>
     <div class="tarjeta"><span class="icono" aria-hidden="true">📱</span><h3>Subtítulos en el móvil</h3><p>Cada alumno los sigue en su móvil con un QR y un PIN, y puede pulsar «No me he enterado» con discreción.</p></div>
     <div class="tarjeta"><span class="icono" aria-hidden="true">📷</span><h3>Lee la pizarra</h3><p>Una foto de la pizarra se describe con palabras: lo escrito llega a quien no lo ve.</p></div>
     <div class="tarjeta"><span class="icono" aria-hidden="true">📝</span><h3>Resumen en 5 modos</h3><p>Formal, cercano, para personas ciegas, para personas sordas y esencial. Se escucha y se exporta.</p></div>
@@ -144,7 +145,7 @@ footer{padding:34px 0 50px;color:var(--muted);font-size:15px;border-top:1px soli
    <h2>Por dentro</h2>
    <p class="intro">Un servidor FastAPI en el propio PC; la IA gratuita de Groq como primera opción y modelos locales solo si falla. Los datos nunca salen del ordenador salvo lo imprescindible para transcribir.</p>
    <div class="cifras">
-    <div class="cifra"><b>367</b><span>pruebas automáticas que pasan</span></div>
+    <div class="cifra"><b>385</b><span>pruebas automáticas que pasan</span></div>
     <div class="cifra"><b>1,4 s</b><span>en abrir (antes 4 s)</span></div>
     <div class="cifra"><b>10 s</b><span>por ciclo de subtítulos</span></div>
     <div class="cifra"><b>0 €</b><span>solo servicios gratuitos</span></div>
@@ -158,10 +159,29 @@ footer{padding:34px 0 50px;color:var(--muted);font-size:15px;border-top:1px soli
      <tr><td>Servidor</td><td>Python 3.12, FastAPI, uvicorn, SSE</td></tr>
      <tr><td>Interfaz</td><td>HTML, CSS y JavaScript sin frameworks · MediaPipe · Web Bluetooth</td></tr>
      <tr><td>IA en la nube</td><td>Groq: Whisper (voz), modelos de visión y de texto abiertos · Edge TTS</td></tr>
-     <tr><td>Sin internet</td><td>faster-whisper, Vosk, Piper, RapidOCR, ONNX Runtime, Ollama / llama.cpp</td></tr>
-     <tr><td>Calidad</td><td>pytest (367 pruebas) · Playwright</td></tr>
+     <tr><td>Sin internet</td><td>Vosk + faster-whisper (Whisper repite lo que Vosk duda), Piper, RapidOCR, CAM++ en ONNX Runtime (quién habla), Ollama / llama.cpp</td></tr>
+     <tr><td>Calidad</td><td>pytest (385 pruebas) · Playwright</td></tr>
     </tbody>
    </table>
+  </div>
+ </section>
+
+ <section id="wikis">
+  <div class="envol">
+   <h2>Wikis a fondo</h2>
+   <p class="intro">Tres wikis que empiezan explicando cada pieza desde cero y bajan, nivel a nivel, hasta las fórmulas. Cada una tiene un selector «Leer hasta» para quedarte en el nivel que quieras.</p>
+   <div class="rejilla">
+    <div class="tarjeta"><span class="icono" aria-hidden="true">🎙️</span><h3><a href="wiki-diarizacion.html">Diarización</a></h3><p>Cómo la app separa a quien habla sin conocer a nadie: huellas de voz neuronales, agrupación, memoria de sesión y el reparto del texto. Con la calibración medida.</p></div>
+    <div class="tarjeta"><span class="icono" aria-hidden="true">✨</span><h3><a href="wiki-lumi.html">Lumi, diseccionada</a></h3><p>Su día, sus necesidades y emociones, cómo decide, qué aprende, qué cree, qué sueña, cómo habla y cada detalle de su cerebro.</p></div>
+    <div class="tarjeta"><span class="icono" aria-hidden="true">🐈</span><h3><a href="wiki-michi.html">Michi, diseccionado</a></h3><p>El gato que no es un gato: predice, planifica, miente con coherencia y aprende. Con los secretos tapados.</p></div>
+   </div>
+   <h3 style="margin-top:30px">Lo último</h3>
+   <ul>
+    <li><strong>Quién habla, sin inscribir a nadie</strong>: la pestaña Aula separa hablantes en cada fragmento y los reconoce entre fragmentos (modelo CAM++ local; si no está, la huella MFCC de siempre).</li>
+    <li><strong>Voz sin internet más fina</strong>: Vosk responde al momento y, si duda, Whisper repite la frase con el vocabulario de la clase.</li>
+    <li><strong>Juegos con cámara más robustos</strong>: el detector se adapta a la luz de casa (poca luz, contraluz, imagen lavada).</li>
+    <li><strong>Modo kawaii</strong>: su música vuelve a sonar.</li>
+   </ul>
   </div>
  </section>
 </main>

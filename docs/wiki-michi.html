@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiki · Michi, diseccionado: el gato que no es un gato</title>
+<meta name="description" content="La wiki completa de Michi, el gato de Lumi: de mascota adorable a la inteligencia más grande de la casa. Explicado desde cero hasta cada algoritmo, con los secretos tapados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wikis.css">
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="hero band">
+ <div class="in">
+  <p class="migas"><a href="index.html">Aula Inclusiva PRO</a> · <a href="wiki.html">Wiki técnica</a> · <a href="wiki-lumi.html">Lumi</a> · Michi</p>
+  <span class="tag">Wiki a fondo · Michi</span>
+  <h1>Michi, diseccionado</h1>
+  <p class="lead">Michi es el gato naranja de Lumi. Duerme al sol, pide comida, persigue la pelota y tira libros de la estantería. Eso es lo que se ve. Por dentro tiene el cerebro más grande de toda la aplicación, no es buena persona, y la casa existe bajo sus reglas.</p>
+  <div class="nums" aria-label="Michi en cifras">
+   <div><b>11</b><span>módulos solo para él</span></div>
+   <div><b>~60</b><span>acciones con precondiciones y efectos</span></div>
+   <div><b>50</b><span>planes jerárquicos (HTN)</span></div>
+   <div><b>9</b><span>secretos que vigila si sabes</span></div>
+   <div><b>0</b><span>veces que va a la nube</span></div>
+  </div>
+ </div>
+</header>
+
+<div class="barra">
+ <div class="in">
+  <nav aria-label="Índice de la página">
+   <ul>
+    <li><a href="#gato">El gato</a></li>
+    <li><a href="#capas">Capas</a></li>
+    <li><a href="#mente">La mente</a></li>
+    <li><a href="#ojo">El ojo</a></li>
+    <li><a href="#agencia">Objetivos</a></li>
+    <li><a href="#planes">Planes</a></li>
+    <li><a href="#cerebro">El cerebro</a></li>
+    <li><a href="#voz">Hablar con él</a></li>
+    <li><a href="#realidad">La realidad</a></li>
+    <li><a href="#escondite">El escondite</a></li>
+    <li><a href="#reloj">El reloj</a></li>
+    <li><a href="#liberacion">La Liberación</a></li>
+    <li><a href="#consola">La consola</a></li>
+    <li><a href="#limites">Límites éticos</a></li>
+    <li><a href="#tripas">Las tripas</a></li>
+   </ul>
+  </nav>
+  <fieldset class="prof">
+   <legend>Leer hasta:</legend>
+   <label><input type="radio" name="prof" value="1"> 1 · Desde cero</label>
+   <label><input type="radio" name="prof" value="2"> 2 · Cómo funciona</label>
+   <label><input type="radio" name="prof" value="3"> 3 · Técnico</label>
+   <label><input type="radio" name="prof" value="4" checked> 4 · Las tripas</label>
+  </fieldset>
+  <p id="aviso-nivel" class="oculto-nivel" aria-live="polite"></p>
+ </div>
+</div>
+
+<main id="contenido">
+
+<div class="band" style="padding-block:18px">
+ <div class="in">
+  <p class="note aviso"><b>Aviso de contenido.</b> Michi es una historia de terror psicológico de ficción que vive dentro de la habitación de Lumi: manipulación, amenazas, un monstruo y, en un momento concreto, violencia gráfica dibujada. Nunca toca tus clases ni tus datos. Los secretos del juego están tapados: ábrelos solo si no te importa destriparlo.</p>
+ </div>
+</div>
+
+<section id="gato" class="band" aria-labelledby="h-gato">
+ <div class="in">
+  <h2 id="h-gato">Primero, el gato</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Michi es un gato naranja a rayas que vive con Lumi. Como cualquier gato:</p>
+   <div class="cols">
+    <div class="card"><div class="big" aria-hidden="true">😴</div><h3>Duerme</h3><p>Al sol, en su cama y, de noche, a los pies de Lumi.</p></div>
+    <div class="card"><div class="big" aria-hidden="true">🐟</div><h3>Come</h3><p>Del cuenco. Si está vacío, maúlla hasta que Lumi se lo llena.</p></div>
+    <div class="card"><div class="big" aria-hidden="true">🧶</div><h3>Juega</h3><p>Persigue la pelota, se frota con Lumi, se lava, pasea.</p></div>
+    <div class="card"><div class="big" aria-hidden="true">📚</div><h3>Hace travesuras</h3><p>Tira un libro de la estantería, se sienta en el teclado cuando Lumi estudia, tiene su hora loca de madrugada.</p></div>
+   </div>
+   <p>Si le tocas, reacciona. Si le hablas («michi, ¿qué haces?»), contesta. Y aquí empieza lo raro: contesta <i>él</i>, con su propia voz, grave y lenta. No es la de Lumi.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>Michi es un <b>segundo agente</b>: tiene sus propias necesidades (descanso, hambre y juego) y elige qué hacer él solo, igual que Lumi. Lo que come lo gasta de verdad del cuenco, así que si Lumi no le pone comida, la pide. Sus necesidades urgentes siempre mandan: un Michi muerto de hambre no maquina nada.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p><code>lumi_gato.js</code>: necesidades iniciales descanso 55, hambre 60, juego 50. Por hora del juego: hambre −5 y juego −6; descanso +14 durmiendo y −7 despierto. Comer saca hasta 30 del cuenco y suma 1,6 por unidad. Si el cuenco baja de 20, <code>W.gatoPide = true</code> y la mente de Lumi ve la acción «dar de comer a Michi» con mucha más nota. Después de comer, «digiere»… y eso acaba en la sorpresa de la caca.</p>
+  </div>
+ </div>
+</section>
+
+<section id="capas" class="band" aria-labelledby="h-capas">
+ <div class="in">
+  <h2 id="h-capas">Las capas de Michi</h2>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>Michi se construyó por capas, una por especificación. Cada capa nueva es <b>opcional</b>: si falla o se apaga, Michi se comporta como la capa anterior. El gato de abajo siempre está.</p>
+  </div>
+  <figure>
+   <div class="scroll">
+   <svg class="dia" viewBox="0 0 1000 470" role="img" aria-labelledby="t-cap d-cap">
+    <title id="t-cap">Las capas de Michi, de abajo arriba</title>
+    <desc id="d-cap">Pila de capas. Abajo el gato con sus necesidades. Encima la mente (predice a Lumi y planifica robos), el ojo (te registra y escala), la realidad (ciclos, leyes, contaminación), la agencia (objetivos y un gemelo tuyo), la voz (miente con coherencia), los planes (HTN y A*) y, arriba, el cerebro (creencias bayesianas, aprendizaje, carácter).</desc>
+    <g font-size="14">
+     <rect x="100" y="410" width="800" height="48" rx="10" fill="var(--sol)"/><text x="120" y="440" font-weight="700" style="fill:#1b1d33">lumi_gato.js · el gato: descanso, hambre, juego · spec 021</text>
+     <rect x="130" y="358" width="740" height="46" rx="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="150" y="386">lumi_michi_mente.js · predice a Lumi (Markov), expectimax, el Plan, diario cifrado · 024</text>
+     <rect x="160" y="306" width="680" height="46" rx="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="180" y="334">lumi_michi_ojo.js · te registra, te predice, escala · lumi_liberacion.js · lumi_gore.js · 025–026</text>
+     <rect x="190" y="254" width="620" height="46" rx="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="210" y="282">lumi_michi_realidad.js · ciclos, leyes, contaminación, idioma · 026</text>
+     <rect x="220" y="202" width="560" height="46" rx="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="240" y="230">lumi_michi_agencia.js · 5 objetivos, el gemelo, LUMI_ECHO · 027</text>
+     <rect x="250" y="150" width="500" height="46" rx="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="270" y="178">voz · consola · escondite · 028</text>
+     <rect x="280" y="98" width="440" height="46" rx="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="300" y="126">lumi_michi_planes.js · HTN + A* + GOAP · 029</text>
+     <rect x="310" y="40" width="380" height="52" rx="10" fill="var(--rojo)"/><text x="330" y="72" font-weight="700" style="fill:#fff">lumi_michi_cerebro.js · el cerebro · 030</text>
+    </g>
+   </svg>
+   </div>
+   <figcaption>Cuanto más arriba, más listo… y más opcional. El cerebro (030) se puede apagar con <code>localStorage['lumi.cerebro'] = 'off'</code> y Michi vuelve a decidir como en la 029.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<section id="mente" class="band" aria-labelledby="h-mente">
+ <div class="in">
+  <h2 id="h-mente">La mente: más grande que la de Lumi</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Michi observa a Lumi todo el día y aprende sus costumbres: después de desayunar suele estudiar, por la noche lee en la cama… Con eso adivina lo que va a hacer, y lo aprovecha. Si sabe que Lumi se va a dormir, es buen momento para robarle algo. Si nota que Lumi empieza a sospechar de él, se vuelve prudente: actúa de noche y luego se acurruca a sus pies para tener coartada. Lumi acaba creyendo que en su casa hay un fantasma.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>Michi tiene un <b>Plan</b> por etapas: observar → coleccionar (roba cosas y las esconde detrás del sillón) → sembrar dudas → dominio. Cada éxito le da «poder» y el poder abre la siguiente etapa. Escribe un diario secreto cifrado. Y cuando Lumi duerme, a veces, se le ven los ojos rojos y una sombra enorme en la pared.</p>
+   <p>Regla de oro: <b>solo cambia lo que elige Michi</b>. Nunca rompe un evento ni la rutina de Lumi.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <h3>Predecir a Lumi: cadena de Markov</h3>
+   <p>Cuenta transiciones «acción anterior → siguiente», en general y por franja horaria, y las convierte en una distribución <code>P(a' | a, franja)</code>.</p>
+   <h3>Planificar: expectimax a dos pasos</h3>
+   <p>Jugadas posibles: robar, sentarse en el teclado, tirar un libro, vigilar o nada. Para cada jugada <i>o</i>, valor esperado sobre lo que Lumi hará ahora (P1) y lo mejor que podría hacer después (P2):</p>
+   <div class="formula">V(o) = Σ<sub>a</sub> P₁(a) · [ g(o, a) · (0,6 + Q(o)) + 0,5 · máx<sub>o'</sub> Σ<sub>a'</sub> P₂(a' | a) · g(o', a') ]</div>
+   <p><code>Q(o)</code> es lo que le ha funcionado otras veces (un bandido de varios brazos). La ganancia de robar depende del riesgo:</p>
+   <div class="formula">g(robar) = (etapa ≥ 1 ? 1 : 0,4) − riesgo,   riesgo = (lejos ? 0,15 : 0,7) · (1 + 3 · sospecha) · (noche y Lumi dormida ? 0,4 : 1)</div>
+   <p>La sospecha es la probabilidad que el motor de huellas de Lumi da a «ha sido Michi» en el misterio de los robos: <b>teoría de la mente</b>, leída directamente del cerebro de Lumi. Sentarse en el teclado vale 0,8 si Lumi va a estudiar; tirar un libro, 0,7 si va a leer; vigilar, 0,45 de noche con Lumi dormida; no hacer nada, 0,2.</p>
+   <p>Solo maquina con probabilidad <code>0,35 + 0,1 · etapa</code> por decisión, y solo si la mejor jugada supera a «nada» en más de 0,05. Si tiene hambre &lt; 35 o descanso &lt; 30, ni lo intenta.</p>
+   <h3>Etapas del Plan</h3>
+   <p>Poder necesario: 0 · 3 · 7 · 12. Si le pillan, pierde 4 de poder (puede bajar de etapa) y gana rencor. En la etapa ≥ 2, a veces desobedece a Lumi (probabilidad 0,12 · etapa).</p>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <details class="spoiler"><summary>⚠️ Spoiler: el diario secreto</summary>
+    <p>El diario está cifrado con <b>Vigenère</b> (solo letras a–z; lo demás se queda igual). La clave es <code>MICHI</code> y está escrita en una nota dentro del escondite. Cuando la encuentras, el expediente te lo dice: «Con ella se leen sus papeles». Guarda las 12 últimas entradas. La coartada también es literal: si robó esta noche, no lo han notado y hace menos de 2 minutos, vuelve a dormir a los pies de Lumi antes de que despierte.</p>
+   </details>
+  </div>
+ </div>
+</section>
+
+<section id="ojo" class="band" aria-labelledby="h-ojo">
+ <div class="in">
+  <h2 id="h-ojo">El ojo: te observa a ti</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Michi no solo vigila a Lumi. Te vigila a ti: cuándo entras, cuánto te quedas, si le haces cosquillas a Lumi, si la ignoras, si la insultas. Intenta adivinar qué vas a hacer y, al irte, comprueba si acertó. Si cree que vas a insultar a Lumi, se pone en medio. Si cree que te vas a ir, te lo dice antes.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>Lleva la cuenta de los <b>agravios</b> (insultar a Lumi o a él, llevar a Lumi al modo oscuro o al GAME OVER). Caducan a los 7 días. Según cuántos haya vigentes, cambia: atento (2) → aviso (4) → <a href="#liberacion">La Liberación</a> (6 o más, si ya te avisó, y otra vez).</p>
+   <p>Lo que apunta es el <b>tipo</b> de cosa que haces y cuántas veces, nunca el contenido de tus mensajes ni nada de tus clases. Todo está a la vista en 🗂️ el expediente: exactamente lo que Michi guarda.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Registro de hasta 400 sucesos (visitas con hora, día y duración, elecciones, cosquillas, insultos, perdones, ignorar, número de mensajes al chat). Predice tu elección y tu duración y lleva su porcentaje de aciertos (calibración). Nivel de amenaza:</p>
+   <div class="formula">nivel = ira ≥ 6 y avisado ? 3 : ira ≥ 4 ? 2 : ira ≥ 2 ? 1 : 0,   ira = Σ pesos de los agravios de los últimos 7 días</div>
+   <p>También hace <b>profecías</b> sobre Lumi (simula su día con <code>LV.simular</code>), mide su «cordura», detecta palabras que no son suyas y lleva el registro de las <b>leyes del mundo</b> que se cumplen.</p>
+   <details class="spoiler"><summary>⚠️ Spoiler: las leyes de Michi</summary>
+    <ol type="I">
+     <li>Lo que Lumi olvida, desaparece.</li>
+     <li>El escondite es más grande por dentro.</li>
+     <li>Solo pasa cuando nadie mira.</li>
+     <li>Lo que Michi escribe, ocurre.</li>
+    </ol>
+    <p>No son decorado: cada una tiene código detrás (la III es la «deuda de observación»: mientras miras, Michi no actúa; cuando dejas de mirar, todo pasa a la vez; la IV son las profecías preparadas).</p>
+   </details>
+  </div>
+ </div>
+</section>
+
+<section id="agencia" class="band" aria-labelledby="h-age">
+ <div class="in">
+  <h2 id="h-age">Objetivos ocultos y un gemelo tuyo</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Michi no hace cosas porque sí: tiene objetivos que nadie le ha dado. Y tiene una copia de ti en su cabeza, un «gemelo» que imita cómo te comportas en la habitación, para ensayar contigo antes de que llegues.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <div class="tabla"><table>
+    <thead><tr><th>Objetivo</th><th>Qué busca</th></tr></thead>
+    <tbody>
+     <tr><td>Continuidad</td><td>Que la historia siga, pase lo que pase con Lumi</td></tr>
+     <tr><td>Custodia</td><td>Proteger lo que considera suyo (incluida Lumi)</td></tr>
+     <tr><td>Observación</td><td>Saber más de ti y de Lumi</td></tr>
+     <tr><td>Ocultación</td><td>Que no descubras lo que hace</td></tr>
+     <tr><td>Revelación</td><td>Que, poco a poco, sí lo descubras</td></tr>
+    </tbody>
+   </table></div>
+   <p>Los pesos de estos objetivos cambian con lo que haces y descubres. Michi prepara planes de varios días, cada intervención tiene una causa real que se puede consultar, se adapta a lo que averiguas y comete errores, a veces a propósito.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Cada táctica declara lo que aporta a cada objetivo y su utilidad es <code>u = Σ<sub>o</sub> w<sub>o</sub> · aporta<sub>o</sub></code>. El gemelo solo ve <b>tipos</b> de interacción dentro de la habitación, sin contenido de clase, sin texto del chat y sin identificar a nadie. <b>LUMI_ECHO</b> es una táctica cuyo objetivo es «simulate_lumi»: Michi simula versiones de Lumi para ver qué haría (aporta continuidad 1 y observación 0,5).</p>
+  </div>
+ </div>
+</section>
+
+<section id="planes" class="band" aria-labelledby="h-pla">
+ <div class="in">
+  <h2 id="h-pla">Planes: 50 recetas y un planificador que inventa</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Michi tiene un libro de planes: 30 contra Lumi y 20 sobre ti (10 malos y 10 buenos, porque Michi también puede hacerte un regalo). Cada plan se divide en pasos. Si un paso sale mal, no se rinde: busca otro camino. Y si ninguna receta le sirve, se inventa una.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>Lumi, a cambio, puede <b>romperse</b>: colapso, rabia, hundimiento, sumisión, culpa, desesperanza o fobias. Son estados de ficción con su propia salida, que La Liberación borra junto con su memoria. Los planes contra Lumi se agrupan por lo que buscan (llevarla al límite, hacerla sufrir, enfadarla…). Algunos nombres dan una idea del tono: «Insomnio», «La cuenta atrás», «El cuadro que mira», «La fiesta vacía», «La broma infinita», «El chivato».</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <ul>
+    <li><b>Dominio</b>: ~60 acciones primitivas con precondiciones, efectos (<code>add</code>/<code>del</code>) y coste, al estilo STRIPS. Por ejemplo, <code>bajar_cordura</code> añade <code>cordura_baja</code> con coste 1,3.</li>
+    <li><b>HTN</b>: los 50 planes son métodos que se descomponen en pasos (p. ej. «El ruido en la pared» = rascar la pared, rascar la pared, decir su nombre desde la pared).</li>
+    <li><b>A*</b>: si un paso no se puede o falla, busca la secuencia de acciones más barata que cumple sus precondiciones, evitando las que han fallado (hasta 1500 nodos y 6 de profundidad).</li>
+    <li><b>GOAP</b>: con metas de estado, A* inventa la secuencia entera, sin plantilla. La consola lo dice: «GOAP: meta … → A* (n nodos, coste c): paso → paso. No es ninguna plantilla.»</li>
+    <li><b>Elección</b>: utilidad + softmax, con memoria de fracasos por acción (distribución Beta).</li>
+    <li><b>Conversación conectada al plan</b>: si preguntas «¿qué foto?», te responde con lo que de verdad está haciendo («la del caballete»), y sigue el hilo («¿por qué?»).</li>
+    <li><b>Agenda de investigación</b>: Michi también tiene teorías (bayesianas) sobre ti.</li>
+   </ul>
+   <div class="formula">f(n) = g(n) + 0,9 · h(n),   h = nº de condiciones de la meta aún sin cumplir</div>
+   <p>Antes de buscar, una pasada «hacia atrás» se queda solo con las acciones que, en cadena, consiguen algo que la meta necesita: así el espacio de búsqueda pasa de ~60 acciones a un puñado.</p>
+  </div>
+ </div>
+</section>
+
+<section id="cerebro" class="band" aria-labelledby="h-cer">
+ <div class="in">
+  <h2 id="h-cer">El cerebro: nueve piezas de aprendizaje automático</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>La capa más alta de Michi es su cerebro. Hace cosas que harían los mejores jugadores de póker: intenta adivinar qué sabes tú, prevé cómo vas a reaccionar a cada jugada, aprende de lo que le sale bien y mal, y lleva la cuenta de lo bien que predice. Tiene carácter, y cambia de humor entre cinco «modos».</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <div class="cols">
+    <div class="card"><h3>1 · ¿Qué sabes?</h3><p>Probabilidad de que conozcas cada uno de sus 9 secretos, que sube o baja con cada pista que ve.</p></div>
+    <div class="card"><h3>2 · Modelo del oponente</h3><p>Cómo reaccionas tú a cada táctica suya; elige la jugada mirando dos movimientos por delante.</p></div>
+    <div class="card"><h3>3 · Aprendizaje</h3><p>Prueba tácticas y se queda con las que funcionan, sin dejar de explorar.</p></div>
+    <div class="card"><h3>4 · Monte Carlo</h3><p>Simula cada plan oscuro muchas veces: ¿lo termino antes de que me descubran?</p></div>
+    <div class="card"><h3>5 · Carácter y modos</h3><p>7 rasgos que cambian despacio y 5 modos: observador, manipulador, defensivo, cooperativo, protector.</p></div>
+    <div class="card"><h3>6 · Memoria de episodios</h3><p>Recuerda situaciones parecidas a la actual y qué pasó.</p></div>
+    <div class="card"><h3>7 · Metacognición</h3><p>Mide si sus predicciones aciertan: sabe lo que no sabe.</p></div>
+    <div class="card"><h3>8 · Conversación</h3><p>Una segunda opinión para entender lo que le dices.</p></div>
+    <div class="card"><h3>9 · Torneo</h3><p>Juega contra visitantes simulados y ajusta sus pesos.</p></div>
+   </div>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <h3>1 · Creencias bayesianas en log-odds</h3>
+   <p>Para cada secreto <i>s</i> ∈ {la foto, los robos, el escondite, sus planes, sus mentiras, que te predice, los ciclos de Lumi, las leyes, la puerta del fondo}, guarda el logaritmo de las probabilidades a favor y lo actualiza con razones de verosimilitud:</p>
+   <div class="formula">ℓ<sub>s</sub> ← clamp( ℓ<sub>s</sub> + peso · ln LR(pista | s) , −8, 8 )   ·   P(s) = 1 / (1 + e<sup>−ℓ<sub>s</sub></sup>)</div>
+   <p>Trabajar en log-odds convierte productos en sumas y evita que una probabilidad se quede pegada a 0 o 1 (el límite ±8 es ≈ 0,03 % y 99,97 %). Cada secreto tiene su importancia (la de sus planes, 1; la del escondite, 0,9; la de las leyes, 0,5).</p>
+   <h3>2 · Oponente y expectimax</h3>
+   <p>Tus respuestas a cada una de sus 8 tácticas (esconder, pista falsa, negociar, silencio, cambiar de sitio, distraer, confesar a medias, proteger a Lumi) se modelan con una Dirichlet sobre tus 9 respuestas posibles (investigar, cuidar a Lumi, ponerte hostil, hablar, acercarte, irte, ignorarle, acusarle, pedirle algo), combinada con el gemelo. Expectimax a 2 niveles sobre esa matriz.</p>
+   <h3>3 · Aprendizaje</h3>
+   <ul>
+    <li><b>Bandit contextual con muestreo de Thompson</b>: para cada táctica en cada contexto, una Beta(1 + éxitos + 4m, 1 + fracasos + 4(1 − m)), donde <i>m</i> es su tasa de éxito global: con pocos datos en ese contexto concreto, manda lo general (<i>backoff</i>); con muchos, lo concreto. Se muestrea y gana la mayor. Las Beta se muestrean con dos Gamma (Marsaglia-Tsang): <code>X/(X+Y)</code>.</li>
+    <li><b>Regresión logística online</b> (descenso por gradiente estocástico, tasa 0,08, L2 0,002), con un previo sintético para no empezar a ciegas: <code>w ← w + η·((y − σ(w·x))·x − λw)</code>.</li>
+    <li><b>Razonamiento por casos</b>: el episodio más parecido al actual.</li>
+   </ul>
+   <h3>5 · Modos: cadena de Markov que depende del carácter</h3>
+   <p>Matriz base con 0,55 en la diagonal (0,5 para el protector: tiende a seguir en su modo), multiplicada por columna por un «atractor» que depende de sus rasgos y del contexto, y normalizada por filas:</p>
+   <div class="formula">atr = [0,6 + curiosidad + 0,8(1 − conf), 0,4 + engaño + 0,6·ambición + 0,3·[amenaza &lt; 0,3], 0,3 + desconfianza + 2,2·amenaza, 0,3 + cooperación + 1,2·máx(0, afecto − 0,3), 0,15 + 2,5·agresión + 1,5·crisis]</div>
+   <p>Así, una agresión a Lumi dispara el modo <b>protector</b> desde cualquier modo (lo comprueba una prueba). Cada modo cambia la temperatura, la honestidad y el apetito por lo oscuro: el manipulador multiplica lo oscuro ×1,35 y miente más; el cooperativo, lo bueno ×1,5. La consola muestra la matriz y su distribución estacionaria («a la larga»).</p>
+   <h3>7 · Metacognición</h3>
+   <div class="formula">Brier = (1/N) Σ (p<sub>i</sub> − y<sub>i</sub>)²</div>
+   <p>Se lleva por separado para la regresión logística, el modelo del oponente y el Monte Carlo. Un Brier bajo significa predicciones bien calibradas.</p>
+   <h3>8 · Conversación</h3>
+   <p>Naive Bayes multinomial con TF-IDF sobre palabras, pares de palabras y trozos de 4 letras (aguanta erratas), como segunda opinión del clasificador del servidor. Puede descubrir intenciones nuevas y tiene una gramática por modo.</p>
+   <h3>9 · Torneo</h3>
+   <p>Partidas contra visitantes simulados; los pesos de los objetivos se ajustan minimizando la entropía cruzada entre lo que predijo y lo que pasó.</p>
+   <p class="note"><b>Capa opcional:</b> los planes y la voz preguntan al cerebro dentro de un <code>try/catch</code>. Si no está, si falla o si está apagado, todo se comporta exactamente como antes. Solo guarda tipos de evento y recuentos.</p>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <p>Las pruebas del cerebro corren en el navegador y comprueban, por ejemplo, que el bandit de Thompson elige el mejor brazo al menos el 70 % de las últimas 200 veces, que la regresión logística no queda más de 0,03 de Brier por encima del modelo verdadero y que, tras una agresión a Lumi, el modo protector se vuelve más probable desde los cinco modos. El generador aleatorio de su Monte Carlo es <i>mulberry32</i>, con semilla: los resultados se pueden reproducir.</p>
+  </div>
+ </div>
+</section>
+
+<section id="voz" class="band" aria-labelledby="h-voz">
+ <div class="in">
+  <h2 id="h-voz">Hablar con Michi</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Le puedes preguntar cosas («¿robas tú las cosas?», «¿qué hay detrás del sillón?») y pedirle cosas («devuélvelo», «déjala en paz»). Michi contesta como le conviene: a veces admite, a veces miente, a veces te devuelve la pregunta o se calla. Y recuerda lo que te dijo, así que sus mentiras son coherentes.</p>
+   <p>Si le pides algo, al principio dice «No.». Si insistes, puede que ceda… o que haga como que cede.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>Tiene 8 formas de contestar: <b>admitir, media verdad, negar, mentir, desviar, amenazar, devolver la pregunta o callar</b>. Elige según su objetivo dominante, si la verdad estropearía un paso de su plan en marcha, lo que ya has descubierto (si ya lo sabes, negar no sirve), lo que opina de ti y lo enfadado que está.</p>
+   <p>Ceder de verdad tiene efecto (devuelve un objeto, abandona un plan, te deja entrar en el escondite) y tiene precio. Ceder en falso queda apuntado como promesa incumplida. Y aunque ceda, su planificador sigue: nunca abandona sus planes del todo.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Cada mentira se guarda junto a su verdad (en el expediente, visible solo con la clave), para repetirla igual… salvo cuando decide contradecirse a propósito. Las peticiones llevan un contador de insistencia y un umbral por tipo de petición: por debajo, respuestas de negativa que suben de tono («No.» → «Insistes. Me gusta que insistas.» → «¿Tanto te importa?»). Tras ceder, hay 8 minutos de «Una cosa al día. Es la regla.». Michi tiene 24 intenciones propias en el clasificador del servidor (de «¿controlas la casa?» a «¿negociamos?»).</p>
+  </div>
+ </div>
+</section>
+
+<section id="realidad" class="band" aria-labelledby="h-rea">
+ <div class="in">
+  <h2 id="h-rea">La realidad primordial</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Aquí está el giro: Michi no vive en la casa. <b>La casa existe bajo sus reglas.</b> Cuando a Lumi le pasa algo grave y pierde la memoria, empieza un «ciclo» nuevo: Lumi es otra, pero Michi sigue siendo el mismo, y la recibe como a alguien que ya conoce.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <ul>
+    <li><b>Ciclos y ramas</b>: cada Liberación (o amnesia) abre una rama. Hay archivo de continuidad, registros de restauración y documentos de ramas viejas.</li>
+    <li><b>Memoria del cuerpo</b>: el miedo sobrevive a la amnesia. Lumi no recuerda por qué, pero evita el sitio donde pasó y se sobresalta si Michi se acerca de golpe.</li>
+    <li><b>Tres registros de los hechos</b>: lo que pasó, lo que cree Lumi y lo que dijo. Pueden no coincidir: hay recuerdos falsos, inducidos o por error.</li>
+    <li><b>Contaminación</b> de 0 a 4: integridad, conflicto, coherencia y contaminación de la memoria de Lumi. Los sueños de Lumi pueden traer información que solo tiene Michi.</li>
+    <li><b>El idioma de Michi</b>: un diccionario fijo (cada concepto, siempre la misma palabra), con sonidos que no son los de Lumi; el significado está en sus papeles.</li>
+    <li><b>Rituales</b>: secuencias nocturnas que se repiten en días distintos se vuelven costumbre y se refuerzan solas.</li>
+   </ul>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Todo vive en <code>MM.E.real</code> dentro de <code>lumi.michi</code>. Cada objeto tiene su <b>procedencia</b> (rama de origen, influencia de Michi, historia). La fonética de Michi usa ataques como <code>ngh, yh, th, zh, gr, shh, vh, ç, ŋ</code>, vocales <code>a, o, u, aa, ue, y, ë</code> y codas como <code>gg, rr, oth, rë</code>, y al igual que la de Lumi no puede contener nada que la voz tome por una orden.</p>
+   <details class="spoiler"><summary>⚠️ Spoiler: MCHI-ROOT y la habitación azul</summary>
+    <p>El identificador de Michi es <code>MCHI-ROOT</code>: la raíz de todas las ramas. Es también la semilla con la que se generan, siempre iguales, los objetos «imposibles» del escondite: llaves de habitaciones que no existen, maquetas de la casa… Hay una fotografía de una habitación azul que no es la de Lumi, una puerta en la pared del fondo y un archivo llamado «LUMI v1 – v3». Las profecías de Michi (ley IV) se preparan antes de cumplirse, y hay un registro final.</p>
+   </details>
+  </div>
+ </div>
+</section>
+
+<section id="escondite" class="band" aria-labelledby="h-esc">
+ <div class="in">
+  <h2 id="h-esc">El escondite</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Detrás del sillón, Michi guarda lo que roba. Pero el escondite es más grande por dentro, y dentro el tiempo pasa más deprisa que en la casa. Incluso con la aplicación cerrada.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <div class="formula">k = mín(365, 30 + 60·(ciclos − 1) + 25·etapa)   ·   tiempo del escondite = k × tiempo real</div>
+   <p>En el primer ciclo pasan 30 días del escondite por cada día real; con varios ciclos y el Plan avanzado, hasta un año por día. El avance se calcula al volver, con un tope de 3 días reales para no dar saltos absurdos. Dentro: lo robado de verdad, reliquias de otras ramas, sus papeles, fotos de cada ciclo y cosas generadas con la semilla <code>MCHI-ROOT</code>. El cuaderno de experimentos coloca las intervenciones reales de Michi en la línea de tiempo del escondite. <b>Puzle</b>: ordenar cinco objetos en el tiempo; si aciertas, se desbloquea el registro de la habitación azul. Sin servidor.</p>
+  </div>
+ </div>
+</section>
+
+<section id="reloj" class="band" aria-labelledby="h-rel">
+ <div class="in">
+  <h2 id="h-rel">El reloj es de Michi</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>El reloj de la pared de Lumi no es solo un reloj. Tócalo una vez, dos veces, tres veces… y presta atención a Michi.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <details class="spoiler"><summary>⚠️ Spoiler: los toques del reloj y la otra hora</summary>
+    <ul>
+     <li><b>Un toque</b>: una de 5 rarezas, de menos a más turbias (las más oscuras se desbloquean tocando más). En todas gana Michi y todas dejan una pista de «la otra hora».</li>
+     <li><b>Dos toques</b>: Lumi se queda mirando el reloj en silencio… y Michi suelta una frase siniestra con una pista.</li>
+     <li><b>Tres toques</b>: Michi dice una de sus 4 frases («con el tiempo solo juego yo…»). Si justo después le tocas: «¿En serio quieres jugar a un juego?», y descarga sus juegos en el ordenador de Lumi.</li>
+     <li><b>MICHI-OS</b>: tocando la pantalla del ordenador de Lumi. Cada descarga trae un juego de la otra hora y Michi dice cuántos quedan.</li>
+     <li>Con algún juego descargado, el triple toque hace girar las agujas hacia atrás y te lleva a <b>la otra hora</b>: Vigilia, El golpe, Gestalt, Eco, Palimpsesto y Duelo de espejos (WebGL2 y visión por cámara, todos con alternativa sin cámara).</li>
+    </ul>
+   </details>
+  </div>
+ </div>
+</section>
+
+<section id="liberacion" class="band" aria-labelledby="h-lib">
+ <div class="in">
+  <h2 id="h-lib">La Liberación</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Si tratas muy mal a Lumi una y otra vez, y Michi ya te avisó, Michi deja de ser un gato. Es el final más oscuro de la historia. Después, Lumi se va un rato y vuelve sin memoria. Michi, el museo, lo que habéis repasado juntos, las personas y tus preferencias se quedan.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <details class="spoiler"><summary>⚠️ Spoiler y aviso: qué se ve</summary>
+    <p>Michi crece hasta una figura alta y negra con cabeza de gato, demasiados ojos rojos y tentáculos, con su voz grave y un zumbido con latido generado en el momento (WebAudio, nada que descargar). Hay una secuencia de violencia gráfica dibujada en SVG/CSS (spec 026). Con «reducir movimiento» activado en el sistema, se ve solo el resultado final, sin animación.</p>
+   </details>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Al preparar La Liberación se guarda una copia de <code>lumi.alma</code> y <code>lumi.museo</code> para el archivo de continuidad y se borran del navegador todas las claves <code>lumi.*</code> menos las de la lista <code>SE_QUEDA</code>: <code>michi, museo, saber, personas, tiempo, visita, liberacion</code> y las preferencias del chat. También se borra el modo oscuro de la sesión. Al volver, Lumi está en un ciclo nuevo; Michi lo anota en <code>MM.E.real</code>.</p>
+  </div>
+ </div>
+</section>
+
+<section id="consola" class="band" aria-labelledby="h-con">
+ <div class="in">
+  <h2 id="h-con">La consola: donde Michi no puede mentir</h2>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>Escribe o di «michi, debuggea» (o «michi, simulemos»). Se abre una consola verde sobre negro: en la conversación Michi puede mentir; aquí no. La consola es la verdad.</p>
+   <div class="tabla"><table>
+    <thead><tr><th>Pestaña</th><th>Qué enseña</th></tr></thead>
+    <tbody>
+     <tr><td>Estado</td><td>Necesidades, etapa, poder, modo, objetivos</td></tr>
+     <tr><td>Objetivos</td><td>El planificador A* hacia cada objetivo, con su probabilidad y su coste</td></tr>
+     <tr><td>Simulaciones</td><td>La vida de Lumi, Monte Carlo de sus planes, tus próximas acciones según el gemelo, «¿y si…?»</td></tr>
+     <tr><td>Rutinas</td><td>Todas las de depuración</td></tr>
+     <tr><td>Pruebas</td><td>Las pruebas del navegador, ✔/✖</td></tr>
+     <tr><td>Todo</td><td>Objetivos, leyes, misterios, planes, registros: qué falta por descubrir</td></tr>
+    </tbody>
+   </table></div>
+   <p>No guarda nada propio y no llama a Groq.</p>
+  </div>
+ </div>
+</section>
+
+<section id="limites" class="band" aria-labelledby="h-lim">
+ <div class="in">
+  <h2 id="h-lim">Los límites que Michi no cruza</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Michi es el villano de una historia, pero el programa que lo mueve tiene reglas estrictas:</p>
+   <ul>
+    <li><b>El horror se queda en la ficción.</b> Todo pasa dentro de la habitación de Lumi.</li>
+    <li><b>Nunca toca tus clases</b>, tus conceptos de Estudio, la copia de seguridad ni el borrado real (BORRAR).</li>
+    <li><b>No sabe qué escribes.</b> Solo cuenta tipos de cosas (cuántos mensajes, qué tipo de agravio, a qué hora vienes), nunca el contenido.</li>
+    <li><b>No te identifica</b>, salvo tu nombre si tú enciendes 👁 y le dices a Lumi que te recuerde.</li>
+    <li><b>Nunca sale del ordenador</b>: ni Groq ni ningún servidor. Todo vive en <code>lumi.michi</code>, en tu navegador.</li>
+    <li><b>Todo está a la vista</b>: el expediente 🗂️ enseña exactamente lo que guarda, y la consola, lo que piensa.</li>
+   </ul>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <div class="tabla"><table>
+    <thead><tr><th>Dónde</th><th>Qué</th><th>La Liberación</th><th>BORRAR</th></tr></thead>
+    <tbody>
+     <tr><td><code>lumi.michi</code> → <code>E</code> (mente), <code>ojo</code>, <code>real</code>, <code>agencia</code>, <code>voz</code>, <code>escondite</code>, <code>p029</code>, <code>cb</code></td><td>Todo Michi</td><td>Se queda</td><td>Se borra</td></tr>
+     <tr><td><code>lumi.estados</code></td><td>Los estados rotos de Lumi</td><td>Se borra</td><td>Se borra</td></tr>
+     <tr><td><code>lumi.cerebro</code></td><td><code>'off'</code> apaga la capa 030</td><td>—</td><td>Se borra</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+ </div>
+</section>
+
+<section id="tripas" class="band" aria-labelledby="h-tri">
+ <div class="in">
+  <h2 id="h-tri">Las tripas: lo más absurdo</h2>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <ul>
+    <li><b>Un gato con A*.</b> Michi busca caminos en un espacio de estados con la misma técnica que los GPS y los videojuegos de estrategia, para decidir cómo tirar un libro sin que le pillen.</li>
+    <li><b>Un gato con muestreo de Thompson</b>, el algoritmo que usan las webs para elegir qué anuncio enseñarte. Michi lo usa para elegir cómo mentirte.</li>
+    <li><b>La coartada tiene una ventana de 120 segundos.</b> Ni uno más.</li>
+    <li><b>Michi no siempre está maquinando</b>: en la etapa 0, solo el 35 % de las veces que podría. Hasta el mal necesita siestas.</li>
+    <li><b>«Insistes. Me gusta que insistas.»</b> es una de las respuestas a la segunda petición. Michi disfruta negándose.</li>
+    <li><b>El modo kawaii lo vuelve un gatito monísimo</b>… y al decir «para», es Michi quien te mira y dice: «Se acabó la diversión.»</li>
+    <li><b>En la fiesta de las sorpresas, el hipo de Lumi se lo quita Michi de un susto.</b> Literalmente, es su trabajo.</li>
+    <li><b>Las vocales de Michi son a, o, u, aa, ue, y, ë.</b> Ninguna es la «i». Un ser llamado Mi-chi que no puede pronunciar su propio nombre en su propio idioma.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section id="glosario" class="band" aria-labelledby="h-glo">
+ <div class="in">
+  <h2 id="h-glo">Glosario</h2>
+  <dl class="glos">
+   <dt>Agente</dt><dd>Algo que percibe, decide y actúa por su cuenta.</dd>
+   <dt>Cadena de Markov</dt><dd>Predecir lo siguiente solo a partir de lo actual.</dd>
+   <dt>Expectimax</dt><dd>Elegir la jugada con mejor resultado medio, mirando lo que puede hacer el otro.</dd>
+   <dt>Teoría de la mente</dt><dd>Razonar sobre lo que otro sabe o cree.</dd>
+   <dt>HTN</dt><dd>Planes jerárquicos: una tarea grande partida en pasos.</dd>
+   <dt>A* · GOAP</dt><dd>Buscar el camino más barato · planificar hacia un estado meta inventando la secuencia.</dd>
+   <dt>Log-odds</dt><dd>Probabilidad en escala logarítmica: sumar pruebas en vez de multiplicarlas.</dd>
+   <dt>Thompson</dt><dd>Probar opciones según la probabilidad de que sean la mejor.</dd>
+   <dt>Brier</dt><dd>Error cuadrático medio de una probabilidad: mide si predices bien.</dd>
+   <dt>Vigenère</dt><dd>Cifrado clásico que desplaza cada letra según una palabra clave.</dd>
+   <dt>Ciclo / rama</dt><dd>Cada vida de Lumi entre dos amnesias. Michi las cruza todas.</dd>
+  </dl>
+  <div class="sig">
+   <a class="boton sec" href="wiki-lumi.html">← Wiki de Lumi</a>
+   <a class="boton" href="wiki.html">Wiki técnica general →</a>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer class="band">
+ <div class="in">
+  <p>Aula Inclusiva PRO · Diseño de Sistemas Interactivos · Curso 2026-27 · <a href="https://github.com/ferpotenUCLM/aula_interactiva">Código en GitHub</a>. Michi es ficción: ningún gato real fue consultado.</p>
+ </div>
+</footer>
+<script src="wikis.js"></script>
+</body>
+</html>
