@@ -72,7 +72,7 @@ Pulsa **Detener** en la barra o vuelve a pulsar «📡 En vivo». Entonces:
 ## Qué está comprobado
 
 - Pruebas automáticas (`pytest tests -q`): activar y desactivar, PIN, borrado al apagar, aviso de fin a los móviles y acceso solo local.
-- Prueba manual en el navegador integrado de Claude:
+- Prueba manual en el navegador:
   1. Botón y barra.
   2. Vista de móvil (375×812) recibiendo las 8 frases del guion.
   3. Una frase de la propia app llegando sola.
