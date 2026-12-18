@@ -11,8 +11,8 @@ Hecha con Python (FastAPI) en el servidor y HTML, CSS y JavaScript sin framework
 
 ▶️ **[Ver el vídeo de demostración](ENLACE_AL_VIDEO)**
 
-📘 **Wiki técnica con diagramas**: [`docs/wiki.html`](docs/wiki.html) (ábrela en el navegador: arquitectura, flujo de
-la clase, respaldo sin internet, módulos, seguridad, rendimiento, accesibilidad y despliegue).
+📘 **[Wiki técnica](docs/wiki/README.md)**: 11 páginas con diagramas que se leen aquí mismo en GitHub (arquitectura, flujo de
+la clase, respaldo sin internet, módulos, seguridad, rendimiento, accesibilidad y despliegue). Versión visual en una sola página: [`docs/wiki.html`](docs/wiki.html).
 
 ## Qué hace
 
@@ -175,7 +175,7 @@ app/                       servidor: rutas, IA, archivo de clases, Lumi, segurid
 app/*_static/              páginas, scripts, estilos, imágenes y sonidos de cada parte
 tests/                     pruebas automáticas (pytest)
 scripts/                   utilidades: red local y emisor Bluetooth
-docs/                      ejemplos de uso y wiki técnica (wiki.html)
+docs/                      ejemplos de uso y wiki técnica (wiki/ y wiki.html)
 ```
 
 ## Limitaciones conocidas

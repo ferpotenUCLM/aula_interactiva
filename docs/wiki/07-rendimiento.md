@@ -1,0 +1,33 @@
+# Rendimiento: de 4 s a 1,4 s al abrir
+
+Medido en un portátil sin tarjeta gráfica (Core Ultra 5 125U, 16 GB).
+
+| Medida | Antes | Ahora |
+|---|---:|---:|
+| Abrir la app (primera vez) | 4 s | **1,4 s** |
+| Página servida por el servidor | 0,34 s | **14 ms** |
+| Lista de cursos | 1,7 s | **0,1 s** |
+| Zona de estudio | 2 s | **0,26 s** |
+| Frase de Lumi ya dicha | 1 s | **40 ms** |
+
+```mermaid
+xychart-beta
+  title "Tiempo en segundos (antes vs. ahora)"
+  x-axis ["Abrir app", "Página", "Cursos", "Estudio", "Frase Lumi"]
+  y-axis "s" 0 --> 4.5
+  bar [4, 0.34, 1.7, 2, 1]
+  bar [1.4, 0.014, 0.1, 0.26, 0.04]
+```
+
+## Qué se hizo
+
+- Los 40 scripts se sirven en un **paquete único** comprimido con GZip (de 1,7 MB a 465 KB).
+- **Cachés** para listas de clases, análisis de temas, filtro de alucinaciones y voz ya generada (`aula_data/cache_voz`).
+- El chat con un cerebro local llega **por trozos** (ndjson): la primera palabra aparece en unos 1,7 s.
+- Al arrancar, el servidor **precalienta** en segundo plano lo que antes hacía esperar a la primera visita.
+
+Cada optimización se puede desactivar con una variable de entorno (ver [Despliegue](10-despliegue.md)).
+
+---
+
+[← Anterior](06-seguridad-y-privacidad.md) · [Inicio](README.md) · [Siguiente →](08-accesibilidad.md)
