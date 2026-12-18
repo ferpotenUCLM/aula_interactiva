@@ -3,6 +3,7 @@
 Rutas API de Aula Inclusiva PRO.
 """
 
+import asyncio
 import json
 import os
 import re
@@ -215,9 +216,59 @@ async def update_settings(req: SettingsRequest) -> dict:
 VAD_ON = os.getenv("AULA_VAD", "1") != "0"
 
 
+def _con_palabras(fn, *a, palabras=None):
+    """Llama al transcriptor pidiendo tiempos por palabra si los admite; si no (otra versión, un doble de pruebas),
+    como siempre. Solo se traga el TypeError de ese parámetro."""
+    if palabras is None:
+        return fn(*a)
+    try:
+        return fn(*a, palabras=palabras)
+    except TypeError as e:
+        if "palabras" not in str(e):
+            raise
+        return fn(*a)
+
+
+def _diarizar(wav_bytes: bytes, sesion: str) -> Optional[dict]:
+    """Spec 049: quién habla en el trozo (huella neuronal). None si no se puede: entonces, lo de siempre."""
+    from app import lumi_hablantes
+    try:
+        return lumi_hablantes.diarizar(wav_bytes, sesion, store.neural_prints())
+    except Exception as e:
+        print(f"[hablantes] sin separar este trozo: {type(e).__name__}: {e}")
+        return None
+
+
+def _turnos(diar: Optional[dict], text: str, palabras: list, wav_bytes: bytes, engine: str,
+            sesion: str = "actual") -> list[dict]:
+    """El texto repartido entre quienes hablaron. Las personas inscritas solo con la huella antigua (MFCC) se
+    reconocen también, tramo a tramo, con el método de siempre."""
+    from app import lumi_hablantes
+    turnos = lumi_hablantes.separar(diar, text, palabras)
+    if not turnos:
+        return []
+    if store.speakers and store.sin_neural():
+        for t in turnos:
+            if t["speaker"].get("anonymous") and t["end"] - t["start"] >= 2.0:
+                w = lumi_hablantes.wav_tramo(wav_bytes, t["start"], t["end"])
+                m = lumi_hablantes.votar(sesion, t["speaker"]["id"], store.match(w) if w else None)
+                if m:
+                    t["speaker"] = m
+    if engine == "local" and len(turnos) > 1:         # el corrector de términos, frase a frase
+        from app import lumi_offline
+        try:
+            terms = lumi_offline.course_terms()
+            for t in turnos:
+                t["text"] = lumi_offline.correct(t["text"], terms)
+        except Exception:
+            pass
+    return turnos
+
+
 @router.post("/transcribe")
 async def transcribe(audio: UploadFile = File(...),
-                     pcm: Optional[UploadFile] = File(None)) -> dict:
+                     pcm: Optional[UploadFile] = File(None),
+                     sesion: str = Form("actual")) -> dict:
     content = await _read_upload(audio, "Audio")
     wav_bytes = await pcm.read() if pcm is not None else b""
     stamp = datetime.now().isoformat(timespec="seconds")
@@ -231,16 +282,41 @@ async def transcribe(audio: UploadFile = File(...),
                   f"(pico {vad.get('peak_db')} dB, dinámica {vad.get('dyn_db')} dB)")
             return {"text": "", "speaker": None, "timestamp": stamp,
                     "skipped": vad["reason"]}
-    text, engine = await _transcribir(content, audio.filename or "audio.webm")
+    # Spec 049: con audio y el modelo de voces, se averigua quién habla mientras se transcribe (a la vez)
+    from app import lumi_hablantes
+    separa = bool(wav_bytes) and DIAR_OK and lumi_hablantes.disponible()
+    palabras: list = [] if separa else None
+    tarea = asyncio.ensure_future(run_in_threadpool(_diarizar, wav_bytes, (sesion or "actual")[:80])) if separa else None
+    try:
+        text, engine = await _transcribir(content, audio.filename or "audio.webm", palabras)
+    except BaseException:
+        if tarea:
+            tarea.cancel()
+        raise
     if VAD_ON:
         cleaned = clean_transcript(text)
         if text and not cleaned:
             print(f"[vad] texto descartado (típico de Whisper ante silencio): {text!r}")
             skipped = "hallucination"
         text = cleaned
-    speaker = None
-    if text and wav_bytes and DIAR_OK and store.speakers:
-        # El calculo MFCC es CPU-bound: fuera del event loop.
+    speaker, turnos = None, []
+    if tarea is not None:
+        diar = None
+        try:
+            diar = await tarea
+        except Exception:
+            pass
+        if text and diar:
+            try:
+                turnos = await run_in_threadpool(_turnos, diar, text, palabras or [], wav_bytes, engine,
+                                                 (sesion or "actual")[:80])
+            except Exception as e:
+                print(f"[hablantes] reparto fallido: {type(e).__name__}: {e}")
+                turnos = []
+        if turnos:
+            speaker = turnos[0]["speaker"] if len(turnos) == 1 else None
+    if text and not turnos and wav_bytes and DIAR_OK and store.speakers:
+        # Lo de siempre: un hablante por trozo, solo entre los inscritos. El calculo MFCC es CPU-bound: fuera del event loop.
         speaker = await run_in_threadpool(store.match, wav_bytes)
     return {
         "text": text,
@@ -248,10 +324,11 @@ async def transcribe(audio: UploadFile = File(...),
         "timestamp": stamp,
         "skipped": skipped,
         "engine": engine,
+        "turnos": turnos if len(turnos) > 1 else [],     # spec 049: varias voces en el trozo, cada una con su texto
     }
 
 
-async def _transcribir(content: bytes, filename: str) -> tuple[str, str]:
+async def _transcribir(content: bytes, filename: str, palabras: Optional[list] = None) -> tuple[str, str]:
     """Spec 043: ¿quién transcribe este trozo? Si a Groq le queda poco (o descansa) y este ordenador puede, aquí
     (ahorra cupo para lo que solo Groq hace bien). Si no: Groq → OVH (con clave) → este ordenador (spec 014)."""
     from app import lumi_cupo, lumi_nubes, lumi_offline
@@ -259,19 +336,25 @@ async def _transcribir(content: bytes, filename: str) -> tuple[str, str]:
     local_ok = lumi_offline.status()["ready"].get("stt")
     if motivo and local_ok:
         try:
-            t = await run_in_threadpool(lumi_offline.transcribe, content)
+            if palabras is not None:
+                palabras.clear()
+            t = await run_in_threadpool(_con_palabras, lumi_offline.transcribe, content, palabras=palabras)
             lumi_cupo.uso("stt", "local", motivo)
             return t, "local"
         except Exception:
             pass                                           # si falla aquí, se intenta igualmente en la nube
     try:
-        t = await groq_transcribe(content, filename)
+        if palabras is not None:
+            palabras.clear()
+        t = await _con_palabras(groq_transcribe, content, filename, palabras=palabras)
         lumi_cupo.uso("stt", "groq")
         return t, "groq"
     except Exception as exc:
         motivo = motivo or lumi_cupo.ahorrar("stt") or "Groq no responde"
         if lumi_nubes.stt_disponible():
             try:
+                if palabras is not None:
+                    palabras.clear()                       # OVH no da tiempos: el reparto usa el de respaldo
                 t = await lumi_nubes.transcribir(content, filename)
                 lumi_cupo.uso("stt", "ovh", motivo)
                 return t, "ovh"
@@ -279,7 +362,9 @@ async def _transcribir(content: bytes, filename: str) -> tuple[str, str]:
                 pass
         # Spec 014: sin internet o con Groq caído, respaldo local (faster-whisper). Si no está, el error de siempre.
         try:
-            t = await run_in_threadpool(lumi_offline.transcribe, content)
+            if palabras is not None:
+                palabras.clear()
+            t = await run_in_threadpool(_con_palabras, lumi_offline.transcribe, content, palabras=palabras)
             lumi_cupo.uso("stt", "local", motivo)
             return t, "local"
         except Exception:

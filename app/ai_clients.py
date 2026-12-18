@@ -80,18 +80,30 @@ def _check_gemini() -> None:
         raise HTTPException(500, "Falta GEMINI_API_KEY en el entorno.")
 
 
-async def groq_transcribe(audio: bytes, filename: str) -> str:
+async def groq_transcribe(audio: bytes, filename: str, palabras: list | None = None) -> str:
+    """Texto del audio. Spec 049: con `palabras` (una lista), la rellena con {start, end, text} de cada palabra
+    (o de cada frase, si Groq no da palabras) para repartir el texto entre hablantes."""
     _check_groq()
     headers = {"Authorization": f"Bearer {GROQ_API_KEY}"}
     files = {"file": (filename, audio, "audio/webm")}
     data = {"model": "whisper-large-v3-turbo", "language": "es",
             "response_format": "json"}
+    if palabras is not None:
+        data.update({"response_format": "verbose_json", "timestamp_granularities[]": ["word", "segment"]})
     r = await http_client().post(GROQ_TRANSCRIBE_URL, headers=headers,
                                  files=files, data=data, timeout=60.0)
     if r.status_code != 200:
         raise HTTPException(r.status_code,
                             f"Groq transcribe: {r.text[:200]}")
-    return r.json().get("text", "").strip()
+    j = r.json()
+    if palabras is not None:
+        try:
+            src = j.get("words") or j.get("segments") or []
+            palabras.extend({"start": float(w["start"]), "end": float(w["end"]),
+                             "text": str(w.get("word", w.get("text", ""))).strip()} for w in src)
+        except Exception:
+            palabras.clear()                       # sin tiempos fiables: el reparto usará el de respaldo
+    return j.get("text", "").strip()
 
 
 async def groq_vision(image: bytes, mime: str, prompt: str) -> str:

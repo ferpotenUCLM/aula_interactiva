@@ -185,8 +185,29 @@ class SpeakerStore:
             "color": SPEAKER_COLORS[n % len(SPEAKER_COLORS)],
             "icon": SPEAKER_ICONS[n % len(SPEAKER_ICONS)],
         }
+        try:                                      # spec 049: huella neuronal (CAM++); si falla, queda la de siempre
+            from app import lumi_hablantes
+            if lumi_hablantes.disponible():
+                e = lumi_hablantes.huella_wav(wav_bytes)
+                if e:
+                    self.speakers[sid]["neural"] = e
+                    self.speakers[sid]["neural_version"] = lumi_hablantes.VERSION
+        except Exception:
+            pass
         self._save()
         return self.public(sid)
+
+    def neural_prints(self) -> list[tuple[dict, list[float]]]:
+        """Spec 049: [(persona pública, huella neuronal)] de quien la tiene."""
+        from app import lumi_hablantes
+        return [(self.public(sid), s["neural"]) for sid, s in self.speakers.items()
+                if s.get("neural") and s.get("neural_version") == lumi_hablantes.VERSION]
+
+    def sin_neural(self) -> bool:
+        """¿Hay alguien inscrito solo con la huella antigua? (para él se usa también el método de siempre)"""
+        from app import lumi_hablantes
+        return any(s.get("feat_version") == FEAT_VERSION and s.get("neural_version") != lumi_hablantes.VERSION
+                   for s in self.speakers.values())
 
     def public(self, sid: str) -> dict:
         s = self.speakers[sid]

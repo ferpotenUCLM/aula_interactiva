@@ -1343,6 +1343,7 @@ async function sendAudio(blob){
   let speaker = null;
   if ($("chkDiarize").checked && state.diarAvailable){
     try { fd.append("pcm", await blobToWav(blob), "audio.wav"); } catch(e){}
+    fd.append("sesion", String(state.sessionId || "actual").slice(0, 80));   // spec 049: voces de esta clase
   }
   const r = await fetch("/transcribe", {method:"POST", body:fd});
   if (!r.ok) throw new Error(await apiError(r));
@@ -1351,7 +1352,10 @@ async function sendAudio(blob){
     setStatus(d.skipped ? "Sin voz en este ciclo: omitido." : "Sin texto en este ciclo.", "warn");
     return;
   }
-  addEntry({kind:"audio", text:d.text, speaker:d.speaker});
+  // spec 049: si en el trozo hablaron varias personas, una entrada por turno (cada una con su hablante)
+  const turnos = Array.isArray(d.turnos) ? d.turnos.filter(t => t && t.text && String(t.text).trim()) : [];
+  if (turnos.length > 1) turnos.forEach(t => addEntry({kind:"audio", text:String(t.text).trim(), speaker:t.speaker || null}));
+  else addEntry({kind:"audio", text:d.text, speaker:d.speaker});
   if (d.engine === "local") setStatus("Sin conexión con Groq: transcrito en este ordenador (respaldo local).", "warn");
 }
 
