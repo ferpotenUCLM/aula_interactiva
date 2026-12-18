@@ -145,7 +145,7 @@ footer{padding:34px 0 50px;color:var(--muted);font-size:15px;border-top:1px soli
    <h2>Por dentro</h2>
    <p class="intro">Un servidor FastAPI en el propio PC; la IA gratuita de Groq como primera opción y modelos locales solo si falla. Los datos nunca salen del ordenador salvo lo imprescindible para transcribir.</p>
    <div class="cifras">
-    <div class="cifra"><b>385</b><span>pruebas automáticas que pasan</span></div>
+    <div class="cifra"><b>396</b><span>pruebas automáticas que pasan</span></div>
     <div class="cifra"><b>1,4 s</b><span>en abrir (antes 4 s)</span></div>
     <div class="cifra"><b>10 s</b><span>por ciclo de subtítulos</span></div>
     <div class="cifra"><b>0 €</b><span>solo servicios gratuitos</span></div>
@@ -160,7 +160,7 @@ footer{padding:34px 0 50px;color:var(--muted);font-size:15px;border-top:1px soli
      <tr><td>Interfaz</td><td>HTML, CSS y JavaScript sin frameworks · MediaPipe · Web Bluetooth</td></tr>
      <tr><td>IA en la nube</td><td>Groq: Whisper (voz), modelos de visión y de texto abiertos · Edge TTS</td></tr>
      <tr><td>Sin internet</td><td>Vosk + faster-whisper (Whisper repite lo que Vosk duda), Piper, RapidOCR, CAM++ en ONNX Runtime (quién habla), Ollama / llama.cpp</td></tr>
-     <tr><td>Calidad</td><td>pytest (385 pruebas) · Playwright</td></tr>
+     <tr><td>Calidad</td><td>pytest (396 pruebas) · Playwright</td></tr>
     </tbody>
    </table>
   </div>
@@ -181,6 +181,7 @@ footer{padding:34px 0 50px;color:var(--muted);font-size:15px;border-top:1px soli
     <li><strong>Voz sin internet más fina</strong>: Vosk responde al momento y, si duda, Whisper repite la frase con el vocabulario de la clase.</li>
     <li><strong>Juegos con cámara más robustos</strong>: el detector se adapta a la luz de casa (poca luz, contraluz, imagen lavada).</li>
     <li><strong>Modo kawaii</strong>: su música vuelve a sonar.</li>
+    <li><strong>Voz a prueba de fallos</strong>: si Groq agota un modelo de voz pasa al otro, luego a Whisper y por último a Vosk en el ordenador; Lumi ya no se queda sorda si el reconocimiento del navegador falla, y el servidor arranca siempre con el entorno de su carpeta.</li>
    </ul>
   </div>
  </section>

@@ -19,7 +19,40 @@ Ejecucion
     # abre http://localhost:8000 en Chrome / Edge
 """
 
-import uvicorn
+import os
+import sys
+from pathlib import Path
+
+
+def _usar_venv_del_proyecto() -> None:
+    """Spec 050: si se arranca con el Python de otro entorno (por ejemplo, el .venv de una copia antigua de esta
+    carpeta, sin Whisper, Vosk ni el modelo de voces), se vuelve a lanzar con el .venv de ESTA carpeta. Así lo que
+    se cambia aquí es lo que corre. AULA_SIN_REEXEC=1 lo desactiva."""
+    if os.environ.get("AULA_SIN_REEXEC"):
+        return
+    raiz = Path(__file__).resolve().parent
+    py = raiz / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    if not py.exists():
+        return
+    venv = py.parent.parent
+    try:
+        if Path(sys.prefix).resolve() == venv.resolve():
+            return
+    except OSError:
+        return
+    print(f"⚠️  Arrancado con el Python de otro entorno ({sys.prefix}).\n    Se vuelve a lanzar con el de esta carpeta: {venv}", flush=True)
+    env = dict(os.environ, VIRTUAL_ENV=str(venv), AULA_SIN_REEXEC="1")
+    env["PATH"] = str(py.parent) + os.pathsep + env.get("PATH", "")
+    try:
+        os.execve(str(py), [str(py), str(Path(__file__).resolve()), *sys.argv[1:]], env)
+    except OSError as e:
+        print(f"    No se pudo ({e}): se sigue con el entorno actual.")
+
+
+if __name__ == "__main__":
+    _usar_venv_del_proyecto()
+
+import uvicorn  # noqa: E402
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
@@ -73,6 +106,20 @@ if __name__ == "__main__":
     print(f"Fusión:    Gemini {GEMINI_TEXT_MODEL} (fallback {GROQ_TEXT_MODEL})")
     print(f"Diarización: {'numpy/scipy OK' if DIAR_OK else 'NO disponible'} "
           f"({len(store.speakers)} voces inscritas)")
+    # Spec 050: qué capas de respaldo hay de verdad (si falta alguna, se dice al arrancar, no en mitad de la clase)
+    try:
+        from app import lumi_hablantes, lumi_offline
+        from app.ai_clients import GROQ_STT_MODELS
+        listo = lumi_offline.status()["ready"]
+        si = lambda ok: "✔" if ok else "✘"  # noqa: E731
+        print(f"Entorno:   {sys.prefix}")
+        print(f"Voz:       Groq {' → '.join(GROQ_STT_MODELS)} → Whisper local {si(listo['stt'])} → Vosk {si(listo['cmd'])}")
+        print(f"Hablantes: CAM++ {si(lumi_hablantes.disponible())} → huella MFCC {si(DIAR_OK)}")
+        if not (listo["stt"] or listo["cmd"]):
+            print("⚠️  Sin respaldo local de voz: si Groq se agota, la clase se queda sin texto.\n"
+                  "    Arranca con ./iniciar.sh (usa el .venv de esta carpeta).")
+    except Exception as e:                       # el informe nunca impide arrancar
+        print(f"(sin informe de respaldos: {type(e).__name__}: {e})")
     print(f"Abre http://localhost:{PORT} en Chrome/Edge")
     # Puerto público (spec 008 R11): solo escucha en 127.0.0.1 y TODO lo que entra por él se trata como
     # externo (solo subtítulos). Lo usan el reenvío de la wifi del PC (netsh portproxy) y el túnel.

@@ -481,6 +481,7 @@
     <li><b>rápida</b>: Vosk con confianza por palabra (<code>SetWords(True)</code>), recogiendo todos los resultados parciales, no solo el final (antes se perdía el principio de una frase tras una pausa). Si la frase tiene ≥ 3 palabras y la confianza media es &lt; 0,85, se repite con Whisper.</li>
     <li><b>alta</b> (dictado): directamente Whisper small int8, con haz 1.</li>
    </ul>
+   <p><b>Que nunca se quede sorda</b> (spec 050). Un error <code>network</code> suelto del reconocimiento del navegador es normal en Chrome y Edge: solo se reintenta. Pasa al oído local si no hay conexión o tras 2 errores seguidos; si el oído local no responde, vuelve al del navegador (que reintenta con espera creciente) y prueba el local otra vez al minuto; y desde el local, cada 90 s vuelve a probar el del navegador. Si el reconocimiento se corta una y otra vez, el aviso lo dice («No consigo oírte…») en vez de fingir que escucha.</p>
    <p>A Whisper se le pasa como pista el vocabulario de la casa («Hablo con Lumi y con su gata Michi. ¡Modo kawaii!») y hasta 24 términos del curso; después, un corrector por distancia de edición y clave fonética española (b/v, c/z/s, ll/y…) arregla lo que quede.</p>
   </div>
   <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
@@ -599,6 +600,7 @@
      <tr><td><code>?lumi=debug</code></td><td>Panel de depuración: necesidades, candidatas con su nota, reloj acelerable</td></tr>
      <tr><td><code>?lumi=sim</code></td><td>Simulación de 3 días con sus comprobaciones</td></tr>
      <tr><td><code>LumiVida.cajaNegra()</code></td><td>Cada tarea interrumpida y cada despertar, con su causa</td></tr>
+     <tr><td><code>LumiVida.oido()</code></td><td>Cómo está escuchando ahora mismo: navegador o local, fallos seguidos, si el respaldo local responde</td></tr>
      <tr><td><code>LumiVida.sonido.pruebas()</code> · <code>LumiVida.kawaii.pruebas()</code> · <code>LumiJuegos.pruebas()</code></td><td>Pruebas en el navegador (✔/✖)</td></tr>
      <tr><td>«michi, debuggea»</td><td>La consola de Michi: ahí no miente</td></tr>
     </tbody>

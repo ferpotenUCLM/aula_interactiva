@@ -1341,10 +1341,12 @@ async function sendAudio(blob){
   const fd = new FormData();
   fd.append("audio", blob, "audio.webm");
   let speaker = null;
-  if ($("chkDiarize").checked && state.diarAvailable){
-    try { fd.append("pcm", await blobToWav(blob), "audio.wav"); } catch(e){}
-    fd.append("sesion", String(state.sessionId || "actual").slice(0, 80));   // spec 049: voces de esta clase
-  }
+  // spec 050: el WAV va siempre (sirve al detector de silencio y, si Groq y Whisper fallan, a Vosk);
+  // «diarizar» dice si además se averigua quién habla.
+  try { fd.append("pcm", await blobToWav(blob), "audio.wav"); } catch(e){}
+  const diariza = $("chkDiarize").checked && state.diarAvailable;
+  fd.append("diarizar", diariza ? "1" : "0");
+  if (diariza) fd.append("sesion", String(state.sessionId || "actual").slice(0, 80));   // spec 049: voces de esta clase
   const r = await fetch("/transcribe", {method:"POST", body:fd});
   if (!r.ok) throw new Error(await apiError(r));
   const d = await r.json();
@@ -1357,6 +1359,7 @@ async function sendAudio(blob){
   if (turnos.length > 1) turnos.forEach(t => addEntry({kind:"audio", text:String(t.text).trim(), speaker:t.speaker || null}));
   else addEntry({kind:"audio", text:d.text, speaker:d.speaker});
   if (d.engine === "local") setStatus("Sin conexión con Groq: transcrito en este ordenador (respaldo local).", "warn");
+  if (d.engine === "vosk") setStatus("Groq y Whisper no estaban: transcrito con Vosk en este ordenador (menos fino).", "warn");
 }
 
 /* ---------- Persistencia local (RF-07) ---------- */

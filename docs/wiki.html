@@ -94,7 +94,7 @@ footer a{color:#fff}
         <div><b>43</b><span>módulos Python</span></div>
         <div><b>61</b><span>scripts del navegador</span></div>
         <div><b>168</b><span>rutas HTTP</span></div>
-        <div><b>385</b><span>pruebas automáticas</span></div>
+        <div><b>396</b><span>pruebas automáticas</span></div>
       </div>
     </div>
     <figure style="margin:0">
@@ -258,7 +258,7 @@ footer a{color:#fff}
   <table class="stack">
    <thead><tr><th scope="col">Tarea</th><th scope="col">Primera opción</th><th scope="col">Si falla o no hay cupo</th><th scope="col">Sin internet</th></tr></thead>
    <tbody>
-    <tr><td>Transcribir</td><td>Groq whisper-large-v3</td><td>OVH AI Endpoints (opcional)</td><td>faster-whisper · Vosk</td></tr>
+    <tr><td>Transcribir</td><td>Groq whisper-large-v3-turbo</td><td>Groq whisper-large-v3 (su propio cupo) → OVH AI Endpoints (opcional)</td><td>faster-whisper → Vosk (si todo lo demás falla)</td></tr>
     <tr><td>Leer la pizarra</td><td>Groq qwen3.8-27b</td><td>OCR primero si el cupo baja del 15 %</td><td>RapidOCR (ONNX)</td></tr>
     <tr><td>Resumir</td><td>gpt-oss-120b</td><td>gpt-oss-20b → qwen3.8-27b → allam-2-7b</td><td>cerebro local (Ollama / llama.cpp)</td></tr>
     <tr><td>Chat general</td><td>Groq</td><td>Mistral (solo preguntas generales)</td><td>gemma3:1b u otro cerebro local</td></tr>
@@ -370,6 +370,17 @@ footer a{color:#fff}
    <li>El chat con un cerebro local llega por trozos (ndjson): la primera palabra aparece en unos 1,7 s.</li>
    <li>Al arrancar, el servidor precalienta en segundo plano lo que antes hacía esperar a la primera visita.</li>
   </ul>
+  <h3>Las capas de voz, medidas</h3>
+   <div class="scroll"><table class="stack">
+    <thead><tr><th scope="col">Capa de voz (audio de 6,2 s)</th><th scope="col">Tiempo</th><th scope="col">× tiempo real</th></tr></thead>
+    <tbody>
+     <tr><td>Whisper local (faster-whisper small, int8)</td><td>2,3 s</td><td>0,38</td></tr>
+     <tr><td>Vosk (último respaldo)</td><td>385 ms</td><td>0,06</td></tr>
+     <tr><td>Huella CAM++ del audio</td><td>138 ms</td><td>0,02</td></tr>
+     <tr><td>Diarización completa (VAD + huellas + agrupación)</td><td>157 ms</td><td>0,03</td></tr>
+    </tbody>
+   </table></div>
+   <p>Mediana de 3 vueltas tras cargar el modelo, en la CPU. Se repite con <code>.venv/bin/python scripts/bench_voz.py audio.wav</code> (con <code>--groq</code> mide también la nube, gastando una petición por modelo). Todas las capas van muy por debajo del tiempo real: cada ciclo de 10 s se procesa antes de que llegue el siguiente.</p>
  </div>
 </section>
 
@@ -388,7 +399,7 @@ footer a{color:#fff}
 <section id="pruebas" class="band" aria-labelledby="h-pru">
  <div class="in">
   <h2 id="h-pru">Pruebas y calidad</h2>
-  <p>385 pruebas con pytest: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales, rendimiento y la vida de Lumi (con simulaciones de varios días que comparan el comportamiento con y sin el paquete de scripts). En una copia limpia del repositorio, sin datos ni clave, se saltan las que necesitan modelos descargados.</p>
+  <p>396 pruebas con pytest: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales, rendimiento y la vida de Lumi (con simulaciones de varios días que comparan el comportamiento con y sin el paquete de scripts). En una copia limpia del repositorio, sin datos ni clave, se saltan las que necesitan modelos descargados.</p>
   <pre><code>python -m pytest tests -q</code></pre>
  </div>
 </section>
@@ -397,7 +408,7 @@ footer a{color:#fff}
  <div class="in">
   <h2 id="h-des">Despliegue</h2>
   <div class="cols">
-   <div class="card"><h3>En el ordenador del aula</h3><p>Python 3.11+, Chrome o Edge y una clave gratuita de Groq. <code>pip install -r requirements.txt</code>, copiar <code>env.ejemplo</code> a <code>.env</code> y <code>python aula_inclusiva_pro.py</code>; abre <code>http://localhost:8000</code>.</p></div>
+   <div class="card"><h3>En el ordenador del aula</h3><p>Python 3.11+, Chrome o Edge y una clave gratuita de Groq. <code>pip install -r requirements.txt</code>, copiar <code>env.ejemplo</code> a <code>.env</code> y <code>./iniciar.sh</code> (o <code>python aula_inclusiva_pro.py</code>); abre <code>http://localhost:8000</code>. Si se arranca con el Python de otro entorno, el servidor se relanza solo con el <code>.venv</code> de su carpeta y al arrancar dice qué respaldos tiene (✔/✘).</p></div>
    <div class="card"><h3>En GitHub Codespaces</h3><p>Secreto <code>GROQ_API_KEY</code> en la cuenta, <code>AULA_LAN_FULL=1 python aula_inclusiva_pro.py</code> y el puerto 8000 en privado.</p></div>
   </div>
   <h3>Variables de entorno</h3>

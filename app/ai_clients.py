@@ -4,6 +4,9 @@ Clientes de IA: Groq (transcripción, visión, texto) y Gemini (texto).
 """
 
 import base64
+import os
+import re
+import time
 
 import httpx
 from fastapi import HTTPException
@@ -80,21 +83,62 @@ def _check_gemini() -> None:
         raise HTTPException(500, "Falta GEMINI_API_KEY en el entorno.")
 
 
+# Groq limita cada modelo de voz por separado (peticiones al día). Si el primero se agota, se pasa al siguiente,
+# y se recuerda hasta cuándo está agotado para no gastar una petición en cada trozo de la clase.
+GROQ_STT_MODELS = [m.strip() for m in os.getenv("GROQ_STT_MODELS", "whisper-large-v3-turbo,whisper-large-v3").split(",")
+                   if m.strip()] or ["whisper-large-v3-turbo"]
+_stt_agotado: dict[str, float] = {}
+
+
+def _espera_429(r: httpx.Response) -> float:
+    """Segundos hasta que el modelo vuelve a aceptar peticiones (cabeceras de Groq); 15 min si no lo dice."""
+    for h in ("retry-after", "x-ratelimit-reset-requests"):
+        v = r.headers.get(h)
+        if not v:
+            continue
+        try:
+            return max(5.0, float(v))
+        except ValueError:
+            pass
+        t = sum(float(n) * {"h": 3600, "m": 60, "s": 1}[u] for n, u in re.findall(r"([\d.]+)([hms])", v))
+        if t > 0:
+            return max(5.0, t)
+    return 900.0
+
+
+def stt_modelos_libres() -> list[str]:
+    ahora = time.time()
+    libres = [m for m in GROQ_STT_MODELS if _stt_agotado.get(m, 0) <= ahora]
+    return libres or GROQ_STT_MODELS[:1]          # todos agotados: se prueba el primero (puede haberse renovado)
+
+
 async def groq_transcribe(audio: bytes, filename: str, palabras: list | None = None) -> str:
     """Texto del audio. Spec 049: con `palabras` (una lista), la rellena con {start, end, text} de cada palabra
-    (o de cada frase, si Groq no da palabras) para repartir el texto entre hablantes."""
+    (o de cada frase, si Groq no da palabras) para repartir el texto entre hablantes. Si un modelo de voz está
+    agotado (429) o Groq falla (5xx), prueba el siguiente de GROQ_STT_MODELS antes de rendirse."""
     _check_groq()
     headers = {"Authorization": f"Bearer {GROQ_API_KEY}"}
     files = {"file": (filename, audio, "audio/webm")}
-    data = {"model": "whisper-large-v3-turbo", "language": "es",
-            "response_format": "json"}
-    if palabras is not None:
-        data.update({"response_format": "verbose_json", "timestamp_granularities[]": ["word", "segment"]})
-    r = await http_client().post(GROQ_TRANSCRIBE_URL, headers=headers,
-                                 files=files, data=data, timeout=60.0)
-    if r.status_code != 200:
-        raise HTTPException(r.status_code,
-                            f"Groq transcribe: {r.text[:200]}")
+    error = None
+    for modelo in stt_modelos_libres():
+        data = {"model": modelo, "language": "es", "response_format": "json"}
+        if palabras is not None:
+            data.update({"response_format": "verbose_json", "timestamp_granularities[]": ["word", "segment"]})
+        r = await http_client().post(GROQ_TRANSCRIBE_URL, headers=headers,
+                                     files=files, data=data, timeout=60.0)
+        if r.status_code == 200:
+            _stt_agotado.pop(modelo, None)
+            break
+        error = HTTPException(r.status_code, f"Groq transcribe: {r.text[:200]}")
+        if r.status_code == 429:
+            _stt_agotado[modelo] = time.time() + _espera_429(r)
+            print(f"[groq] {modelo} agotado: se prueba el siguiente modelo de voz")
+            continue
+        if r.status_code >= 500:
+            continue
+        raise error
+    else:
+        raise error or HTTPException(502, "Groq transcribe: sin modelos de voz")
     j = r.json()
     if palabras is not None:
         try:

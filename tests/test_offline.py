@@ -62,6 +62,7 @@ def test_sin_respaldo_se_mantiene_el_error_original(client, monkeypatch):
     monkeypatch.setattr(r, "groq_transcribe", caido)
     monkeypatch.setattr(r, "has_speech", lambda b: {"speech": True})
     monkeypatch.setattr(O, "transcribe", no_hay)
+    monkeypatch.setattr(O, "stt_short_conf", no_hay)       # spec 050: Vosk es la última capa; aquí tampoco está
     assert _post(client).status_code == 429
 
 

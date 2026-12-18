@@ -268,8 +268,10 @@ def _turnos(diar: Optional[dict], text: str, palabras: list, wav_bytes: bytes, e
 @router.post("/transcribe")
 async def transcribe(audio: UploadFile = File(...),
                      pcm: Optional[UploadFile] = File(None),
-                     sesion: str = Form("actual")) -> dict:
+                     sesion: str = Form("actual"),
+                     diarizar: str = Form("1")) -> dict:
     content = await _read_upload(audio, "Audio")
+    diariza = diarizar != "0"            # spec 050: el WAV llega siempre; quién habla, solo si se pide
     wav_bytes = await pcm.read() if pcm is not None else b""
     stamp = datetime.now().isoformat(timespec="seconds")
     skipped = None
@@ -284,11 +286,11 @@ async def transcribe(audio: UploadFile = File(...),
                     "skipped": vad["reason"]}
     # Spec 049: con audio y el modelo de voces, se averigua quién habla mientras se transcribe (a la vez)
     from app import lumi_hablantes
-    separa = bool(wav_bytes) and DIAR_OK and lumi_hablantes.disponible()
+    separa = diariza and bool(wav_bytes) and DIAR_OK and lumi_hablantes.disponible()
     palabras: list = [] if separa else None
     tarea = asyncio.ensure_future(run_in_threadpool(_diarizar, wav_bytes, (sesion or "actual")[:80])) if separa else None
     try:
-        text, engine = await _transcribir(content, audio.filename or "audio.webm", palabras)
+        text, engine = await _transcribir(content, audio.filename or "audio.webm", palabras, wav_bytes)
     except BaseException:
         if tarea:
             tarea.cancel()
@@ -315,7 +317,7 @@ async def transcribe(audio: UploadFile = File(...),
                 turnos = []
         if turnos:
             speaker = turnos[0]["speaker"] if len(turnos) == 1 else None
-    if text and not turnos and wav_bytes and DIAR_OK and store.speakers:
+    if diariza and text and not turnos and wav_bytes and DIAR_OK and store.speakers:
         # Lo de siempre: un hablante por trozo, solo entre los inscritos. El calculo MFCC es CPU-bound: fuera del event loop.
         speaker = await run_in_threadpool(store.match, wav_bytes)
     return {
@@ -328,9 +330,12 @@ async def transcribe(audio: UploadFile = File(...),
     }
 
 
-async def _transcribir(content: bytes, filename: str, palabras: Optional[list] = None) -> tuple[str, str]:
+async def _transcribir(content: bytes, filename: str, palabras: Optional[list] = None,
+                       wav: bytes = b"") -> tuple[str, str]:
     """Spec 043: ¿quién transcribe este trozo? Si a Groq le queda poco (o descansa) y este ordenador puede, aquí
-    (ahorra cupo para lo que solo Groq hace bien). Si no: Groq → OVH (con clave) → este ordenador (spec 014)."""
+    (ahorra cupo para lo que solo Groq hace bien). Si no: Groq (sus modelos de voz, uno tras otro) → OVH (con clave)
+    → este ordenador con Whisper (spec 014) → este ordenador con Vosk (spec 050: menos fino, pero nunca se queda
+    la clase sin texto si hay WAV)."""
     from app import lumi_cupo, lumi_nubes, lumi_offline
     motivo = lumi_cupo.ahorrar("stt")
     local_ok = lumi_offline.status()["ready"].get("stt")
@@ -367,8 +372,23 @@ async def _transcribir(content: bytes, filename: str, palabras: Optional[list] =
             t = await run_in_threadpool(_con_palabras, lumi_offline.transcribe, content, palabras=palabras)
             lumi_cupo.uso("stt", "local", motivo)
             return t, "local"
-        except Exception:
-            raise exc
+        except Exception as e_local:
+            print(f"[voz] Whisper local no disponible: {type(e_local).__name__}: {e_local}")
+        if wav and lumi_offline.status()["ready"].get("cmd"):
+            try:
+                if palabras is not None:
+                    palabras.clear()
+                t, conf = await run_in_threadpool(lumi_offline.stt_short_conf, wav)
+                lumi_cupo.uso("stt", "local", motivo)
+                print(f"[voz] transcrito con Vosk (confianza {conf:.2f}): Groq y Whisper no estaban")
+                return t, "vosk"
+            except Exception as e_vosk:
+                print(f"[voz] Vosk tampoco: {type(e_vosk).__name__}: {e_vosk}")
+        if getattr(exc, "status_code", None) == 429:
+            raise HTTPException(429, "Sin transcripción: Groq ha agotado su cupo de voz y este ordenador no tiene "
+                                     "Whisper ni Vosk. Arranca el servidor con el .venv del proyecto "
+                                     "(./iniciar.sh) para tener el respaldo local.") from exc
+        raise exc
 
 
 @router.post("/describe")
@@ -546,5 +566,6 @@ async def end_class(session_id: str = Form("default")) -> dict:
 
 
 @router.get("/", response_class=HTMLResponse, include_in_schema=False)
-async def index() -> str:
-    return HTML
+async def index() -> HTMLResponse:
+    # spec 050: el navegador pregunta siempre por la página (los cambios se ven al recargar, sin cachés viejas)
+    return HTMLResponse(HTML, headers={"Cache-Control": "no-cache"})

@@ -252,24 +252,48 @@
   }
 
   /* ── Voz: escuchar ──────────────────────────────────────────────────────── */
-  const ear = { rec: null, on: false, want: false, handler: null, paused: false, denied: false, sinRed: false, local: null };
+  const ear = { rec: null, on: false, want: false, handler: null, paused: false, denied: false, sinRed: false, local: null, redFallos: 0, localNoT: 0 };
+  /* El respaldo local solo se usa si de verdad responde: si ya falló hace menos de 60 s, Lumi sigue con el del navegador
+     (que reintenta solo). Así un fallo pasajero del servicio de voz nunca la deja sorda. */
+  const localUsable = () => !!window.AulaVozLocal && !(ear.local === 'no' && Date.now() - ear.localNoT < 60000);
+  function volverAlNavegador(ms) {
+    if (!SR || ear.denied) return;
+    ear.sinRed = false; ear.redFallos = 0; earLocalStop();
+    clearTimeout(ear.reintento);
+    if (ear.want && !ear.paused) ear.reintento = setTimeout(() => earStart(ear.handler), ms);
+  }
   /* Respaldo sin internet: si el navegador no reconoce voz (Firefox…) o su servicio falla (sin conexión, servicio
      bloqueado), Lumi escucha con el reconocimiento local de este ordenador (Vosk rápido para órdenes; ver voz_local.js).
      Lo que oye pasa por el mismo manejador, así que el filtro de eco (no oírse a sí misma) sigue valiendo. */
   function earLocal() {
+    if (ear.local === 'no' && localUsable()) ear.local = null;        // pasó un rato: se vuelve a probar
     if (ear.local || !window.AulaVozLocal || !ear.want || ear.paused || ear.denied) return;
     ear.local = 'arrancando';
     window.AulaVozLocal.status()
       .then((s) => { if (!s.cmd && !s.stt) throw new Error('sin modelos'); return window.AulaVozLocal.continuous((t) => { if (ear.local && ear.want && !ear.paused) { heard(); if (ear.handler) ear.handler(t); } }, { maxSeconds: 6 }); })
-      .then((stop) => { if (!ear.want || ear.paused || ear.local !== 'arrancando') { stop(); if (ear.local === 'arrancando') ear.local = null; } else ear.local = stop; micUI(); })
-      .catch((e) => { ear.local = 'no'; if (e && /NotAllowed|Permission|denied/i.test(e.name + e.message)) ear.denied = true; micUI(); });
+      .then((stop) => {
+        if (!ear.want || ear.paused || ear.local !== 'arrancando') { stop(); if (ear.local === 'arrancando') ear.local = null; }
+        else {
+          ear.local = stop;
+          // con conexión, el del navegador vuelve a probarse de vez en cuando: el local era solo un respaldo
+          clearTimeout(ear.volverT); ear.volverT = setTimeout(() => { if (ear.sinRed && navigator.onLine !== false) volverAlNavegador(0); }, 90000);
+        }
+        micUI();
+      })
+      .catch((e) => {
+        ear.local = 'no'; ear.localNoT = Date.now();
+        if (e && /NotAllowed|Permission|denied/i.test(e.name + e.message)) ear.denied = true;
+        else volverAlNavegador(1500);                         // sin respaldo local: el del navegador, nunca sorda
+        micUI();
+      });
   }
-  function earLocalStop() { const s = ear.local; ear.local = null; if (typeof s === 'function') { try { s(); } catch (e) { /* */ } } }
+  function earLocalStop() { clearTimeout(ear.volverT); const s = ear.local; if (s !== 'no') ear.local = null; if (typeof s === 'function') { try { s(); } catch (e) { /* */ } } }
   // al volver la conexión, de nuevo el reconocimiento del navegador (el local era solo un respaldo)
   window.addEventListener('online', () => { if (!ear.sinRed || !SR) return; ear.sinRed = false; earLocalStop(); if (ear.want && !ear.paused) earStart(ear.handler); });
   function earStart(handler) {
     ear.handler = handler; ear.want = true;
-    if ((!SR || ear.sinRed) && !ear.paused && !ear.denied) { earLocal(); return micUI(); }
+    if ((!SR || (ear.sinRed && localUsable())) && !ear.paused && !ear.denied) { earLocal(); return micUI(); }
+    if (ear.sinRed) ear.sinRed = false;                       // el respaldo local no está: el del navegador, que reintenta
     if (!SR || ear.on || ear.paused || ear.denied) return micUI();
     try {
       const rec = new SR(); ear.rec = rec;
@@ -277,8 +301,10 @@
       rec.onspeechstart = () => heard();
       rec.onresult = (e) => { heard(); const t = e.results[e.results.length - 1][0].transcript; if (ear.handler) ear.handler(t); };
       rec.onerror = (e) => {
-        // sin conexión o con el servicio de voz del navegador bloqueado: se pasa al reconocimiento local (en onend)
-        if (/^(network|service-not-allowed)$/.test(e.error) && window.AulaVozLocal) { ear.sinRed = true; return; }
+        // sin conexión, o el servicio de voz del navegador falla una y otra vez: se pasa al reconocimiento local (en onend).
+        // Un «network» suelto es normal en Chrome/Edge: entonces solo se reintenta, como siempre.
+        if (e.error === 'network' && localUsable()) { ear.redFallos += 1; if (navigator.onLine === false || ear.redFallos >= 2) ear.sinRed = true; return; }
+        if (e.error === 'service-not-allowed' && localUsable()) { ear.sinRed = true; return; }
         if (/not-allowed|service-not-allowed|audio-capture/.test(e.error)) { ear.want = false; ear.denied = true; }
       };
       rec.onend = () => {
@@ -288,7 +314,7 @@
         if (ear.want && !ear.paused) ear.reintento = setTimeout(() => earStart(ear.handler), Math.min(2500, 250 * 2 ** Math.min(ear.fallos, 4)));   // vuelve a escuchar enseguida
         micUI();
       };
-      rec.onresult = ((f) => (e) => { ear.fallos = 0; f(e); })(rec.onresult);
+      rec.onresult = ((f) => (e) => { ear.fallos = 0; ear.redFallos = 0; f(e); })(rec.onresult);
       ear.t0 = LV.ahora(); rec.start(); ear.on = true;
     } catch (e) { ear.on = false; }
     micUI();
@@ -303,8 +329,10 @@
     if (!micEl) return;
     const local = typeof ear.local === 'function';
     const escucha = (!!SR || local) && ear.want && !ear.paused && !ear.denied;   // Chrome reinicia el reconocimiento a menudo: eso no se enseña
-    micEl.classList.toggle('on', escucha);
+    const atascado = escucha && !local && (ear.fallos || 0) >= 4;              // se corta en cuanto arranca, una y otra vez
+    micEl.classList.toggle('on', escucha && !atascado);
     micEl.lastChild.textContent = ear.denied ? 'Micrófono no permitido: pulsa una tarjeta.'
+      : atascado ? 'No consigo oírte (el reconocimiento de voz falla). Sigo intentándolo; mientras, pulsa una tarjeta.'
       : !SR && !local ? (ear.local === 'arrancando' ? 'Preparando el oído de este ordenador…' : 'Sin reconocimiento de voz: pulsa una tarjeta.')
       : escucha ? (charlaOn ? '👂 Te escucho: habla normal, sin decir «Lumi».' : 'Te escucho: di «chatear», «dar clase» o háblale empezando por «Lumi» u «oye».') + (local ? ' (sin internet)' : '') : 'Micrófono en pausa.';
   }
@@ -319,13 +347,13 @@
   function dictate(ms = 9000) {
     return new Promise((res) => {
       // sin reconocimiento en el navegador, o ya sin conexión: dictado local con Whisper (más fiel que las órdenes)
-      if (!SR || ear.sinRed) return dictadoLocal(Math.min(ms, 9000)).then(res);
+      if (!SR || (ear.sinRed && localUsable())) return dictadoLocal(Math.min(ms, 9000)).then(res);
       let out = '', err = '';
       const rec = new SR(); rec.lang = 'es-ES'; rec.interimResults = false; rec.continuous = false;
       rec.onresult = (e) => { out = e.results[0][0].transcript; };
       rec.onerror = (e) => { err = e.error || ''; };
       rec.onend = () => {
-        if (!out && /^(network|service-not-allowed)$/.test(err) && window.AulaVozLocal) { ear.sinRed = true; return dictadoLocal(7000).then(res); }
+        if (!out && /^(network|service-not-allowed)$/.test(err) && localUsable()) return dictadoLocal(7000).then(res);   // solo esta frase
         res(out);
       };
       try { rec.start(); } catch (e) { return res(''); }
@@ -335,6 +363,9 @@
 
   /* ── La vida de Lumi: reloj, mundo, cuerpo, mente y gato ────────────────── */
   const LV = window.LumiVida || {};
+  /** Diagnóstico (va aquí: LV no existe antes de esta línea): LumiVida.oido() en la consola dice cómo está escuchando Lumi ahora mismo. */
+  LV.oido = () => ({ navegador: !!SR, escuchando: ear.on, quiere: ear.want, pausa: ear.paused, denegado: ear.denied,
+    sinRed: ear.sinRed, local: typeof ear.local === 'function' ? 'activo' : ear.local, fallosSeguidos: ear.fallos || 0, redFallos: ear.redFallos });
   const HOME = LV.X ? LV.X.ventana : 1180;   // en la alfombra, bajo la ventana
   let root, sayEl, thinkEl, top, choices, tapBtn, dbgEl, dbgBody;
   let W, mundo, C, M, gato, reloj, alma = null, almaDh = 0;     // alma: memoria, hábitos, carácter, metas y diario (lumi_alma.js)

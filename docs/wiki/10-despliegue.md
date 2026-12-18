@@ -7,8 +7,12 @@ Requisitos: Python 3.11+, Chrome o Edge y una clave gratuita de Groq.
 ```bash
 pip install -r requirements.txt
 cp env.ejemplo .env        # y pon tu GROQ_API_KEY
-python aula_inclusiva_pro.py
+./iniciar.sh               # o: python aula_inclusiva_pro.py
 ```
+
+`iniciar.sh` arranca siempre con el `.venv` de la carpeta. Y aunque se arranque con el Python de otro entorno
+(por ejemplo el de una copia antigua), el servidor se relanza solo con el de su carpeta y, al arrancar, dice qué
+respaldos tiene: `Voz: Groq … → Whisper local ✔ → Vosk ✔` y `Hablantes: CAM++ ✔ → huella MFCC ✔`.
 
 Abre <http://localhost:8000>. Los móviles se conectan con el QR y el PIN que da «📲 Compartir».
 

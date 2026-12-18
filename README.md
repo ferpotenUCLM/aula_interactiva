@@ -83,7 +83,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp env.ejemplo .env             # y escribe tu GROQ_API_KEY dentro de .env
-python3 aula_inclusiva_pro.py
+./iniciar.sh                    # usa siempre el .venv de esta carpeta
 ```
 
 Abre <http://localhost:8000> en Chrome o Edge. La primera vez la app crea la carpeta `aula_data/`, donde guarda las

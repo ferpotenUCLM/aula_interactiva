@@ -28,6 +28,20 @@ xychart-beta
 
 Cada optimización se puede desactivar con una variable de entorno (ver [Despliegue](10-despliegue.md)).
 
+## Las capas de voz, medidas (spec 050)
+
+Audio de 6,2 s, mediana de 3 vueltas tras cargar el modelo, en la CPU:
+
+| Capa | Tiempo | × tiempo real |
+|---|---:|---:|
+| Whisper local (faster-whisper small, int8) | 2,3 s | 0,38 |
+| Vosk (último respaldo) | 385 ms | 0,06 |
+| Huella CAM++ del audio | 138 ms | 0,02 |
+| Diarización completa | 157 ms | 0,03 |
+
+Se repite con `.venv/bin/python scripts/bench_voz.py audio.wav` (`--groq` mide también la nube, gastando una
+petición por modelo). Todas las capas van muy por debajo del tiempo real.
+
 ---
 
 [← Anterior](06-seguridad-y-privacidad.md) · [Inicio](README.md) · [Siguiente →](08-accesibilidad.md)

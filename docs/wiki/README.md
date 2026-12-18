@@ -4,7 +4,7 @@
 
 Diseño de Sistemas Interactivos · Curso 2026‑27 · UCLM
 
-| 43 | 61 | 168 | 385 |
+| 43 | 61 | 168 | 396 |
 |:--:|:--:|:--:|:--:|
 | módulos Python | scripts del navegador | rutas HTTP | pruebas automáticas |
 

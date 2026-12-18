@@ -4,7 +4,7 @@ La regla del proyecto: **lo local nunca sustituye al servicio original si este f
 
 | Tarea | Primera opción | Si falla o no hay cupo | Sin internet |
 |---|---|---|---|
-| Transcribir | Groq whisper‑large‑v3 | OVH AI Endpoints (opcional) | faster‑whisper · Vosk |
+| Transcribir | Groq whisper‑large‑v3‑turbo | Groq whisper‑large‑v3 (cupo propio) → OVH AI Endpoints (opcional) | faster‑whisper → Vosk |
 | Leer la pizarra | Groq qwen3.8‑27b | OCR primero si el cupo baja del 15 % | RapidOCR (ONNX) |
 | Resumir | gpt‑oss‑120b | gpt‑oss‑20b → qwen3.8‑27b → allam‑2‑7b | cerebro local (Ollama / llama.cpp) |
 | Chat general | Groq | Mistral (solo preguntas generales) | gemma3:1b u otro cerebro local |

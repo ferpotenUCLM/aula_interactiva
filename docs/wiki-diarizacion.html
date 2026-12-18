@@ -167,7 +167,7 @@
   </figure>
   <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
    <ol class="steps">
-    <li><span><b>El navegador graba 10 s</b> y manda dos cosas: el audio comprimido (webm, para el transcriptor) y una copia en WAV sin comprimir (para las huellas). La copia solo se manda si «Identificar hablantes» está marcada.</span></li>
+    <li><span><b>El navegador graba 10 s</b> y manda dos cosas: el audio comprimido (webm, para el transcriptor) y una copia en WAV sin comprimir (para las huellas y, si todo lo demás falla, para Vosk). La copia va siempre; con «Identificar hablantes» desmarcada se manda también <code>diarizar=0</code> y nadie busca voces.</span></li>
     <li><span><b>Filtro de silencio.</b> Si el trozo es silencio o ruido constante, ni se transcribe (ahorra cupo y evita los «Gracias.» inventados de Whisper).</span></li>
     <li><span><b>Dos tareas a la vez:</b> transcribir (con el tiempo de cada palabra) y averiguar quién habla.</span></li>
     <li><span><b>Quién habla:</b> se buscan los tramos con voz, se cortan en ventanas solapadas de 1,5 s, cada ventana da una huella y las huellas se agrupan. Cada grupo se compara con las voces ya oídas en la clase.</span></li>
@@ -313,7 +313,8 @@ data = {"model": "whisper-large-v3-turbo", "language": "es",
      <tr><td>No está el archivo del modelo (p. ej. en la demo de Codespaces)</td><td>Un hablante por trozo, solo entre personas inscritas (método MFCC v4).</td></tr>
      <tr><td>La red falla con un trozo</td><td>Se anota en la consola del servidor y ese trozo va por el método MFCC.</td></tr>
      <tr><td>El transcriptor no da tiempos por palabra</td><td>Reparto por duración de cada turno.</td></tr>
-     <tr><td>Casilla «Identificar hablantes» desmarcada</td><td>No se manda el WAV: solo texto, como siempre.</td></tr>
+     <tr><td>Casilla «Identificar hablantes» desmarcada</td><td>Se manda <code>diarizar=0</code>: solo texto, como siempre (el WAV va igual, para el filtro de silencio y para Vosk).</td></tr>
+     <tr><td>Groq agota su modelo de voz</td><td>Pasa a <code>whisper-large-v3</code> (cupo propio), luego a Whisper local y por último a Vosk. Las marcas por palabra de Groq y Whisper siguen sirviendo para repartir; con Vosk, reparto por duración.</td></tr>
      <tr><td>Sin numpy/scipy</td><td>Ni MFCC ni red: «sin identificar».</td></tr>
     </tbody>
    </table></div>
@@ -478,7 +479,7 @@ curl -L -o "aula_data/modelos/voz/wespeaker_en_voxceleb_CAM++.onnx" \
  <div class="in">
   <h2 id="h-pru">Pruebas</h2>
   <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
-   <p><code>tests/test_hablantes_049.py</code> (12 pruebas, dentro de las 385 de la app):</p>
+   <p><code>tests/test_hablantes_049.py</code> (12 pruebas, dentro de las 396 de la app; las capas de voz, en <code>tests/test_voz_respaldo_050.py</code>):</p>
    <ul>
     <li>Reparto por palabras, unión de turnos de una palabra, reparto por duración sin tiempos, texto íntegro con un solo hablante.</li>
     <li>El VAD ignora silencio y ruido constante.</li>
