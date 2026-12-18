@@ -42,10 +42,11 @@ async function init(tareas) {
   for (const k of Object.keys(T)) if (!quiere.has(k)) { try { T[k].close(); } catch (e) { /* */ } delete T[k]; }
   for (const k of quiere) {
     if (T[k]) continue;
-    if (k === 'mano') T.mano = await crear(V.HandLandmarker, 'hand_landmarker.task', { numHands: 2, minHandDetectionConfidence: 0.55, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
-    if (k === 'gestos') T.gestos = await crear(V.GestureRecognizer, 'gesture_recognizer.task', { numHands: 2, minHandDetectionConfidence: 0.55, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
-    if (k === 'pose') T.pose = await crear(V.PoseLandmarker, 'pose_landmarker_lite.task', { numPoses: 1, minPoseDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
-    if (k === 'cara') T.cara = await crear(V.FaceLandmarker, 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true });
+    // spec 046: umbrales algo más permisivos (con luz mala las puntuaciones bajan); el motor filtra los saltos
+    if (k === 'mano') T.mano = await crear(V.HandLandmarker, 'hand_landmarker.task', { numHands: 2, minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.45, minTrackingConfidence: 0.45 });
+    if (k === 'gestos') T.gestos = await crear(V.GestureRecognizer, 'gesture_recognizer.task', { numHands: 2, minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.45, minTrackingConfidence: 0.45 });
+    if (k === 'pose') T.pose = await crear(V.PoseLandmarker, 'pose_landmarker_lite.task', { numPoses: 1, minPoseDetectionConfidence: 0.45, minPosePresenceConfidence: 0.45, minTrackingConfidence: 0.45 });
+    if (k === 'cara') T.cara = await crear(V.FaceLandmarker, 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true, minFaceDetectionConfidence: 0.45, minFacePresenceConfidence: 0.45, minTrackingConfidence: 0.45 });
     if (k === 'segmento') T.segmento = await crear(V.ImageSegmenter, 'selfie_segmenter.tflite', { outputCategoryMask: false, outputConfidenceMasks: true });
     if (k === 'objetos') T.objetos = await crear(V.ObjectDetector, 'efficientdet_lite0.tflite', { maxResults: 6, scoreThreshold: 0.4 });
   }
@@ -60,6 +61,49 @@ const plano = (lms, conVis) => {
 // de la cara solo salen unos pocos puntos (nariz, ojos, frente, barbilla, mejillas) y 6 expresiones
 const CARA_PUNTOS = [1, 33, 263, 10, 152, 234, 454, 13, 14];
 const CARA_GESTOS = ['jawOpen', 'mouthSmileLeft', 'mouthSmileRight', 'eyeBlinkLeft', 'eyeBlinkRight', 'browInnerUp'];
+
+/* Spec 046 · la luz de casa. Con poca luz, a contraluz o con la imagen lavada, MediaPipe pierde la mano y el cuerpo.
+ * Cada 8 fotogramas se mide la luz en una miniatura de 32×24 (mediana y percentiles 5 y 95 de la luminancia; la luz
+ * cambia despacio y leer la miniatura obliga a esperar a la tarjeta gráfica, así que no se mide más a menudo)
+ * y, si hace falta, el fotograma se realza con brillo y contraste en la tarjeta gráfica (ctx.filter) antes de pasarlo
+ * a los modelos. El ajuste cambia despacio (sin parpadeos) y con buena luz no se toca nada (coste cero).
+ * Las imágenes siguen sin guardarse: el lienzo se reescribe en cada fotograma. */
+const LUZ = { b: 1, c: 1, med: 0.5, lo: 0, hi: 1, n: 0, ok: null, cv: null, cx: null, mini: null, mx: null };
+const lim = (v, a, b) => Math.max(a, Math.min(b, v));
+function filtroOk() {
+  if (LUZ.ok !== null) return LUZ.ok;
+  try { const t = new OffscreenCanvas(1, 1).getContext('2d'); t.filter = 'brightness(1.5)'; LUZ.ok = t.filter === 'brightness(1.5)'; } catch (e) { LUZ.ok = false; }
+  return LUZ.ok;
+}
+/** Mide la luz del fotograma original y decide el realce (brillo b, contraste c). */
+function medirLuz(bmp) {
+  if (!LUZ.mini) { LUZ.mini = new OffscreenCanvas(32, 24); LUZ.mx = LUZ.mini.getContext('2d', { willReadFrequently: true }); }
+  LUZ.mx.drawImage(bmp, 0, 0, 32, 24);
+  const d = LUZ.mx.getImageData(0, 0, 32, 24).data, hist = new Uint16Array(64), total = d.length >> 2;
+  for (let i = 0; i < d.length; i += 4) hist[(d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 10]++;    // luminancia en 64 escalones
+  const pct = (p) => { let acc = 0; const meta = total * p; for (let k = 0; k < 64; k++) { acc += hist[k]; if (acc >= meta) return (k + 0.5) / 64; } return 1; };
+  const med = pct(0.5), lo = pct(0.05), hi = pct(0.95);
+  LUZ.med = med; LUZ.lo = lo; LUZ.hi = hi;
+  // contraluz (ventana detrás): sombras muy oscuras y fondo quemado a la vez → se levantan las sombras, sin más contraste
+  // (el fondo ya está blanco: quemarlo un poco más no importa; lo que importa es verte a ti)
+  const contraluz = lo < 0.15 && hi > 0.9;
+  // brillo: sube la mediana hacia ~0,42 si está oscuro; la baja un poco si todo está quemado
+  const bObj = contraluz ? lim(0.42 / Math.max(med, 0.03), 1.25, 1.6)
+    : med < 0.33 ? lim(0.42 / Math.max(med, 0.03), 1, 2.8) : med > 0.72 && lo > 0.3 ? lim(0.62 / med, 0.78, 1) : 1;
+  // contraste: estira la imagen si está apagada o lavada (poca diferencia entre lo oscuro y lo claro)
+  const rango = hi - lo, cObj = !contraluz && rango < 0.38 ? lim(0.5 / Math.max(rango, 0.08), 1, 1.5) : 1;
+  const k = LUZ.n++ < 3 ? 1 : 0.3;                  // al principio se ajusta de golpe; luego, poco a poco
+  LUZ.b += (bObj - LUZ.b) * k; LUZ.c += (cObj - LUZ.c) * k;
+}
+/** El fotograma que ven los modelos: el original o una copia realzada (ImageBitmap; quien la pide la cierra). */
+function realzar(bmp) {
+  if (!filtroOk() || (Math.abs(LUZ.b - 1) < 0.06 && LUZ.c < 1.06)) return bmp;
+  const w = bmp.width, h = bmp.height;
+  if (!LUZ.cv || LUZ.cv.width !== w || LUZ.cv.height !== h) { LUZ.cv = new OffscreenCanvas(w, h); LUZ.cx = LUZ.cv.getContext('2d'); }
+  LUZ.cx.filter = `brightness(${LUZ.b.toFixed(2)}) contrast(${LUZ.c.toFixed(2)})`;
+  LUZ.cx.drawImage(bmp, 0, 0);
+  return LUZ.cv.transferToImageBitmap();
+}
 
 // la silueta sale en pequeño (MW×MH, un byte por punto): basta para dibujarla con luz y cuesta poco pasarla
 const MW = 96, MH = 72;
@@ -130,9 +174,12 @@ self.onmessage = async (e) => {
   }
   if (m.t === 'frame') {
     const t0 = performance.now();
-    let out;
-    try { out = procesa(m.bmp, m.ts); } catch (err) { out = { t: 'res', ts: m.ts, manos: [], pose: null, cara: null, gesto: [], fallo: String(err && err.message) }; }
+    let out, img = m.bmp;
+    try { if (nFrame % 8 === 0) medirLuz(m.bmp); img = realzar(m.bmp); } catch (err) { img = m.bmp; }   // la luz nunca rompe la visión
+    try { out = procesa(img, m.ts); } catch (err) { out = { t: 'res', ts: m.ts, manos: [], pose: null, cara: null, gesto: [], fallo: String(err && err.message) }; }
     try { m.bmp.close(); } catch (err) { /* */ }
+    if (img !== m.bmp) { try { img.close(); } catch (err) { /* */ } }
+    out.luz = { m: +LUZ.med.toFixed(3), lo: +LUZ.lo.toFixed(3), hi: +LUZ.hi.toFixed(3), b: +LUZ.b.toFixed(2), c: +LUZ.c.toFixed(2) };
     out.ms = performance.now() - t0;
     const tr = out.manos.map((a) => a.buffer).concat(out.pose ? [out.pose.buffer] : [], out.cara ? [out.cara.p.buffer] : [], out.mascara ? [out.mascara.d.buffer] : []);
     self.postMessage(out, tr);

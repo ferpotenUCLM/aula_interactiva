@@ -158,6 +158,7 @@
         if (!this.stream) {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { pon('error', 'Este navegador no deja usar la cámara.'); return false; }
           this.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 60, max: 60 }, facingMode: 'user' }, audio: false });
+          this.ajustaCamara(60);
           this.video = h('video', { muted: true, playsinline: true, autoplay: true, 'aria-hidden': 'true' }); this.video.muted = true; this.video.srcObject = this.stream;
           await conTope(this.video.play().catch(() => {}), 3000);
         }
@@ -177,9 +178,36 @@
         this.apagar(); return false;
       }
     },
+    /* Spec 046 · la luz: la cámara en automático (exposición y balance de blancos) y, si la habitación está oscura,
+     * a 30 imágenes por segundo, que deja a la cámara exponer el doble de tiempo (imagen más clara y menos ruido). */
+    ajustaCamara(fps) {
+      const tr = this.stream && this.stream.getVideoTracks()[0]; if (!tr || !tr.applyConstraints) return;
+      let cap = {}; try { cap = tr.getCapabilities ? tr.getCapabilities() : {}; } catch (e) { /* */ }
+      const adv = [];
+      if ((cap.exposureMode || []).includes('continuous')) adv.push({ exposureMode: 'continuous' });
+      if ((cap.whiteBalanceMode || []).includes('continuous')) adv.push({ whiteBalanceMode: 'continuous' });
+      const c = { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: fps, max: fps }, facingMode: 'user' };
+      if (adv.length) c.advanced = adv;
+      this.fps = fps; tr.applyConstraints(c).catch(() => {});
+    },
+    /** Lo que dice el hilo de visión de la luz: decide el aviso y si conviene bajar a 30 fps. */
+    mideLuz(l) {
+      const ahora = performance.now(), L = this.luzEst || (this.luzEst = { oscuro: 0, muy: 0, contra: 0, aviso: '', tipo: '' });
+      this.luz = l;
+      const oscuro = l.m < 0.2, muyOscuro = l.m < 0.1, contra = l.hi > 0.93 && l.lo < 0.12;
+      L.oscuro = oscuro ? L.oscuro || ahora : 0; L.muy = muyOscuro ? L.muy || ahora : 0; L.contra = contra ? L.contra || ahora : 0;
+      if (oscuro && ahora - L.oscuro > 1500 && this.fps > 31) this.ajustaCamara(30);
+      // el aviso solo tras 2,5 s seguidos (sin parpadeos) y se quita en cuanto mejora; el de contraluz, solo si además no te ve
+      L.tipo = muyOscuro && ahora - L.muy > 2500 ? 'oscuro' : contra && ahora - L.contra > 2500 ? 'contra' : '';
+      L.aviso = L.tipo === 'oscuro' ? '💡 Hay muy poca luz: enciende una lámpara o ponte de cara a una ventana'
+        : L.tipo === 'contra' ? '🪟 Tienes mucha luz detrás: ponte de cara a la luz, no de espaldas' : '';
+    },
     recibe(m) {
       if (m.t === 'listo' || m.t === 'error') { if (this._listo) this._listo(m); this._listo = null; return; }
-      if (m.t === 'res') { this.enVuelo = false; this.res = m; this.nRes++; this.tRes = performance.now(); this.ms = lerp(this.ms || m.ms, m.ms, 0.1); this.lat = lerp(this.lat || 0, this.tRes - m.ts, 0.1); }
+      if (m.t === 'res') {
+        this.enVuelo = false; this.res = m; this.nRes++; this.tRes = performance.now(); this.ms = lerp(this.ms || m.ms, m.ms, 0.1); this.lat = lerp(this.lat || 0, this.tRes - m.ts, 0.1);
+        if (m.luz) { try { this.mideLuz(m.luz); } catch (e) { /* la luz nunca rompe el juego */ } }
+      }
     },
     bomba() {
       const v = this.video; if (!v || this.estado !== 'lista') return;
@@ -204,7 +232,7 @@
       if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
       this.stream = null; if (this.video) this.video.srcObject = null; this.video = null;
       if (this.worker) { try { this.worker.postMessage({ t: 'cerrar' }); this.worker.terminate(); } catch (e) { /* */ } }
-      this.worker = null; this.tareas = []; this.res = null; if (this.estado !== 'denegada') this.estado = 'apagada';
+      this.worker = null; this.tareas = []; this.res = null; this.luz = null; this.luzEst = null; this.fps = 0; if (this.estado !== 'denegada') this.estado = 'apagada';
     },
   };
 
@@ -227,7 +255,7 @@
     fuente: 'toque', hay: false, x: 0.5, y: 0.5, px: 0.5, py: 0.5, pinza: false, abierta: true, puno: false, gesto: null, gestoT: 0,
     manos: [], munecas: [], arriba: { izq: false, der: false }, inclina: 0, cabeza: { x: 0, y: 0 }, boca: false, sonrisa: false,
     golpes: [], toque: false, ptr: { x: 0.5, y: 0.5, down: false, t: -1e9 }, teclas: new Set(), _n: -1, _slots: [], _f: {}, cal: null, _visto: 0,
-    reset() { this.golpes = []; this._n = -1; this._slots = []; this._f = {}; this.cal = null; this.manos = []; this.munecas = []; this.inclina = 0; this.gesto = null; this.hay = false; this.teclas.clear(); this.ptr.down = false; },
+    reset() { this.golpes = []; this._n = -1; this._slots = []; this._manoT = 0; this._f = {}; this.cal = null; this.manos = []; this.munecas = []; this.inclina = 0; this.gesto = null; this.hay = false; this.teclas.clear(); this.ptr.down = false; },
     calibra() { this.cal = null; },        // la próxima lectura del cuerpo o la cara será la posición de reposo
     usarPtr() { return !Cam.res || Cam.estado !== 'lista' || performance.now() - this.ptr.t < 1500; },
     f(k, v, dt, min, beta) { const f = this._f[k] || (this._f[k] = new Euro(min, beta)); return f.f(v, dt); },
@@ -268,6 +296,11 @@
         else if (ext[0] && !ext[1] && !ext[2] && ext[3]) g = 'tequiero'; else if (ext[0] && !ext[1] && !ext[2] && !ext[3]) g = 'senala';
         return { x: 1 - a[8 * 3], y: a[8 * 3 + 1], px: 1 - pal[0], py: pal[1], pz, n, g };
       });
+      // spec 046: un hueco corto sin mano (un fotograma oscuro, un fallo suelto del detector) no suelta lo que tenías
+      const tM = performance.now();
+      if (nuevas.length) this._manoT = tM;
+      const hueco = !nuevas.length && this._slots.length > 0 && tM - (this._manoT || 0) < 200;
+      if (!hueco) {
       // emparejar con las de antes (para suavizar y medir velocidad sin saltos)
       const viejas = this._slots, usadas = new Set(), slots = [];
       nuevas.forEach((m) => {
@@ -294,6 +327,7 @@
         const g = slots.map((s) => s.g).find(Boolean) || null;
         if (g !== this.gesto) { this.gesto = g; this.gestoT = performance.now(); }
       } else { this.manos = []; this.gesto = null; this.pinza = false; }
+      }
       // cuerpo
       if (r.pose) {
         const p = r.pose, hi = POSE(p, 11), hd = POSE(p, 12), mi = POSE(p, 15), md = POSE(p, 16), ci = POSE(p, 23), cd = POSE(p, 24);
@@ -682,9 +716,13 @@ html[data-aula-profile=dislexia] #lumi-juegos{font-family:Verdana,Tahoma,sans-se
     if (J.invul > 0 && enJuego && Math.floor(J.invul * 8) % 2 === 0) { g.strokeStyle = '#ff6b6b'; g.lineWidth = 6; g.strokeRect(3, 3, W - 6, H - 6); }
     g.restore();
     // aviso «no te veo»
-    const nv = raiz.querySelector('.lj-novisto'), falta = enJuego && E.fuente === 'camara' && Cam.estado === 'lista' && !E.hay && performance.now() - E._visto > 900;
-    if (falta && !nv) raiz.append(h('div', { class: 'lj-novisto', role: 'status', text: M.def.control.includes('pose') ? '👀 No te veo: ponte de pie o aléjate un poco de la cámara' : M.def.control.includes('cara') ? '👀 Mira a la cámara' : '👀 No veo tu mano: ponla delante de la cámara' }));
-    if (!falta && nv) nv.remove();
+    const nv = raiz.querySelector('.lj-novisto'), conCam = enJuego && E.fuente === 'camara' && Cam.estado === 'lista', falta = conCam && !E.hay && performance.now() - E._visto > 900;
+    // spec 046: si la culpa es de la luz, se dice qué hacer (enciende una lámpara, ponte de cara a la luz)
+    const LZ = conCam && Cam.luzEst, luz = LZ && (LZ.tipo === 'oscuro' || (LZ.tipo === 'contra' && falta)) ? LZ.aviso : '';
+    const aviso = luz || (falta ? (M.def.control.includes('pose') ? '👀 No te veo: ponte de pie o aléjate un poco de la cámara' : M.def.control.includes('cara') ? '👀 Mira a la cámara' : '👀 No veo tu mano: ponla delante de la cámara') : '');
+    if (aviso && !nv) raiz.append(h('div', { class: 'lj-novisto', role: 'status', text: aviso }));
+    else if (aviso && nv.textContent !== aviso) nv.textContent = aviso;
+    if (!aviso && nv) nv.remove();
   }
   function empezarBucle() { if (!M.bucle) { M.tPrev = 0; M.bucle = requestAnimationFrame(bucle); } }
   function pararBucle() { cancelAnimationFrame(M.bucle); M.bucle = 0; }
@@ -721,7 +759,8 @@ html[data-aula-profile=dislexia] #lumi-juegos{font-family:Verdana,Tahoma,sans-se
     if (r.pose) txt.push('🧍 cuerpo' + (Math.abs(E.inclina) > 0.15 ? (E.inclina > 0 ? ' →' : ' ←') : '') + (E.arriba.der ? ' · 🙋 dcha' : '') + (E.arriba.izq ? ' · 🙋 izda' : ''));
     if (r.cara) txt.push('🙂 cara' + (E.boca ? ' · 😮' : ''));
     const d = camBox.querySelector('.lj-camd');
-    d.textContent = (txt.join(' · ') || 'Buscando…') + ` · ${Math.round(Cam.lat)} ms` + (Cam.delegado === 'CPU' ? ' · procesador' : '');
+    d.textContent = (txt.join(' · ') || 'Buscando…') + ` · ${Math.round(Cam.lat)} ms` + (Cam.delegado === 'CPU' ? ' · procesador' : '')
+      + (Cam.luz && (Math.abs(Cam.luz.b - 1) > 0.06 || Cam.luz.c > 1.06) ? ' · 💡 luz realzada' : '');
   }
 
   /* ════════ pantallas ════════ */
