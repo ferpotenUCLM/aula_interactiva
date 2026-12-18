@@ -252,16 +252,35 @@
   }
 
   /* ── Voz: escuchar ──────────────────────────────────────────────────────── */
-  const ear = { rec: null, on: false, want: false, handler: null, paused: false, denied: false };
+  const ear = { rec: null, on: false, want: false, handler: null, paused: false, denied: false, sinRed: false, local: null };
+  /* Respaldo sin internet: si el navegador no reconoce voz (Firefox…) o su servicio falla (sin conexión, servicio
+     bloqueado), Lumi escucha con el reconocimiento local de este ordenador (Vosk rápido para órdenes; ver voz_local.js).
+     Lo que oye pasa por el mismo manejador, así que el filtro de eco (no oírse a sí misma) sigue valiendo. */
+  function earLocal() {
+    if (ear.local || !window.AulaVozLocal || !ear.want || ear.paused || ear.denied) return;
+    ear.local = 'arrancando';
+    window.AulaVozLocal.status()
+      .then((s) => { if (!s.cmd && !s.stt) throw new Error('sin modelos'); return window.AulaVozLocal.continuous((t) => { if (ear.local && ear.want && !ear.paused) { heard(); if (ear.handler) ear.handler(t); } }, { maxSeconds: 6 }); })
+      .then((stop) => { if (!ear.want || ear.paused || ear.local !== 'arrancando') { stop(); if (ear.local === 'arrancando') ear.local = null; } else ear.local = stop; micUI(); })
+      .catch((e) => { ear.local = 'no'; if (e && /NotAllowed|Permission|denied/i.test(e.name + e.message)) ear.denied = true; micUI(); });
+  }
+  function earLocalStop() { const s = ear.local; ear.local = null; if (typeof s === 'function') { try { s(); } catch (e) { /* */ } } }
+  // al volver la conexión, de nuevo el reconocimiento del navegador (el local era solo un respaldo)
+  window.addEventListener('online', () => { if (!ear.sinRed || !SR) return; ear.sinRed = false; earLocalStop(); if (ear.want && !ear.paused) earStart(ear.handler); });
   function earStart(handler) {
     ear.handler = handler; ear.want = true;
+    if ((!SR || ear.sinRed) && !ear.paused && !ear.denied) { earLocal(); return micUI(); }
     if (!SR || ear.on || ear.paused || ear.denied) return micUI();
     try {
       const rec = new SR(); ear.rec = rec;
       rec.lang = 'es-ES'; rec.continuous = true; rec.interimResults = false;
       rec.onspeechstart = () => heard();
       rec.onresult = (e) => { heard(); const t = e.results[e.results.length - 1][0].transcript; if (ear.handler) ear.handler(t); };
-      rec.onerror = (e) => { if (/not-allowed|service-not-allowed|audio-capture/.test(e.error)) { ear.want = false; ear.denied = true; } };
+      rec.onerror = (e) => {
+        // sin conexión o con el servicio de voz del navegador bloqueado: se pasa al reconocimiento local (en onend)
+        if (/^(network|service-not-allowed)$/.test(e.error) && window.AulaVozLocal) { ear.sinRed = true; return; }
+        if (/not-allowed|service-not-allowed|audio-capture/.test(e.error)) { ear.want = false; ear.denied = true; }
+      };
       rec.onend = () => {
         ear.on = false;
         ear.fallos = LV.ahora() - ear.t0 < 2500 ? (ear.fallos || 0) + 1 : 0;      // si se corta enseguida, espera más antes de reintentar
@@ -274,25 +293,39 @@
     } catch (e) { ear.on = false; }
     micUI();
   }
-  function earStop() { ear.want = false; if (ear.rec) { try { ear.rec.abort(); } catch (e) { /* */ } } ear.on = false; micUI(); }
-  function earPause(p) { ear.paused = p; if (p && ear.rec) { try { ear.rec.abort(); } catch (e) { /* */ } } else if (!p && ear.want) earStart(ear.handler); }
+  function earStop() { ear.want = false; earLocalStop(); if (ear.rec) { try { ear.rec.abort(); } catch (e) { /* */ } } ear.on = false; micUI(); }
+  function earPause(p) {
+    ear.paused = p; ear.pausaDictado = false;                 // una pausa de fuera manda sobre la del dictado
+    if (p) { earLocalStop(); if (ear.rec) { try { ear.rec.abort(); } catch (e) { /* */ } } } else if (ear.want) earStart(ear.handler);
+  }
   let micEl = null;
   function micUI() {
     if (!micEl) return;
-    const escucha = !!SR && ear.want && !ear.paused && !ear.denied;   // Chrome reinicia el reconocimiento a menudo: eso no se enseña
+    const local = typeof ear.local === 'function';
+    const escucha = (!!SR || local) && ear.want && !ear.paused && !ear.denied;   // Chrome reinicia el reconocimiento a menudo: eso no se enseña
     micEl.classList.toggle('on', escucha);
-    micEl.lastChild.textContent = !SR ? 'Sin reconocimiento de voz: pulsa una tarjeta.' : ear.denied ? 'Micrófono no permitido: pulsa una tarjeta.'
-      : escucha ? (charlaOn ? '👂 Te escucho: habla normal, sin decir «Lumi».' : 'Te escucho: di «chatear», «dar clase» o háblale empezando por «Lumi» u «oye».') : 'Micrófono en pausa.';
+    micEl.lastChild.textContent = ear.denied ? 'Micrófono no permitido: pulsa una tarjeta.'
+      : !SR && !local ? (ear.local === 'arrancando' ? 'Preparando el oído de este ordenador…' : 'Sin reconocimiento de voz: pulsa una tarjeta.')
+      : escucha ? (charlaOn ? '👂 Te escucho: habla normal, sin decir «Lumi».' : 'Te escucho: di «chatear», «dar clase» o háblale empezando por «Lumi» u «oye».') + (local ? ' (sin internet)' : '') : 'Micrófono en pausa.';
+  }
+  /** Dictado en este ordenador (Whisper): mientras dura, la escucha continua local se pausa (un solo micrófono, y la
+   *  misma frase no se procesa dos veces). Nunca falla: sin respaldo o con error, devuelve ''. */
+  async function dictadoLocal(ms) {
+    if (!window.AulaVozLocal) return '';
+    const pausa = !ear.paused && typeof ear.local === 'function';
+    if (pausa) { earPause(true); ear.pausaDictado = true; }
+    try { return await window.AulaVozLocal.once(ms, 'alta'); } catch (e) { return ''; } finally { if (pausa && ear.pausaDictado) earPause(false); }
   }
   function dictate(ms = 9000) {
     return new Promise((res) => {
-      if (!SR) return res('');
+      // sin reconocimiento en el navegador, o ya sin conexión: dictado local con Whisper (más fiel que las órdenes)
+      if (!SR || ear.sinRed) return dictadoLocal(Math.min(ms, 9000)).then(res);
       let out = '', err = '';
       const rec = new SR(); rec.lang = 'es-ES'; rec.interimResults = false; rec.continuous = false;
       rec.onresult = (e) => { out = e.results[0][0].transcript; };
       rec.onerror = (e) => { err = e.error || ''; };
       rec.onend = () => {
-        if (!out && err === 'network' && window.AulaVozLocal) return window.AulaVozLocal.once(7000).then(res, () => res(''));
+        if (!out && /^(network|service-not-allowed)$/.test(err) && window.AulaVozLocal) { ear.sinRed = true; return dictadoLocal(7000).then(res); }
         res(out);
       };
       try { rec.start(); } catch (e) { return res(''); }
@@ -2101,7 +2134,7 @@
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input.value); } });
     input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(144, input.scrollHeight) + 'px'; });
     micBtn = h('button', { type: 'button', 'aria-label': 'Hablar con Lumi', title: 'Hablar', text: '🎤', onclick: () => talkTurn() });
-    if (!SR) micBtn.hidden = true;
+    if (!SR && !window.AulaVozLocal) micBtn.hidden = true;            // sin reconocimiento del navegador, dicta el de este ordenador
     const sendBtn = h('button', { type: 'submit', class: 'send', text: 'Enviar' });
     const form = h('form', { class: 'lc-form', onsubmit: (e) => { e.preventDefault(); send(input.value); } }, input, micBtn, sendBtn);
     status = h('div', { class: 'lc-status', role: 'status' });

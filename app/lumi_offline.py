@@ -6,7 +6,9 @@ siempre falla (sin conexión, Groq caído o sin cuota, la voz de Edge no respond
   * Transcripción: faster-whisper «small» int8 en CPU (si Groq Whisper falla) + corrector de términos del curso.
   * Pizarra: RapidOCR (PP-OCR, modelo de español) lee el texto (si Groq visión falla).
   * Voz: Piper es_ES «davefx» (si la voz neural de Edge falla; después sigue la del navegador, como antes).
-  * Órdenes de voz: Vosk español pequeño (si el reconocimiento del navegador da error de red).
+  * Órdenes de voz: Vosk español pequeño (si el navegador no reconoce voz o da error de red), con el corrector
+    fonético y las palabras de la casa (Lumi, Michi, kawaii).
+  * Dictado para hablar con Lumi: Whisper con el vocabulario como pista (más lento que Vosk, mucho más fiel).
 
 Modelos en aula_data/modelos/. Cada pieza se carga la primera vez que hace falta y, si falta, se informa sin romper nada.
 """
@@ -94,15 +96,43 @@ def _decode(audio: bytes):
     return np.concatenate(out).astype(np.float32) / 32768.0
 
 
-def transcribe(audio: bytes, terms: Optional[list[str]] = None) -> str:
+# Palabras de la casa que los modelos genéricos escriben mal («Lumín», «caballí», «cavalli»…).
+LUMI_TERMS = ["Lumi", "Michi", "kawaii"]
+
+
+# Para hablar con Lumi, la pista empieza con una frase natural (Whisper la sigue mejor que una lista suelta).
+_FRASE_CASA = "Hablo con Lumi y con su gata Michi. ¡Modo kawaii! "
+
+
+def _pista(terms: list[str], casa: bool = False) -> Optional[str]:
+    """Vocabulario como pista inicial para Whisper: lo empuja a escribir bien los términos del curso y los nombres
+    de la casa («GAD» → GATT, «caballí» → kawaii). Corta a propósito: una pista larga hace que Whisper la repita.
+    Con el filtro de voz (vad_filter) activo, el silencio no produce texto aunque haya pista.
+    casa=True solo al hablar con Lumi: en la transcripción de una clase no se sesga hacia «Lumi» ni «Michi»."""
+    ts = [t.strip() for t in dict.fromkeys(terms or []) if t and t.strip() and len(t.strip()) <= 40
+          and (casa or t not in LUMI_TERMS)][:24]
+    lista = (", ".join(ts)[:160 if casa else 220] + ".") if ts else ""
+    return ((_FRASE_CASA if casa else "") + lista).strip() or None
+
+
+def transcribe(audio: bytes, terms: Optional[list[str]] = None, beam_size: int = 2, casa: bool = False,
+               palabras: Optional[list] = None) -> str:
+    """Spec 049: con `palabras` (una lista), la rellena con {start, end, text} de cada palabra."""
     m = _whisper()
     if m is None:
         raise RuntimeError("transcripción local no disponible")
-    segs, _info = m.transcribe(_decode(audio), language="es", beam_size=2, vad_filter=True,
-                               condition_on_previous_text=False)
+    terms = terms if terms is not None else course_terms()
+    segs, _info = m.transcribe(_decode(audio), language="es", beam_size=beam_size, vad_filter=True,
+                               condition_on_previous_text=False, initial_prompt=_pista(terms, casa),
+                               word_timestamps=palabras is not None)
+    segs = list(segs)
+    if palabras is not None:
+        for s in segs:
+            for w in (s.words or []):
+                palabras.append({"start": float(w.start), "end": float(w.end), "text": w.word.strip()})
     text = " ".join(s.text.strip() for s in segs).strip()
     _used("stt")
-    return correct(text, terms if terms is not None else course_terms())
+    return correct(text, terms)
 
 
 # ── Corrector de términos (distancia de edición + clave fonética española) ──
@@ -249,23 +279,35 @@ def _vosk():
     return _get("vosk", load)
 
 
-def stt_short(wav_bytes: bytes) -> str:
-    """Frases cortas (órdenes, respuestas a Lumi) desde un WAV PCM 16 bits mono."""
+def stt_short_conf(wav_bytes: bytes) -> tuple[str, float]:
+    """Frases cortas (órdenes, respuestas a Lumi) desde un WAV PCM 16 bits mono → (texto, confianza media 0-1).
+    Si hay una pausa a mitad de frase, Vosk cierra ese trozo (AcceptWaveform → True): se guarda cada trozo,
+    porque FinalResult() solo devuelve el último y se perdía el principio de la orden."""
     m = _vosk()
     if m is None:
         raise RuntimeError("reconocimiento local de órdenes no disponible")
     import vosk
+    trozos = []
     with wave.open(io.BytesIO(wav_bytes), "rb") as w:
         if w.getnchannels() != 1 or w.getsampwidth() != 2:
             raise ValueError("Se necesita WAV mono de 16 bits")
         rec = vosk.KaldiRecognizer(m, w.getframerate())
+        rec.SetWords(True)
         while True:
             data = w.readframes(4000)
             if not data:
                 break
-            rec.AcceptWaveform(data)
+            if rec.AcceptWaveform(data):
+                trozos.append(json.loads(rec.Result()))
+    trozos.append(json.loads(rec.FinalResult()))
     _used("cmd")
-    return json.loads(rec.FinalResult()).get("text", "").strip()
+    texto = " ".join(t.get("text", "").strip() for t in trozos if t.get("text", "").strip())
+    confs = [float(p.get("conf", 0)) for t in trozos for p in t.get("result", [])]
+    return texto, (sum(confs) / len(confs) if confs else 0.0)
+
+
+def stt_short(wav_bytes: bytes) -> str:
+    return stt_short_conf(wav_bytes)[0]
 
 
 # ── Estado y rutas ──────────────────────────────────────────────────────────
@@ -308,19 +350,43 @@ async def offline_tts(body: TTSIn, request: Request) -> Response:
     return Response(wav, media_type="audio/wav")
 
 
+VOSK_DUDA = 0.85   # confianza media de Vosk por debajo de la cual se repite la frase con Whisper (de 3 palabras o más:
+                   # con una o dos, Vosk suele acertar y Whisper se inventa más: «chatear» → «¡Seatea!»)
+
+
+def stt_local(wav_bytes: bytes, calidad: str = "rapida") -> tuple[str, str]:
+    """Voz → texto sin internet. «rapida» (órdenes, escucha continua): Vosk, ~0,6 s, y el corrector fonético con
+    las palabras de la casa. «alta» (dictado, charlar con Lumi): Whisper con el vocabulario como pista, ~2-3 s,
+    mucho más fiel. Si el motor pedido no está, se usa el otro."""
+    terms = LUMI_TERMS + course_terms()
+    if calidad == "alta" and _whisper() is not None:
+        return transcribe(wav_bytes, terms, beam_size=1, casa=True), "whisper"
+    if _vosk() is not None:
+        texto, conf = stt_short_conf(wav_bytes)
+        # Vosk dudoso (palabras raras: «modo que bay»…): la misma frase con Whisper, que es más fiel (~3 s más)
+        if len(texto.split()) >= 3 and conf < VOSK_DUDA and _whisper() is not None:
+            return transcribe(wav_bytes, terms, beam_size=1, casa=True), "whisper"
+        return correct(texto, terms), "vosk"
+    if _whisper() is not None:
+        return transcribe(wav_bytes, terms, beam_size=1, casa=True), "whisper"
+    raise RuntimeError("reconocimiento de voz local no disponible")
+
+
 @router.post("/stt")
-async def offline_stt(request: Request, wav: UploadFile = File(...)) -> dict:
+async def offline_stt(request: Request, wav: UploadFile = File(...), calidad: str = "rapida") -> dict:
     local_only(request)
     from starlette.concurrency import run_in_threadpool
     data = await wav.read()
     if len(data) > 3_000_000:
         raise HTTPException(413, "Audio demasiado largo")
     try:
-        return {"text": await run_in_threadpool(stt_short, data), "engine": "vosk"}
+        text, engine = await run_in_threadpool(stt_local, data, "alta" if calidad == "alta" else "rapida")
+        return {"text": text, "engine": engine}
     except (RuntimeError, ValueError, wave.Error) as e:
         raise HTTPException(503, str(e))
 
 
 @page_router.get("/voz-local.js")
 def voz_local_js() -> FileResponse:
-    return FileResponse(STATIC / "voz_local.js", media_type="text/javascript")
+    # no-cache: el navegador pregunta si ha cambiado (sin esto se quedaba con la versión vieja tras actualizar)
+    return FileResponse(STATIC / "voz_local.js", media_type="text/javascript", headers={"Cache-Control": "no-cache"})
