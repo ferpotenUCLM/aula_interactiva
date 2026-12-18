@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba del micrófono · Aula Inclusiva</title>
+<style>
+  :root { color-scheme: light dark; --ok: #16a34a; --mal: #dc2626; --aviso: #d97706; --borde: #8884; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 880px; margin: 0 auto; padding: 1rem 1.2rem 3rem; }
+  h1 { font-size: 1.5rem; margin: .2rem 0 .2rem; }
+  h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+  section { border: 1px solid var(--borde); border-radius: 12px; padding: 1rem 1.1rem; margin: 1rem 0; }
+  button { font: inherit; padding: .5rem .9rem; border-radius: 8px; border: 1px solid var(--borde); cursor: pointer; }
+  button.prim { background: #2563eb; color: #fff; border-color: #2563eb; }
+  button:disabled { opacity: .5; cursor: default; }
+  select { font: inherit; padding: .4rem; max-width: 100%; }
+  .fila { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin: .4rem 0; }
+  .medidor { height: 22px; border-radius: 6px; background: #8883; position: relative; overflow: hidden; }
+  .medidor > i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--ok); transition: width .08s; }
+  .medidor > b { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--aviso); }
+  .nota { font-size: .92rem; opacity: .85; }
+  .ok { color: var(--ok); font-weight: 600; } .mal { color: var(--mal); font-weight: 600; } .aviso { color: var(--aviso); font-weight: 600; }
+  pre { background: #8881; padding: .6rem; border-radius: 8px; white-space: pre-wrap; font-size: .85rem; max-height: 260px; overflow: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+  td, th { border-bottom: 1px solid var(--borde); padding: .3rem .4rem; text-align: left; vertical-align: top; }
+</style>
+</head>
+<body>
+<h1>🎙️ Prueba del micrófono</h1>
+<p class="nota">Comprueba si tu navegador recibe tu voz y si Lumi la entiende. Todo se queda en este ordenador: las grabaciones se guardan en <code>aula_data/grabaciones</code> para poder revisarlas.</p>
+
+<section aria-labelledby="h1s">
+  <h2 id="h1s">1 · ¿Qué micrófono se usa y llega sonido?</h2>
+  <div class="fila">
+    <button class="prim" id="permiso">Activar micrófono</button>
+    <select id="dispositivo" aria-label="Micrófono" disabled><option>—</option></select>
+    <button id="usar" disabled>Usar este para Lumi</button>
+  </div>
+  <div class="medidor" aria-hidden="true"><i id="barra"></i><b id="umbral"></b></div>
+  <p id="nivel" aria-live="polite" class="nota">Pulsa «Activar micrófono» y habla: la barra se tiene que mover.</p>
+  <p id="pista" class="nota"></p>
+  <pre id="ajustes" hidden></pre>
+</section>
+
+<section aria-labelledby="h2s">
+  <h2 id="h2s">2 · Grabar una frase y ver qué entiende el ordenador</h2>
+  <div class="fila">
+    <label>Vas a decir:
+      <select id="frase">
+        <option>dar clase</option><option>chatear</option><option>Lumi, ¿qué tal estás?</option><option>(otra cosa)</option>
+      </select>
+    </label>
+    <button class="prim" id="grabar" disabled>⏺ Grabar 4 s</button>
+  </div>
+  <p id="estadoGrab" aria-live="polite" class="nota">Primero activa el micrófono (paso 1).</p>
+  <table id="resultados" hidden>
+    <thead><tr><th>Frase</th><th>Nivel</th><th>Vosk (órdenes)</th><th>Whisper</th><th>Archivo</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section aria-labelledby="h3s">
+  <h2 id="h3s">3 · El reconocimiento del navegador (el que usa Chrome/Edge)</h2>
+  <p class="nota">Este no deja elegir micrófono: usa el <b>predeterminado de Windows</b>. Pulsa y di «dar clase».</p>
+  <div class="fila"><button class="prim" id="probarSR">Probar 8 s</button></div>
+  <p id="veredictoSR" aria-live="polite"></p>
+  <pre id="eventosSR" hidden></pre>
+</section>
+
+<p><a href="/">← Volver a la app</a></p>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const UMBRAL = 0.006;                 // el oído local de Lumi empieza a escuchar por encima de esto (voz_local.js)
+  const db = (x) => (x > 0 ? 20 * Math.log10(x) : -120);
+  let stream = null, ctx = null, analizador = null, maxReciente = 0, picoSesion = 0;
+  const info = { navegador: navigator.userAgent };
+
+  $('umbral').style.left = Math.max(0, Math.min(100, (db(UMBRAL) + 60) / 60 * 100)) + '%';
+
+  async function abrir(deviceId) {
+    if (stream) stream.getTracks().forEach((t) => t.stop());
+    const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+    if (deviceId) audio.deviceId = { exact: deviceId };
+    stream = await navigator.mediaDevices.getUserMedia({ audio });
+    const pista = stream.getAudioTracks()[0];
+    info.micro = pista.label; info.ajustes = pista.getSettings ? pista.getSettings() : {};
+    $('ajustes').hidden = false;
+    $('ajustes').textContent = `En uso: ${pista.label || '(sin nombre)'}\nEstado: ${pista.readyState}${pista.muted ? ' · ¡SILENCIADO por el sistema!' : ''}\n` + JSON.stringify(info.ajustes, null, 1);
+    pista.onmute = () => { $('pista').innerHTML = '<span class="mal">El sistema ha silenciado el micrófono</span> (otra app lo tiene, o el botón de silencio del portátil/auriculares).'; };
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') await ctx.resume();
+    const src = ctx.createMediaStreamSource(stream);
+    analizador = ctx.createAnalyser(); analizador.fftSize = 2048; src.connect(analizador);
+    await listar(pista.getSettings ? pista.getSettings().deviceId : '');
+    $('grabar').disabled = false; $('estadoGrab').textContent = 'Listo: elige la frase y pulsa «Grabar».';
+  }
+
+  async function listar(actual) {
+    const ds = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput');
+    const sel = $('dispositivo'); sel.innerHTML = '';
+    ds.forEach((d) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || 'Micrófono ' + (sel.length + 1); if (d.deviceId === actual) o.selected = true; sel.appendChild(o); });
+    sel.disabled = false; $('usar').disabled = false;
+    info.dispositivos = ds.map((d) => d.label);
+    const elegido = localStorage.getItem('lumiMicroNombre');
+    if (elegido) $('pista').textContent = 'Lumi usa ahora: ' + elegido;
+  }
+
+  function medir() {
+    requestAnimationFrame(medir);
+    if (!analizador) return;
+    const x = new Float32Array(analizador.fftSize); analizador.getFloatTimeDomainData(x);
+    let s = 0; for (let i = 0; i < x.length; i++) s += x[i] * x[i];
+    const rms = Math.sqrt(s / x.length);
+    maxReciente = Math.max(rms, maxReciente * 0.97); picoSesion = Math.max(picoSesion, rms);
+    $('barra').style.width = Math.max(0, Math.min(100, (db(maxReciente) + 60) / 60 * 100)) + '%';
+    $('barra').style.background = maxReciente > UMBRAL ? 'var(--ok)' : 'var(--aviso)';
+  }
+  requestAnimationFrame(medir);
+  setInterval(() => {
+    if (!analizador) return;
+    const d = db(picoSesion).toFixed(0);
+    $('nivel').innerHTML = picoSesion < 0.001 ? `<span class="mal">No llega sonido (${d} dB).</span> Habla cerca; si sigue igual, prueba otro micrófono de la lista o revisa Windows → Privacidad → Micrófono.`
+      : picoSesion < UMBRAL ? `<span class="aviso">Llega muy flojo (máx. ${d} dB).</span> Lumi necesita pasar la marca naranja: sube el volumen de entrada en Windows o acércate.`
+      : `<span class="ok">Llega bien (máx. ${d} dB).</span>`;
+  }, 700);
+
+  $('permiso').onclick = async () => {
+    try { await abrir(localStorage.getItem('lumiMicro') || ''); $('permiso').textContent = 'Micrófono activo'; }
+    catch (e) {
+      try { await abrir(''); } catch (e2) {
+        $('nivel').innerHTML = `<span class="mal">El navegador no deja usar el micrófono: ${e2.name}.</span> ` +
+          (/NotAllowed/.test(e2.name) ? 'Pulsa el candado de la barra de direcciones → Micrófono → Permitir, y en Windows → Privacidad → Micrófono, activa «Permitir que las aplicaciones de escritorio…».'
+            : /NotFound/.test(e2.name) ? 'Windows no ve ningún micrófono conectado.' : /NotReadable/.test(e2.name) ? 'Otra aplicación lo está usando (Teams, Zoom, Discord…): ciérrala.' : e2.message);
+      }
+    }
+  };
+  $('dispositivo').onchange = () => { picoSesion = 0; abrir($('dispositivo').value).catch((e) => { $('nivel').textContent = 'No se pudo abrir: ' + e.name; }); };
+  $('usar').onclick = () => {
+    const o = $('dispositivo').selectedOptions[0];
+    localStorage.setItem('lumiMicro', o.value); localStorage.setItem('lumiMicroNombre', o.textContent);
+    $('pista').innerHTML = '<span class="ok">Hecho:</span> el oído de Lumi y la clase usarán «' + o.textContent + '». El reconocimiento del navegador (paso 3) sigue usando el predeterminado de Windows.';
+  };
+
+  /* ── Grabar: a la frecuencia del micrófono, bajado a 16 kHz mono 16 bits (lo mismo que hace el oído de Lumi) ── */
+  function wav16(x) {
+    const ab = new ArrayBuffer(44 + x.length * 2), v = new DataView(ab);
+    const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    w(0, 'RIFF'); v.setUint32(4, 36 + x.length * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+    v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    w(36, 'data'); v.setUint32(40, x.length * 2, true);
+    for (let i = 0; i < x.length; i++) { const s = Math.max(-1, Math.min(1, x[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true); }
+    return new Blob([ab], { type: 'audio/wav' });
+  }
+  function a16k(x, rate) {
+    const k = rate / 16000, n = Math.floor(x.length / k), out = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const a = Math.floor(i * k), b = Math.min(x.length, Math.max(a + 1, Math.floor((i + 1) * k))); let s = 0; for (let j = a; j < b; j++) s += x[j]; out[i] = s / (b - a); }
+    return out;
+  }
+  $('grabar').onclick = async () => {
+    if (!stream) return;
+    $('grabar').disabled = true;
+    const trozos = [], src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1);
+    proc.onaudioprocess = (e) => trozos.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    src.connect(proc); proc.connect(ctx.destination);
+    for (let s = 4; s > 0; s--) { $('estadoGrab').textContent = `🔴 Grabando… di «${$('frase').value}» (${s})`; await new Promise((r) => setTimeout(r, 1000)); }
+    proc.disconnect(); src.disconnect();
+    const n = trozos.reduce((a, c) => a + c.length, 0), x = new Float32Array(n); let o = 0; trozos.forEach((c) => { x.set(c, o); o += c.length; });
+    $('estadoGrab').textContent = 'Reconociendo en este ordenador (Vosk y Whisper)…';
+    const fd = new FormData();
+    fd.append('wav', wav16(a16k(x, ctx.sampleRate)), 'prueba.wav');
+    fd.append('frase', $('frase').value);
+    fd.append('info', JSON.stringify({ ...info, frecuencia: ctx.sampleRate }));
+    try {
+      const r = await fetch('/assistant/offline/grabacion', { method: 'POST', body: fd });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.detail || r.status);
+      const tb = $('resultados').querySelector('tbody'), tr = document.createElement('tr');
+      const cel = (t, cls) => { const td = document.createElement('td'); td.textContent = t; if (cls) td.className = cls; tr.appendChild(td); };
+      cel($('frase').value);
+      cel(`${d.nivel.pico_db} dB pico · ${d.nivel.rms_db} dB medio · voz ${Math.round(d.nivel.voz * 100)} %`, d.nivel.veredicto === 'bien' ? 'ok' : 'mal');
+      cel(d.vosk || '(nada)', d.vosk ? '' : 'mal'); cel(d.whisper || '(nada)', d.whisper ? '' : 'mal'); cel(d.archivo);
+      tb.prepend(tr); $('resultados').hidden = false;
+      $('estadoGrab').innerHTML = d.nivel.veredicto === 'bien' ? '<span class="ok">Grabado.</span> Si Vosk o Whisper no lo entienden con buen nivel, avísame: ya tengo el archivo.' : `<span class="mal">${d.nivel.explicacion}</span>`;
+    } catch (e) { $('estadoGrab').innerHTML = '<span class="mal">No se pudo enviar: ' + e.message + '</span>'; }
+    $('grabar').disabled = false;
+  };
+
+  /* ── El reconocimiento del navegador, evento a evento ── */
+  $('probarSR').onclick = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition, log = $('eventosSR'), t0 = performance.now(), ev = [];
+    log.hidden = false; log.textContent = '';
+    const nota = (s) => { ev.push(s); log.textContent += `${((performance.now() - t0) / 1000).toFixed(1)} s  ${s}\n`; };
+    if (!SR) { $('veredictoSR').innerHTML = '<span class="mal">Este navegador no tiene reconocimiento de voz</span> (usa Chrome o Edge). Lumi usará solo el oído local.'; return; }
+    const rec = new SR(); rec.lang = 'es-ES'; rec.continuous = true; rec.interimResults = true;
+    ['start', 'audiostart', 'soundstart', 'speechstart', 'speechend', 'soundend', 'audioend'].forEach((k) => { rec['on' + k] = () => nota(k); });
+    rec.onresult = (e) => { const r = e.results[e.results.length - 1]; nota((r.isFinal ? 'RESULTADO: ' : 'oyendo: ') + r[0].transcript); };
+    rec.onerror = (e) => nota('ERROR: ' + e.error);
+    rec.onend = () => {
+      nota('end');
+      const tiene = (k) => ev.some((x) => x.startsWith(k));
+      const err = (ev.find((x) => x.startsWith('ERROR')) || '').slice(7);
+      $('veredictoSR').innerHTML = tiene('RESULTADO') ? '<span class="ok">Funciona: te ha entendido.</span>'
+        : err === 'network' ? '<span class="mal">No conecta con el servicio de voz de Google (error «network»).</span> Lumi seguirá con el oído local.'
+        : /not-allowed|service-not-allowed/.test(err) ? '<span class="mal">El navegador tiene bloqueado el reconocimiento</span> (permiso del micrófono o política del navegador).'
+        : !tiene('audiostart') ? '<span class="mal">No llegó a abrir el micrófono.</span>'
+        : !tiene('soundstart') ? '<span class="mal">Abrió el micrófono predeterminado de Windows, pero no oyó NADA.</span> Seguramente el predeterminado no es el que usas: Windows → Configuración → Sonido → Entrada, elige el bueno.'
+        : '<span class="aviso">Oyó sonido pero no entendió palabras.</span> Puede ser el idioma, el ruido o el nivel.';
+    };
+    try { rec.start(); nota('pidiendo…'); } catch (e) { nota('no arranca: ' + e.message); }
+    setTimeout(() => { try { rec.stop(); } catch (e) { /* */ } }, 8000);
+  };
+})();
+</script>
+</body>
+</html>

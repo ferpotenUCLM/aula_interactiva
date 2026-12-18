@@ -35,8 +35,18 @@
   }
   /* Escucha continua: llama a onText(frase) cada vez que detecta una frase seguida de silencio. Devuelve stop().
      El contexto de audio va a la frecuencia del micrófono (Firefox no deja mezclar frecuencias) y se baja a 16 kHz aquí. */
+  /* Spec 052: el micrófono elegido en /microfono (si ya no existe o falla, el predeterminado). */
+  async function abrirMicro() {
+    const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+    let id = ''; try { id = localStorage.getItem('lumiMicro') || ''; } catch (e) { /* */ }
+    if (id) { try { return await navigator.mediaDevices.getUserMedia({ audio: { ...audio, deviceId: { exact: id } } }); } catch (e) { if (/NotAllowed/.test(e.name)) throw e; } }
+    return navigator.mediaDevices.getUserMedia({ audio });
+  }
+  /* Lo que de verdad llega al oído local (LumiVida.oido() lo enseña): si pico se queda en ~0, el micrófono no graba. */
+  const diag = { micro: '', pico: 0, picoT: 0, frases: 0, ultimo: '' };
   async function continuous(onText, opts = {}) {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    const stream = await abrirMicro();
+    try { diag.micro = stream.getAudioTracks()[0].label; } catch (e) { /* */ }
     let ctx;
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { stream.getTracks().forEach((t) => t.stop()); throw e; }
     if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { /* se reanuda con el primer toque */ } }
@@ -49,14 +59,15 @@
       const x = a16k(new Float32Array(e.inputBuffer.getChannelData(0)), nativa);
       let s = 0; for (let i = 0; i < x.length; i++) s += x[i] * x[i];
       const rms = Math.sqrt(s / x.length);
+      if (rms > diag.pico || performance.now() - diag.picoT > 10000) { diag.pico = rms; diag.picoT = performance.now(); }
       if (!talking) floor = floor * 0.95 + rms * 0.05;
-      const loud = rms > Math.max(0.015, floor * 2.5);
+      const loud = rms > Math.max(0.006, floor * 2.5);        // spec 052: antes 0,015 (−36 dB): un micro flojo nunca llegaba
       if (loud) { talking = true; quiet = 0; }
       if (talking) { buf.push(x); if (!loud) quiet += x.length; }
       const len = buf.reduce((a, c) => a + c.length, 0);
       if (talking && (quiet > rate * 0.7 || len > maxLen)) {
         const chunks = buf; buf = []; talking = false; quiet = 0;
-        if (len > rate * 0.4) recognize(wav16(chunks, rate), calidad).then((t) => { if (t && !stopped) onText(t); }).catch(() => {});
+        if (len > rate * 0.4) { diag.frases += 1; recognize(wav16(chunks, rate), calidad).then((t) => { diag.ultimo = t; if (t && !stopped) onText(t); }).catch(() => {}); }
       }
     };
     src.connect(proc); proc.connect(ctx.destination);
@@ -79,5 +90,6 @@
     const url = URL.createObjectURL(await r.blob()); const a = new Audio(url);
     await new Promise((ok) => { a.onended = a.onerror = () => { URL.revokeObjectURL(url); ok(); }; a.play().catch(ok); });
   }
-  window.AulaVozLocal = { status, continuous, once, speak };
+  const diagnostico = () => ({ micro: diag.micro, picoDb: diag.pico > 0 ? Math.round(20 * Math.log10(diag.pico)) : -120, frasesEnviadas: diag.frases, ultimoTexto: diag.ultimo });
+  window.AulaVozLocal = { status, continuous, once, speak, diagnostico };
 })();

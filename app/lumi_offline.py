@@ -25,7 +25,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
-from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
@@ -384,6 +384,76 @@ async def offline_stt(request: Request, wav: UploadFile = File(...), calidad: st
         return {"text": text, "engine": engine}
     except (RuntimeError, ValueError, wave.Error) as e:
         raise HTTPException(503, str(e))
+
+
+def nivel_wav(wav_bytes: bytes) -> dict:
+    """Spec 052: cuánto sonido trae una grabación (para saber si el micrófono graba de verdad)."""
+    import numpy as np
+    with wave.open(io.BytesIO(wav_bytes), "rb") as w:
+        sr, y = w.getframerate(), np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
+    if not len(y):
+        return {"segundos": 0.0, "pico_db": -120.0, "rms_db": -120.0, "voz": 0.0, "veredicto": "vacio",
+                "explicacion": "La grabación está vacía: el navegador no entregó audio."}
+    db = lambda x: round(float(20 * np.log10(max(float(x), 1e-6))), 1)  # noqa: E731
+    v = max(1, sr // 50)                                                   # ventanas de 20 ms
+    rms_v = np.sqrt(np.mean(y[: len(y) // v * v].reshape(-1, v) ** 2, axis=1)) if len(y) >= v else np.array([0.0])
+    voz = float(np.mean(rms_v > max(0.006, float(np.percentile(rms_v, 10)) * 3)))   # suelo de ruido: el 10 % más callado
+    pico, rms = float(np.max(np.abs(y))), float(np.sqrt(np.mean(y ** 2)))
+    if pico < 0.002:
+        ver, exp = "silencio", "Silencio total: el micrófono no está grabando (otro micrófono, silenciado o sin permiso en Windows)."
+    elif float(np.max(rms_v)) < 0.006:
+        ver, exp = "flojo", "Llega muy flojo: el oído de Lumi no se activa. Sube el volumen de entrada en Windows o acércate."
+    elif pico > 0.99:
+        ver, exp = "saturado", "Satura (demasiado fuerte): baja el volumen de entrada."
+    else:
+        ver, exp = "bien", "Nivel correcto."
+    return {"segundos": round(len(y) / sr, 2), "pico_db": db(pico), "rms_db": db(rms), "voz": round(voz, 2),
+            "veredicto": ver, "explicacion": exp}
+
+
+@router.post("/grabacion")
+async def grabacion(request: Request, wav: UploadFile = File(...), frase: str = Form(""), info: str = Form("{}")) -> dict:
+    """Spec 052 · Prueba del micrófono: guarda la grabación en aula_data/grabaciones (solo desde este ordenador) y
+    devuelve el nivel y lo que entienden Vosk y Whisper, para diagnosticar «habla y no me oye»."""
+    local_only(request)
+    from starlette.concurrency import run_in_threadpool
+    from app.config import DATA_DIR
+    data = await wav.read()
+    if len(data) > 3_000_000:
+        raise HTTPException(413, "Audio demasiado largo")
+    try:
+        nivel = await run_in_threadpool(nivel_wav, data)
+    except (wave.Error, ValueError, EOFError) as e:
+        raise HTTPException(400, f"No es un WAV válido: {e}")
+    out: dict = {"nivel": nivel, "vosk": None, "whisper": None, "errores": {}}
+    if nivel["veredicto"] != "vacio":
+        try:
+            out["vosk"] = (await run_in_threadpool(stt_short_conf, data))[0]
+        except Exception as e:                         # cada capa por su lado: el diagnóstico nunca se rompe
+            out["errores"]["vosk"] = f"{type(e).__name__}: {e}"
+        try:
+            out["whisper"] = await run_in_threadpool(lambda: transcribe(data, beam_size=1, casa=True))
+        except Exception as e:
+            out["errores"]["whisper"] = f"{type(e).__name__}: {e}"
+    carpeta = DATA_DIR / "grabaciones"
+    carpeta.mkdir(parents=True, exist_ok=True)
+    slug = re.sub(r"[^a-z0-9]+", "_", unicodedata.normalize("NFKD", frase.lower()).encode("ascii", "ignore").decode())[:30].strip("_") or "frase"
+    nombre = time.strftime("%Y%m%d_%H%M%S") + "_" + slug
+    (carpeta / f"{nombre}.wav").write_bytes(data)
+    try:
+        extra = json.loads(info)
+    except ValueError:
+        extra = {"info": info[:500]}
+    (carpeta / f"{nombre}.json").write_text(json.dumps({"frase": frase, **out, "navegador": extra}, ensure_ascii=False, indent=1),
+                                           encoding="utf-8")
+    print(f"[microfono] {nombre}: {nivel['veredicto']} pico {nivel['pico_db']} dB · vosk={out['vosk']!r} · whisper={out['whisper']!r}")
+    return {**out, "archivo": f"{nombre}.wav"}
+
+
+@page_router.get("/microfono")
+def microfono() -> FileResponse:
+    """Spec 052: página para probar el micrófono con tu voz (nivel, dispositivo, Vosk, Whisper y el del navegador)."""
+    return FileResponse(STATIC / "microfono.html", media_type="text/html", headers={"Cache-Control": "no-cache"})
 
 
 @page_router.get("/voz-local.js")

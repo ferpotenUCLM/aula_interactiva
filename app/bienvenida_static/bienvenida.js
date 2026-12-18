@@ -368,7 +368,7 @@
     const atascado = escucha && !local && (ear.fallos || 0) >= 4;              // se corta en cuanto arranca, una y otra vez
     micEl.classList.toggle('on', escucha && !atascado);
     micEl.lastChild.textContent = ear.denied ? 'Micrófono no permitido: pulsa una tarjeta.'
-      : atascado ? 'No consigo oírte (el reconocimiento de voz falla). Sigo intentándolo; mientras, pulsa una tarjeta.'
+      : atascado ? 'No consigo oírte (el reconocimiento de voz falla). Sigo intentándolo; mientras, pulsa una tarjeta o prueba el micrófono en /microfono.'
       : !SR && !local ? (ear.local === 'arrancando' ? 'Preparando el oído de este ordenador…' : 'Sin reconocimiento de voz: pulsa una tarjeta.')
       : escucha ? (charlaOn ? '👂 Te escucho: habla normal, sin decir «Lumi».' : 'Te escucho: di «chatear», «dar clase» o háblale empezando por «Lumi» u «oye».') + (local && (!SR || ear.sinRed) ? ' (sin internet)' : '') : 'Micrófono en pausa.';
   }
@@ -406,7 +406,7 @@
   /** Diagnóstico (va aquí: LV no existe antes de esta línea): LumiVida.oido() en la consola dice cómo está escuchando Lumi ahora mismo. */
   LV.oido = () => ({ navegador: !!SR, escuchando: ear.on, quiere: ear.want, pausa: ear.paused, denegado: ear.denied,
     sinRed: ear.sinRed, local: typeof ear.local === 'function' ? 'activo' : ear.local, fallosSeguidos: ear.fallos || 0, redFallos: ear.redFallos,
-    doble: dobleOido(), oidos: { ...ear.oidos }, ultimo: ear.ultimo && { oido: ear.ultimo.fuente, texto: ear.ultimo.n } });
+    doble: dobleOido(), oidos: { ...ear.oidos }, microLocal: window.AulaVozLocal && window.AulaVozLocal.diagnostico ? window.AulaVozLocal.diagnostico() : null, ultimo: ear.ultimo && { oido: ear.ultimo.fuente, texto: ear.ultimo.n } });
   const HOME = LV.X ? LV.X.ventana : 1180;   // en la alfombra, bajo la ventana
   let root, sayEl, thinkEl, top, choices, tapBtn, dbgEl, dbgBody;
   let W, mundo, C, M, gato, reloj, alma = null, almaDh = 0;     // alma: memoria, hábitos, carácter, metas y diario (lumi_alma.js)
