@@ -14,9 +14,15 @@ Abre <http://localhost:8000>. Los móviles se conectan con el QR y el PIN que da
 
 ## En GitHub Codespaces
 
-1. Crea el secreto `GROQ_API_KEY` en tu cuenta (Settings → Codespaces → Secrets).
-2. Arranca con `AULA_LAN_FULL=1 python aula_inclusiva_pro.py`.
-3. Deja el puerto 8000 en **privado**.
+[![Abrir en GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/ferpotenUCLM/aula_interactiva?quickstart=1)
+
+La configuración de `.devcontainer/devcontainer.json`:
+
+- usa una imagen de Python 3.12 y pide el secreto `GROQ_API_KEY` al crear el Codespace;
+- instala `requirements.txt` (`postCreateCommand`) y **arranca la app sola** (`postAttachCommand`);
+- fija `AULA_LAN_FULL=1` y abre el navegador en el puerto 8000, que queda **privado** (solo tu cuenta).
+
+Guía rápida para quien la prueba: [PROBAR_LA_DEMO.md](../PROBAR_LA_DEMO.md).
 
 ## Variables de entorno
 

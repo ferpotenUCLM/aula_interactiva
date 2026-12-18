@@ -1,5 +1,17 @@
 # Aula Inclusiva PRO
 
+<p align="center"><img src="docs/img/logo.png" alt="Aula Inclusiva PRO con Lumi" width="520"></p>
+
+<p align="center">
+  <a href="https://codespaces.new/ferpotenUCLM/aula_interactiva?quickstart=1"><img src="https://github.com/codespaces/badge.svg" alt="Abrir la demo en GitHub Codespaces"></a>
+</p>
+
+<p align="center">
+  🌐 <a href="https://ferpotenuclm.github.io/aula_interactiva/"><strong>Web del proyecto</strong></a> ·
+  🚀 <a href="docs/PROBAR_LA_DEMO.md"><strong>Probar la demo</strong></a> ·
+  📘 <a href="docs/wiki/README.md"><strong>Wiki técnica</strong></a>
+</p>
+
 Aplicación web para que **todo el alumnado pueda seguir una clase**, también quien tiene dificultades para oír,
 ver, leer o concentrarse. Mientras el profesor habla, la app transcribe la clase, lee la pizarra, identifica quién
 habla y lo convierte en subtítulos, resúmenes y material de estudio. La acompaña **Lumi**, un asistente con
@@ -33,21 +45,16 @@ la clase, respaldo sin internet, módulos, seguridad, rendimiento, accesibilidad
 
 ## Probarlo en GitHub Codespaces (sin instalar nada)
 
-1. En la página del repositorio: **Code → Codespaces → Create codespace on main**.
-2. Antes, o después y reiniciando el Codespace, añade la clave de Groq como secreto:
-   **Settings (de tu cuenta) → Codespaces → Secrets → New secret**, nombre `GROQ_API_KEY`, valor: tu clave
-   (gratis en <https://console.groq.com/keys>), y marca este repositorio.
-3. En la terminal del Codespace:
+1. Pulsa el botón **Open in GitHub Codespaces** de arriba (o **Code → Codespaces → Create codespace on main**).
+2. Te pedirá el secreto `GROQ_API_KEY`: es gratis en <https://console.groq.com/keys>. Puedes dejarlo vacío, pero sin él
+   no hay transcripción ni resúmenes en la nube.
+3. Espera a que termine la instalación (unos minutos la primera vez): la configuración de `.devcontainer/` instala
+   las dependencias y **arranca la app sola**.
+4. Se abre una pestaña con la app (o pestaña *Ports* → globo del puerto **8000**). Usa Chrome o Edge.
 
-   ```bash
-   pip install -r requirements.txt
-   AULA_LAN_FULL=1 python aula_inclusiva_pro.py
-   ```
+Qué probar en 3 minutos: [docs/PROBAR_LA_DEMO.md](docs/PROBAR_LA_DEMO.md).
 
-   La instalación tarda unos minutos la primera vez.
-4. Cuando aparezca el aviso del puerto **8000**, pulsa **Open in Browser** (o pestaña *Ports* → icono del globo).
-
-> El puerto 8000 del Codespace es **privado**: solo lo abre tu cuenta de GitHub. Por eso es seguro arrancar con
+> El puerto 8000 del Codespace es **privado**: solo lo abre tu cuenta de GitHub. Por eso el Codespace arranca con
 > `AULA_LAN_FULL=1`, que deja usar el panel completo a través del proxy de GitHub. No pongas el puerto en «Public».
 >
 > En el Codespace funcionan Groq, la voz de Lumi y todo el panel. El micrófono y la cámara los pide tu navegador.
@@ -175,7 +182,8 @@ app/                       servidor: rutas, IA, archivo de clases, Lumi, segurid
 app/*_static/              páginas, scripts, estilos, imágenes y sonidos de cada parte
 tests/                     pruebas automáticas (pytest)
 scripts/                   utilidades: red local y emisor Bluetooth
-docs/                      ejemplos de uso y wiki técnica (wiki/ y wiki.html)
+docs/                      web del proyecto (index.html), wiki técnica (wiki/ y wiki.html), guía de la demo
+.devcontainer/             configuración de GitHub Codespaces (instala y arranca la app sola)
 ```
 
 ## Limitaciones conocidas
@@ -191,4 +199,4 @@ docs/                      ejemplos de uso y wiki técnica (wiki/ y wiki.html)
 - Los modelos locales tienen sus propias licencias (Apache 2.0, términos de Gemma, licencia LFM); la app las
   enseña antes de descargarlos.
 - Los efectos de sonido y la música de la casa de Lumi son recortes de piezas de terceros incluidos con fines
-  educativos en este repositorio privado; no deben redistribuirse.
+  educativos en este proyecto académico; pertenecen a sus autores y no deben redistribuirse ni reutilizarse.

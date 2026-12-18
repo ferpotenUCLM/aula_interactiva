@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula Inclusiva PRO · Que nadie se quede fuera de la clase</title>
+<meta name="description" content="Aplicación web que convierte una clase presencial en subtítulos en directo con quién habla, resúmenes accesibles en 5 modos y juegos de repaso. Gratis y con respaldo sin internet.">
+<meta property="og:title" content="Aula Inclusiva PRO">
+<meta property="og:description" content="Subtítulos, resúmenes y repaso accesibles para que nadie se quede fuera de la clase.">
+<meta property="og:image" content="img/resumen.png">
+<style>
+:root{--bg:#0a0f1d;--bg2:#111a2e;--card:#141c30;--txt:#e8edf7;--muted:#a9b4c9;--accent:#38bdf8;--ok:#34d399;--warn:#fbbf24;--border:#233050;--r:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--txt);font:17px/1.6 "Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--warn);outline-offset:3px;border-radius:6px}
+.salta{position:absolute;left:-999px;top:8px;background:var(--warn);color:#06101f;padding:10px 16px;border-radius:10px;font-weight:700;z-index:9}
+.salta:focus{left:8px}
+.envol{max-width:1120px;margin:0 auto;padding:0 22px}
+header{padding:20px 0;border-bottom:1px solid var(--border)}
+header .envol{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+header img{height:44px;border-radius:10px}
+nav ul{display:flex;gap:6px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+nav a{display:block;padding:8px 12px;border-radius:10px;text-decoration:none;color:var(--txt)}
+nav a:hover{background:var(--bg2)}
+.heroe{padding:64px 0 40px;text-align:center}
+.heroe h1{font-size:clamp(34px,6vw,60px);line-height:1.1;margin:0 0 14px;letter-spacing:-1px}
+.heroe h1 span{color:var(--accent)}
+.heroe p.lema{font-size:clamp(18px,2.4vw,23px);color:var(--muted);max-width:760px;margin:0 auto 30px}
+.botones{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.boton{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:14px;font-weight:700;text-decoration:none;font-size:17px;border:2px solid var(--accent)}
+.boton.prim{background:var(--accent);color:#06101f}
+.boton.sec{color:var(--txt)}
+.boton:hover{filter:brightness(1.1)}
+.pistas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px;padding:0;list-style:none}
+.pistas li{background:var(--bg2);border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:15px}
+figure{margin:0}
+.figura{background:#fff;border-radius:var(--r);padding:10px;margin:34px 0 8px}
+.figura img{width:100%;height:auto;display:block;border-radius:10px}
+figcaption{color:var(--muted);font-size:15px;text-align:center;margin-top:8px}
+section{padding:54px 0;border-top:1px solid var(--border)}
+h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 10px}
+.intro{color:var(--muted);max-width:780px;margin:0 0 26px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.tarjeta{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.tarjeta h3{margin:0 0 6px;font-size:19px}
+.tarjeta p{margin:0;color:var(--muted);font-size:16px}
+.icono{font-size:30px;line-height:1;margin-bottom:10px;display:block}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:8px}
+.cifra{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;text-align:center}
+.cifra b{display:block;font-size:34px;color:var(--warn);line-height:1.1}
+.cifra span{color:var(--muted);font-size:15px}
+.pasos{counter-reset:p;list-style:none;padding:0;display:grid;gap:12px}
+.pasos li{counter-increment:p;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px 16px 70px;position:relative}
+.pasos li::before{content:counter(p);position:absolute;left:18px;top:14px;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#06101f;font-weight:800;display:grid;place-items:center}
+code{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:1px 6px;font-size:15px}
+.aviso{border-left:0;background:#1d2a1f;border:1px solid #2f5d43;border-radius:var(--r);padding:14px 18px;margin-top:18px;color:#cdeedd}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--r);overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--bg2)}
+footer{padding:34px 0 50px;color:var(--muted);font-size:15px;border-top:1px solid var(--border)}
+@media (max-width:640px){.pasos li{padding-left:62px}table,thead,tbody,tr,th,td{display:block}thead{position:absolute;left:-999px}td{border:0;padding:4px 14px}tr{border-bottom:1px solid var(--border);padding:10px 0}td:first-child{font-weight:700}}
+</style>
+</head>
+<body>
+<a class="salta" href="#contenido">Saltar al contenido</a>
+<header>
+ <div class="envol">
+  <a href="#contenido" aria-label="Aula Inclusiva PRO, inicio"><img src="img/logo.png" alt="Aula Inclusiva PRO"></a>
+  <nav aria-label="Secciones">
+   <ul>
+    <li><a href="#que-hace">Qué hace</a></li>
+    <li><a href="#como-se-ve">Cómo se ve</a></li>
+    <li><a href="#probar">Probar</a></li>
+    <li><a href="#tecnica">Técnica</a></li>
+    <li><a href="https://github.com/ferpotenUCLM/aula_interactiva">Código</a></li>
+   </ul>
+  </nav>
+ </div>
+</header>
+
+<main id="contenido">
+ <div class="heroe envol">
+  <h1>Que nadie se quede <span>fuera de la clase</span></h1>
+  <p class="lema">Aula Inclusiva PRO escucha la clase, lee la pizarra y reconoce quién habla, y lo convierte en <strong>subtítulos en el móvil</strong>, <strong>resúmenes accesibles</strong> y <strong>juegos de repaso</strong>. Gratis, privada y con respaldo sin internet.</p>
+  <div class="botones">
+   <a class="boton prim" href="https://codespaces.new/ferpotenUCLM/aula_interactiva?quickstart=1">🚀 Probar la demo en Codespaces</a>
+   <a class="boton sec" href="wiki.html">📘 Wiki técnica</a>
+   <a class="boton sec" href="https://github.com/ferpotenUCLM/aula_interactiva">💻 Ver el código</a>
+  </div>
+  <ul class="pistas" aria-label="Características">
+   <li>🦻 Subtítulos con quién habla</li><li>👁️ Pizarra descrita</li><li>🧠 Modo fácil</li><li>📴 Funciona sin internet</li><li>💶 0 €</li>
+  </ul>
+  <figure class="figura">
+   <img src="img/resumen.png" alt="Resumen gráfico: tres problemas del aula (no oigo, no veo la pizarra, voy perdido), la app en el PC del profesor con su línea de tiempo y la vista móvil de subtítulos, y lo que recibe cada alumno: subtítulos, resumen en 5 modos y juegos.">
+  </figure>
+  <figcaption>Capturas reales de la aplicación.</figcaption>
+ </div>
+
+ <section id="que-hace">
+  <div class="envol">
+   <h2>Qué hace</h2>
+   <p class="intro">Todo ocurre en el ordenador del profesor: abre la app, pulsa «Dar clase» y enseña un código QR. Nada que instalar para el alumnado.</p>
+   <div class="rejilla">
+    <div class="tarjeta"><span class="icono" aria-hidden="true">🎤</span><h3>Transcribe en directo</h3><p>Cada 10 segundos convierte la voz en texto y reconoce quién habla por su huella de voz.</p></div>
+    <div class="tarjeta"><span class="icono" aria-hidden="true">📱</span><h3>Subtítulos en el móvil</h3><p>Cada alumno los sigue en su móvil con un QR y un PIN, y puede pulsar «No me he enterado» con discreción.</p></div>
+    <div class="tarjeta"><span class="icono" aria-hidden="true">📷</span><h3>Lee la pizarra</h3><p>Una foto de la pizarra se describe con palabras: lo escrito llega a quien no lo ve.</p></div>
+    <div class="tarjeta"><span class="icono" aria-hidden="true">📝</span><h3>Resumen en 5 modos</h3><p>Formal, cercano, para personas ciegas, para personas sordas y esencial. Se escucha y se exporta.</p></div>
+    <div class="tarjeta"><span class="icono" aria-hidden="true">🎮</span><h3>Repaso que engancha</h3><p>Tarjetas, test y juegos (también con la mano ante la cámara) creados con los conceptos de la clase.</p></div>
+    <div class="tarjeta"><span class="icono" aria-hidden="true">✨</span><h3>Lumi y Michi</h3><p>Una asistente con vida propia, y su gato, que guía al profesor y resuelve dudas por voz o texto.</p></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="como-se-ve">
+  <div class="envol">
+   <h2>Cómo se ve</h2>
+   <p class="intro">Del aula a casa: así se usa en una clase de Ciencias.</p>
+   <figure class="figura"><img src="img/storyboard.png" alt="Storyboard en seis viñetas: la profesora abre la app y Lumi la saluda; la clase se transcribe con quién habla; una alumna sigue los subtítulos en su móvil; al acabar se genera el resumen; un alumno repasa con juegos; en casa pregunta a Lumi." loading="lazy"></figure>
+   <figcaption>Storyboard con pantallas reales.</figcaption>
+   <figure class="figura"><img src="img/mockup.png" alt="Seis pantallas: panel del profesor, modo fácil, vista del alumno en el móvil, tema de alto contraste, casa de Lumi y Michi, y el juego Riego." loading="lazy"></figure>
+   <figcaption>Panel, modo fácil, móvil, alto contraste, bienvenida y juegos.</figcaption>
+  </div>
+ </section>
+
+ <section id="probar">
+  <div class="envol">
+   <h2>Pruébala tú</h2>
+   <p class="intro">Con una cuenta de GitHub puedes abrir la demo completa en la nube, sin instalar nada. GitHub regala horas de Codespaces cada mes.</p>
+   <ol class="pasos">
+    <li>Pulsa <a href="https://codespaces.new/ferpotenUCLM/aula_interactiva?quickstart=1"><strong>Probar la demo en Codespaces</strong></a> y luego <em>Create codespace</em>.</li>
+    <li>Te pedirá <code>GROQ_API_KEY</code>: es gratis en <a href="https://console.groq.com/keys">console.groq.com/keys</a>. Puedes dejarla vacía, pero sin ella no hay transcripción ni resúmenes.</li>
+    <li>Espera a que termine la instalación (unos minutos la primera vez). La app se arranca sola.</li>
+    <li>Se abre una pestaña con la app (o pulsa el globo del puerto 8000 en <em>Ports</em>). Usa Chrome o Edge para el micrófono.</li>
+   </ol>
+   <p class="aviso">🔒 El puerto del Codespace es privado: solo lo abre tu cuenta. Las clases que grabes se quedan en tu Codespace y desaparecen al borrarlo.</p>
+  </div>
+ </section>
+
+ <section id="tecnica">
+  <div class="envol">
+   <h2>Por dentro</h2>
+   <p class="intro">Un servidor FastAPI en el propio PC; la IA gratuita de Groq como primera opción y modelos locales solo si falla. Los datos nunca salen del ordenador salvo lo imprescindible para transcribir.</p>
+   <div class="cifras">
+    <div class="cifra"><b>367</b><span>pruebas automáticas que pasan</span></div>
+    <div class="cifra"><b>1,4 s</b><span>en abrir (antes 4 s)</span></div>
+    <div class="cifra"><b>10 s</b><span>por ciclo de subtítulos</span></div>
+    <div class="cifra"><b>0 €</b><span>solo servicios gratuitos</span></div>
+   </div>
+   <figure class="figura"><img src="img/rich.png" alt="Rich Picture: profesora, pizarra y alumnado en el aula; el PC con la app envía audio a la nube gratuita, usa el respaldo local si falla, guarda en una carpeta local y reparte subtítulos al aula y resúmenes a casa." loading="lazy"></figure>
+   <figcaption>Visión de conjunto (Rich Picture). Más detalle en la <a href="wiki.html">wiki técnica</a>.</figcaption>
+   <h3 style="margin-top:30px">Tecnologías</h3>
+   <table>
+    <thead><tr><th scope="col">Pieza</th><th scope="col">Tecnología</th></tr></thead>
+    <tbody>
+     <tr><td>Servidor</td><td>Python 3.12, FastAPI, uvicorn, SSE</td></tr>
+     <tr><td>Interfaz</td><td>HTML, CSS y JavaScript sin frameworks · MediaPipe · Web Bluetooth</td></tr>
+     <tr><td>IA en la nube</td><td>Groq: Whisper (voz), modelos de visión y de texto abiertos · Edge TTS</td></tr>
+     <tr><td>Sin internet</td><td>faster-whisper, Vosk, Piper, RapidOCR, ONNX Runtime, Ollama / llama.cpp</td></tr>
+     <tr><td>Calidad</td><td>pytest (367 pruebas) · Playwright</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </section>
+</main>
+
+<footer>
+ <div class="envol">
+  <p><strong>Aula Inclusiva PRO</strong> · Proyecto de Diseño de Sistemas Interactivos, curso 2026‑27 · Escuela Superior de Informática (UCLM) · Fernando Potenciano Santiago.</p>
+  <p>Groq, Edge TTS, faster-whisper, Vosk, Piper, RapidOCR, ONNX Runtime, llama.cpp y MediaPipe tienen sus propias licencias.</p>
+ </div>
+</footer>
+</body>
+</html>
