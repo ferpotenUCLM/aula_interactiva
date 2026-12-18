@@ -1,0 +1,66 @@
+{
+  "session_id": "sess_1794428924559",
+  "ended_at": "2026-11-11T21:34:16",
+  "logs": [
+    {
+      "timestamp": "2026-11-11T21:29:03",
+      "event": "largeicons",
+      "data": "Iconos grandes activados"
+    },
+    {
+      "timestamp": "2026-11-11T21:29:20",
+      "event": "float",
+      "data": "Chat flotante activado"
+    },
+    {
+      "timestamp": "2026-11-11T21:29:54",
+      "event": "entry",
+      "data": "Fernando (95%): Este ejemplo estoy..."
+    },
+    {
+      "timestamp": "2026-11-11T21:30:07",
+      "event": "entry",
+      "data": "Fernando (98%): archivos a este programa. Aquí me"
+    },
+    {
+      "timestamp": "2026-11-11T21:30:20",
+      "event": "entry",
+      "data": "Fernando (99%): Presentación compleja mientras testeo las diferentes funcionalidades."
+    },
+    {
+      "timestamp": "2026-11-11T21:30:33",
+      "event": "entry",
+      "data": "Fernando (95%): Ayuda Modo contraste"
+    },
+    {
+      "timestamp": "2026-11-11T21:30:46",
+      "event": "entry",
+      "data": "Fernando (95%): Siguiente modo"
+    },
+    {
+      "timestamp": "2026-11-11T21:30:58",
+      "event": "entry",
+      "data": "Fernando (99%): Voy a probar hacer una foto a la persona que está usando este dispositivo para t"
+    },
+    {
+      "timestamp": "2026-11-11T21:30:59",
+      "event": "entry",
+      "data": "pizarra: ¡Hola! Claro que sí, con mucho gusto te ayudo.\n\nLa imagen que me compartiste par"
+    },
+    {
+      "timestamp": "2026-11-11T21:31:11",
+      "event": "entry",
+      "data": "Fernando (98%): y ha quedado logueado, así que vamos a ver qué tal se le da."
+    },
+    {
+      "timestamp": "2026-11-11T21:31:24",
+      "event": "entry",
+      "data": "Fernando (98%): Ahora pruebo lo siguiente. Por ejemplo..."
+    },
+    {
+      "timestamp": "2026-11-11T21:32:04",
+      "event": "entry",
+      "data": "pizarra: **Lo que dijo Fernando (explicación oral)**  \n- Fernando empezó diciendo que est"
+    }
+  ]
+}

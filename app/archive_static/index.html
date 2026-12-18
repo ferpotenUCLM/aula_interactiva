@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script src="perfil.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Archivo de clase · Aula Inclusiva</title>
+<meta name="description" content="Resúmenes, conceptos y juegos de repaso de las clases. Funciona sin conexión.">
+<meta name="theme-color" content="#2f6b4f">
+<link rel="icon" href="aula-icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="estudio.css">
+<link rel="stylesheet" href="archivo.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="ar-head">
+  <div class="ar-brand"><img src="aula-icon.svg" alt="" width="40" height="40">
+    <div><h1 id="ar-title">Archivo de clase</h1><p class="muted small" id="ar-sub"></p></div></div>
+  <div class="row ar-tools" role="group" aria-label="Lectura">
+    <button type="button" class="btn small" id="t-theme" aria-label="Cambiar tema de color">🌓 Tema</button>
+    <button type="button" class="btn small" id="t-minus" aria-label="Reducir texto">A−</button>
+    <button type="button" class="btn small" id="t-plus" aria-label="Aumentar texto">A+</button>
+  </div>
+</header>
+<nav class="ar-nav" aria-label="Secciones">
+  <a href="#clases" data-go="clases">📚 Clases</a>
+  <a href="#juegos" data-go="juegos">🎮 Repasar jugando</a>
+  <a href="#examenes" data-go="examenes" id="nav-examenes" hidden>📝 Exámenes de repaso</a>
+  <a href="ble.html">📡 Subtítulos por Bluetooth</a>
+</nav>
+<main id="main" tabindex="-1">
+  <section id="sec-clases" aria-labelledby="h-clases">
+    <h2 id="h-clases" class="sr-only">Clases</h2>
+    <div class="ar-search"><label for="q">Buscar en las clases</label>
+      <input id="q" type="search" placeholder="Un concepto, un tema, una palabra…" autocomplete="off"></div>
+    <div id="clases" class="ar-list"></div>
+  </section>
+  <section id="sec-juegos" aria-labelledby="h-juegos" hidden>
+    <h2 id="h-juegos">🎮 Repasar jugando</h2>
+    <p class="muted">Con los conceptos y las frases de estas clases. Tus hojas 🍃 se guardan solo en este dispositivo:
+      <b id="wallet">0</b> 🍃</p>
+    <label class="small">Tema <select id="topic"><option value="">Todos los temas</option></select></label>
+    <div class="ar-games" id="games"></div>
+  </section>
+  <section id="sec-examenes" aria-labelledby="h-examenes" hidden>
+    <h2 id="h-examenes">📝 Exámenes de repaso</h2>
+    <p class="muted small">Practica a tu ritmo. Se corrige en tu móvil: nadie más ve tus respuestas.</p>
+    <div id="examenes" class="ar-list"></div>
+  </section>
+  <p class="ar-foot muted small" id="ar-foot"></p>
+</main>
+<div class="stage" id="stage" hidden role="dialog" aria-modal="true" aria-labelledby="stage-title">
+  <div class="stage-bar">
+    <button type="button" class="btn small" id="stage-exit">✕ Salir</button>
+    <h2 id="stage-title">Juego</h2>
+    <div class="stage-info" id="stage-info" aria-live="polite"></div>
+  </div>
+  <div class="stage-body" id="stage-body"></div>
+</div>
+<div id="sr" class="sr-only" aria-live="polite"></div>
+<div id="toasts" class="ar-toasts" aria-live="polite"></div>
+<script src="datos.js"></script>
+<script src="plantas.js"></script>
+<script src="archivo.js"></script>
+<script src="juegos.js"></script>
+<script src="examenes.js"></script>
+<script>if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>

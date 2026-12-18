@@ -1,0 +1,147 @@
+/* Aula participativa — pantalla del profesor (spec 010). Usa las variables de la app (temas claro/oscuro/contraste). */
+#dlgAula{width:min(96vw,980px);max-width:none;max-height:92vh;overflow:auto;padding:1.2rem 1.4rem;container-type:inline-size}
+#dlgAula [hidden],#auStage [hidden],#auPollStage [hidden]{display:none!important}
+.au-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.au-head h2{margin:0;font-size:1.15rem;font-family:var(--font-display)}
+.au-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;padding:.25rem;border:1px solid var(--border);border-radius:14px;background:var(--bg2);margin:.9rem 0}
+.au-tabs button{background:transparent;color:var(--txt);box-shadow:none;font-size:.9rem;min-height:2.5rem}
+.au-tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+.au-note{padding:.7rem .9rem;border-radius:12px;border:1px solid var(--border);background:var(--bg2);font-size:.88rem;margin:.6rem 0}
+.au-note.warn{border-color:var(--warn)}
+.au-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}
+.au-row label{display:flex;gap:.4rem;align-items:center;font-size:.88rem}
+.au-row select,.au-row input[type=text],.au-row input[type=number],.au-ed input[type=text],.au-ed textarea,.au-ed select{
+  font:inherit;font-size:.9rem;padding:.4rem .55rem;border-radius:10px;border:1px solid var(--border);background:var(--bg2);color:var(--txt)}
+.au-list{display:grid;gap:.5rem;margin:.6rem 0}
+.au-item{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;padding:.6rem .8rem;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.au-item .t{flex:1 1 14rem;min-width:0}
+.au-item .t b{display:block}.au-item .t small{color:var(--muted)}
+.au-chip{display:inline-block;padding:.1rem .55rem;border-radius:999px;background:var(--bg2);border:1px solid var(--border);font-size:.78rem;font-weight:600}
+.au-chip.on{border-color:var(--ok);color:var(--ok)}
+/* Editor de preguntas */
+.au-ed{display:grid;gap:.6rem}
+.au-q{border:1px solid var(--border);border-radius:12px;padding:.7rem .8rem;background:var(--card);display:grid;gap:.45rem}
+.au-q .qh{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.au-q .qh b{min-width:2rem}
+.au-q textarea{width:100%;min-height:3rem;box-sizing:border-box;resize:vertical}
+.au-q .opt{display:flex;gap:.4rem;align-items:center}.au-q .opt input[type=text]{flex:1}
+.au-q .small{font-size:.8rem;color:var(--muted)}
+/* Termómetro */
+.au-thermo{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;padding:1rem;border-radius:16px;border:1px solid var(--border);background:var(--bg2)}
+.au-gauge{--p:0;width:7.5rem;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--gc,var(--ok)) calc(var(--p)*1%),color-mix(in srgb,var(--muted) 25%,transparent) 0);transition:--p .4s}
+.au-gauge span{width:78%;aspect-ratio:1;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:1.6rem;font-weight:800;text-align:center;line-height:1.05}
+.au-gauge small{display:block;font-size:.7rem;font-weight:600;color:var(--muted)}
+/* Insignia en la barra */
+#auLost{display:none}
+#auLost.on{display:inline-flex;align-items:center;gap:.3rem;background:color-mix(in srgb,var(--warn) 22%,var(--card));border-color:var(--warn);animation:auPulse 2s ease-in-out 3}
+@keyframes auPulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--warn) 35%,transparent)}}
+.entry.au-mark{border-left-color:var(--warn)!important;background:color-mix(in srgb,var(--warn) 10%,var(--card))}
+/* Proyección del quiz */
+#auStage,#auPollStage{position:fixed;inset:0;z-index:2147483100;background:radial-gradient(1200px 600px at 20% -10%,color-mix(in srgb,var(--accent) 25%,var(--bg)),var(--bg));
+  color:var(--txt);display:flex;flex-direction:column;font-size:clamp(16px,1.6vw,26px)}
+.au-sbar{display:flex;gap:.6rem;align-items:center;padding:.6rem 1rem;border-bottom:1px solid var(--border);font-size:16px;flex-wrap:wrap}
+.au-sbar h2{flex:1;margin:0;font-size:1.1rem}
+.au-sbody{flex:1;overflow:auto;padding:2vh 3vw;display:flex;flex-direction:column;gap:2vh}
+.au-big{font-size:2.1em;font-weight:800;line-height:1.2;margin:0;font-family:var(--font-display)}
+.au-mid{font-size:1.2em}
+.au-ch{display:grid;grid-template-columns:1fr 1fr;gap:1.2vw}
+.au-ch div{display:flex;gap:.7em;align-items:center;padding:1em 1.1em;border-radius:18px;color:#fff;font-weight:700;font-size:1.15em;min-height:3.2em;position:relative;overflow:hidden}
+.au-ch div:nth-child(1){background:#c62f34}.au-ch div:nth-child(2){background:#2f4fc4}.au-ch div:nth-child(3){background:#b87300}.au-ch div:nth-child(4){background:#1f7a4d}
+.au-ch div:nth-child(5){background:#7a3fc4}.au-ch div:nth-child(6){background:#0e7490}
+.au-ch div .sh{font-size:1.3em}
+.au-ch div.dim{opacity:.32}.au-ch div.win{outline:5px solid #fff;outline-offset:-5px}
+.au-ch div .cnt{margin-left:auto;font-size:1.2em;font-variant-numeric:tabular-nums}
+.au-ch div .barf{position:absolute;left:0;bottom:0;height:6px;background:rgba(255,255,255,.85);transition:width .6s var(--ease)}
+.au-timer{height:12px;border-radius:99px;background:color-mix(in srgb,var(--muted) 25%,transparent);overflow:hidden}
+.au-timer i{display:block;height:100%;background:var(--accent);transition:width .25s linear}
+.au-stat{display:flex;gap:2vw;flex-wrap:wrap;align-items:center;font-size:1.1em}
+.au-stat b{font-size:1.6em;font-variant-numeric:tabular-nums}
+.au-nicks{display:flex;flex-wrap:wrap;gap:.5em}
+.au-nicks button{font-size:.9em;padding:.35em .8em;border-radius:999px;background:var(--card);color:var(--txt);border:1px solid var(--border);box-shadow:none;animation:auPop .35s var(--spring)}
+@keyframes auPop{from{transform:scale(.4);opacity:0}}
+.au-board{display:grid;gap:.5em;max-width:40em}
+.au-board div{display:flex;gap:1em;padding:.6em 1em;border-radius:14px;background:var(--card);border:1px solid var(--border);font-size:1.1em}
+.au-board div b{flex:1}
+.au-pod{display:flex;gap:2vw;align-items:flex-end;justify-content:center;margin-top:2vh}
+.au-pod div{width:min(22vw,15em);text-align:center;border-radius:20px 20px 0 0;background:var(--card);border:1px solid var(--border);padding:1em;animation:auRise .8s var(--spring) both}
+.au-pod .r1{height:16em;animation-delay:.6s;border-color:#f5c542}.au-pod .r2{height:12em;animation-delay:.3s}.au-pod .r3{height:9em}
+.au-pod .m{font-size:2.4em}
+@keyframes auRise{from{transform:translateY(40%);opacity:0}}
+.au-lobby{display:grid;grid-template-columns:auto 1fr;gap:3vw;align-items:start}
+.au-lobby img{width:min(30vh,18em);background:#fff;border-radius:16px;padding:.6em}
+.au-pin{font-size:2.6em;font-weight:900;letter-spacing:.2em}
+#auProjected{position:fixed;inset:auto 2vw 3vh 2vw;z-index:2147483050;padding:1.4rem 1.8rem;border-radius:20px;background:var(--card);
+  border:3px solid var(--accent);box-shadow:0 20px 60px rgba(0,0,0,.4);font-size:clamp(18px,2.4vw,34px);display:flex;gap:1rem;align-items:center}
+#auProjected p{margin:0;flex:1;font-weight:700}
+.au-table{width:100%;border-collapse:collapse;font-size:.88rem}
+.au-table th,.au-table td{border-bottom:1px solid var(--border);padding:.4rem;text-align:left;vertical-align:top}
+.au-ans{font-size:.85rem;display:grid;gap:.3rem;margin:.4rem 0}
+.au-ans div{padding:.35rem .5rem;border-radius:8px;background:var(--bg2)}
+.au-ok{color:var(--ok);font-weight:700}.au-ko{color:var(--err,#dc2626);font-weight:700}.au-pend{color:var(--warn);font-weight:700}
+@container (max-width:40rem){.au-tabs button{font-size:.8rem}}
+@media (max-width:800px){.au-ch{grid-template-columns:1fr}.au-lobby{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#auStage *,#auLost{animation:none!important;transition:none!important}}
+
+/* spec 011: encuestas, velocímetro y cursos */
+#dlgCursos{width:min(94vw,720px);max-width:none;max-height:90vh;overflow:auto;padding:1.2rem 1.4rem}
+#dlgCursos label.au-item{cursor:pointer}
+#dlgCursos label.au-item input{width:1.2rem;height:1.2rem}
+.au-presults{margin:.6rem 0}
+.au-hero{margin:.2rem 0 .8rem;font-size:1.1em}.au-hero b{font-size:2.4em;font-variant-numeric:tabular-nums;margin-right:.2em}
+.au-pbars{display:grid;gap:.55em}
+.au-pbar{display:grid;grid-template-columns:minmax(4em,14em) 1fr auto;gap:.8em;align-items:center}
+.au-pbar .l{font-weight:600;overflow-wrap:anywhere}
+.au-pbar .tr{height:.9em;border-radius:4px;background:color-mix(in srgb,var(--muted) 18%,transparent);overflow:hidden}
+.au-pbar .tr i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0;transition:width .5s var(--ease)}
+.au-pbar .v{font-variant-numeric:tabular-nums;color:var(--txt);min-width:6em;text-align:right}
+.au-presults.big .au-pbar{font-size:1.35em}.au-presults.big .au-pbar .tr{height:1.1em}
+.au-cloud{display:flex;flex-wrap:wrap;gap:.25em .7em;align-items:center;justify-content:center;padding:1em;line-height:1.1}
+.au-cloud button{background:none;border:0;box-shadow:none;color:var(--txt);font-weight:800;padding:.05em .15em;min-height:0;animation:auPop .4s var(--spring)}
+.au-cloud button.alt{color:var(--accent)}
+.au-cloud button:hover,.au-cloud button:focus-visible{text-decoration:line-through}
+.au-presults.big .au-cloud{font-size:1.6em}
+#auPace.warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 18%,var(--card))}
+#auPace.fast{border-color:var(--err,#dc2626);background:color-mix(in srgb,var(--err,#dc2626) 18%,var(--card));animation:auPulse 2s ease-in-out 2}
+@media (prefers-reduced-motion:reduce){.au-cloud button,#auPace{animation:none!important}.au-pbar .tr i{transition:none}}
+
+/* ── spec 012: aprendizaje y jerga ── */
+.au-kpis{gap:.5rem}
+.au-kpi{flex:1 1 6rem;padding:.55rem .7rem;border:1px solid var(--border);border-radius:12px;background:var(--card);text-align:center}
+.au-kpi b{display:block;font-size:1.25rem}.au-kpi small{color:var(--muted)}
+.au-mastery .au-item{flex-wrap:nowrap}
+.au-meter{flex:0 0 7rem;height:.55rem;border-radius:99px;background:var(--bg2);overflow:hidden}
+.au-meter i{display:block;height:100%;border-radius:99px;background:var(--ok)}
+.au-meter.mid i{background:var(--warn)}.au-meter.low i{background:var(--err,#dc2626)}
+.au-pct{flex:0 0 3rem;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.au-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.45rem 0}
+.au-chips .warn{border-color:var(--warn)}
+#auJerga{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,var(--card))}
+@media (max-width:560px){.au-mastery .au-item{flex-wrap:wrap}.au-meter{flex-basis:100%}}
+
+/* ── spec 013: preguntas agrupadas y mapa del curso ── */
+.au-badge{display:inline-block;margin:.15rem 0 .1rem;padding:.05rem .5rem;border-radius:99px;font-size:.78rem;font-weight:700;background:color-mix(in srgb,var(--warn) 22%,var(--card));border:1px solid var(--warn)}
+.au-mapbox{border:1px solid var(--border);border-radius:12px;background:var(--card);padding:.3rem;margin:.4rem 0}
+.au-map{width:100%;height:auto;display:block}
+.au-map .au-edge{stroke:var(--muted);opacity:.55}
+.au-map .au-edge.sem{stroke-dasharray:4 3;opacity:.45}
+.au-map .au-node circle{stroke:var(--card);stroke-width:2}
+.au-map text{font-size:11px;fill:var(--fg,currentColor);paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.au-dot{flex:0 0 .9rem;height:.9rem;border-radius:50%}
+.au-map text.loose{fill:var(--muted)}
+
+/* ── spec 015: copiloto en directo ── */
+#auCopilot{position:fixed;left:1rem;bottom:1rem;z-index:2147483060;width:min(26rem,calc(100vw - 2rem));padding:.85rem 1rem;border-radius:16px;
+  background:var(--card);border:2px solid var(--accent,#2a78d6);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:auCopIn .25s ease-out}
+#auCopilot p{margin:.35rem 0 .6rem;font-size:.92rem}
+.au-cop-head{display:flex;gap:.5rem;align-items:center}.au-cop-head b{flex:1}
+.au-cop-ico{font-size:1.35rem}
+.au-cop-foot{display:flex;justify-content:space-between;align-items:center;margin-top:.5rem;color:var(--muted)}
+#auCopilot .au-x{background:none;border:0;font-size:1rem;cursor:pointer;color:var(--muted);padding:.2rem .4rem}
+@keyframes auCopIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+#auConcept{position:fixed;inset:auto 4vw 6vh 4vw;z-index:2147483070;display:flex;gap:1.2rem;align-items:flex-start;padding:1.6rem 2rem;border-radius:22px;
+  background:var(--card);border:3px solid var(--accent,#2a78d6);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+#auConcept>div{flex:1}#auConcept h2{margin:.1rem 0 .4rem;font-size:clamp(1.6rem,3.5vw,2.6rem)}
+#auConcept p{margin:0;font-size:clamp(1.1rem,2.2vw,1.6rem);line-height:1.45}
+@media (prefers-reduced-motion:reduce){#auCopilot{animation:none}}
+#auJerga[hidden],#auPace[hidden],#auCopilot[hidden]{display:none!important}

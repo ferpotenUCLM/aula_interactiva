@@ -1,0 +1,49 @@
+/* Archivo de clase (spec 009) — encima de estudio.css (mismos colores, temas y botones) */
+[hidden]{display:none!important}
+.ar-card{border:1px solid var(--line,#ccc);border-radius:14px;padding:.9rem 1rem;margin:.6rem 0;background:var(--card,transparent)}
+.ar-card h3,.ar-card h4{margin:.1rem 0 .5rem}
+html{font-size:calc(16px * var(--zoom,1))}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;z-index:99;background:var(--card);padding:.5rem 1rem;border-radius:10px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.ar-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem 1.4rem .4rem;max-width:68rem;margin:0 auto}
+.ar-brand{display:flex;gap:.8rem;align-items:center}.ar-brand h1{margin:0;font-size:1.5rem}.ar-brand p{margin:0}
+.ar-nav{display:flex;gap:.4rem;flex-wrap:wrap;max-width:68rem;margin:.4rem auto 1rem;padding:0 1.4rem}
+.ar-nav a{padding:.5rem .9rem;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700}
+.ar-nav a[aria-current="page"]{background:var(--forest);border-color:var(--forest);color:#fff}
+:root[data-theme=dark] .ar-nav a[aria-current="page"]{color:#0e1a14}
+main{max-width:68rem;margin:0 auto;padding:0 1.4rem 3rem}
+.ar-search{display:flex;flex-direction:column;gap:.3rem;margin-bottom:1rem}
+.ar-search input,select{font:inherit;padding:.6rem .8rem;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.ar-list{display:grid;gap:1rem}
+.ar-class{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.ar-class>summary{list-style:none;cursor:pointer;padding:1rem 1.1rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.ar-class>summary::-webkit-details-marker{display:none}
+.ar-class>summary h3{margin:0;font-size:1.15rem;flex:1;min-width:12rem}
+.ar-class>summary::after{content:"▾";transition:transform .25s}.ar-class[open]>summary::after{transform:rotate(180deg)}
+.ar-meta{display:flex;gap:.4rem;flex-wrap:wrap}
+.chip{display:inline-block;padding:.15rem .6rem;border-radius:999px;background:var(--paper-2);border:1px solid var(--line);font-size:.85rem;font-weight:700}
+.ar-body{padding:0 1.1rem 1.1rem;display:grid;gap:1rem}
+.ar-body h4{margin:.2rem 0 .4rem;font-size:1rem}
+.ar-sum p{margin:.3rem 0;line-height:1.7}
+.ar-concepts{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem}
+.ar-concept{background:var(--paper-2);border-radius:12px;padding:.6rem .8rem;border-left:4px solid var(--forest)}
+.ar-concept b{display:block}
+.ar-board{background:var(--paper-2);border-radius:12px;padding:.6rem .8rem;border-left:4px solid var(--sun);white-space:pre-wrap}
+.ar-trans{max-height:24rem;overflow:auto;background:var(--paper-2);border-radius:12px;padding:.5rem .8rem}
+.ar-trans p{margin:.35rem 0}.ar-trans .who{font-weight:800;color:var(--forest)}
+.ar-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.8rem;margin-top:1rem}
+.ar-game{text-align:left;flex-direction:column;align-items:flex-start;padding:1rem;min-height:7rem;border-radius:var(--r);background:var(--card)}
+.ar-game .ico{font-size:2rem}
+.ar-foot{margin-top:2rem;border-top:1px solid var(--line);padding-top:1rem}
+.ar-empty{padding:2rem;text-align:center}
+mark{background:color-mix(in srgb,var(--sun) 55%,transparent);color:inherit;border-radius:4px;padding:0 .1em}
+.ar-toasts{position:fixed;right:1rem;bottom:1rem;display:grid;gap:.5rem;z-index:80}
+.ar-toast{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.6rem .9rem;box-shadow:var(--shadow);animation:rise .3s}
+.ar-leaf{position:fixed;pointer-events:none;z-index:90;font-size:1.4rem;animation:leaf 1.2s ease-out forwards}
+@keyframes leaf{to{transform:translate(var(--dx),-140px) rotate(160deg);opacity:0}}
+:root[data-theme=contrast]{--paper:#000;--paper-2:#000;--card:#000;--ink:#fff;--muted:#fff;--line:#fff;--forest:#0ff;--forest-2:#0ff;--sun:#ff0;--terra:#f66;--focus:#ff0;--shadow:none}
+:root[data-theme=contrast] body{background:#000}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.ar-nav,.ar-tools,.ar-search,#sec-juegos{display:none!important}.ar-class{break-inside:avoid}}
+#res-garden{display:none!important}               /* en el archivo no hay jardín */

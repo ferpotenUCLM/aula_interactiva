@@ -1,0 +1,9 @@
+# Solo para el emisor Bluetooth (Python de Windows). Paquetes oficiales de la API de Windows (pywinrt).
+winrt-runtime
+winrt-Windows.Devices.Bluetooth
+winrt-Windows.Devices.Bluetooth.GenericAttributeProfile
+winrt-Windows.Devices.Bluetooth.Advertisement
+winrt-Windows.Devices.Radios
+winrt-Windows.Storage.Streams
+winrt-Windows.Foundation
+winrt-Windows.Foundation.Collections

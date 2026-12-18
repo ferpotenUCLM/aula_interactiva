@@ -1,0 +1,191 @@
+{
+  "session_id": "sess_1794433346056",
+  "ended_at": "2026-11-11T23:00:09",
+  "logs": [
+    {
+      "timestamp": "2026-11-11T22:42:58",
+      "event": "largeicons",
+      "data": "Iconos grandes activados"
+    },
+    {
+      "timestamp": "2026-11-11T22:43:07",
+      "event": "largeicons",
+      "data": "Iconos grandes desactivados"
+    },
+    {
+      "timestamp": "2026-11-11T22:43:12",
+      "event": "float",
+      "data": "Chat flotante activado"
+    },
+    {
+      "timestamp": "2026-11-11T22:43:23",
+      "event": "float",
+      "data": "Chat flotante desactivado"
+    },
+    {
+      "timestamp": "2026-11-11T22:43:25",
+      "event": "describe",
+      "data": "Asistente descriptivo activado"
+    },
+    {
+      "timestamp": "2026-11-11T22:43:31",
+      "event": "describe",
+      "data": "Asistente descriptivo desactivado"
+    },
+    {
+      "timestamp": "2026-11-11T22:43:33",
+      "event": "describe",
+      "data": "Asistente descriptivo activado"
+    },
+    {
+      "timestamp": "2026-11-11T22:46:04",
+      "event": "largeicons",
+      "data": "Iconos grandes activados"
+    },
+    {
+      "timestamp": "2026-11-11T22:46:20",
+      "event": "transparent",
+      "data": "Modo transparente activado"
+    },
+    {
+      "timestamp": "2026-11-11T22:46:34",
+      "event": "transparent",
+      "data": "Modo transparente desactivado"
+    },
+    {
+      "timestamp": "2026-11-11T22:47:05",
+      "event": "entry",
+      "data": "sin identificar: Ejemplo de una sesión grabada."
+    },
+    {
+      "timestamp": "2026-11-11T22:47:18",
+      "event": "entry",
+      "data": "sin identificar: la voz está siendo transcrita mientras hablo testeo"
+    },
+    {
+      "timestamp": "2026-11-11T22:47:31",
+      "event": "entry",
+      "data": "sin identificar: Voy a probar distintos comandos."
+    },
+    {
+      "timestamp": "2026-11-11T22:47:41",
+      "event": "entry",
+      "data": "pizarra: La imagen muestra a una persona de frente, con el cabello oscuro y gafas de mont"
+    },
+    {
+      "timestamp": "2026-11-11T22:47:44",
+      "event": "entry",
+      "data": "sin identificar: realizar una foto en esta última"
+    },
+    {
+      "timestamp": "2026-11-11T22:47:56",
+      "event": "entry",
+      "data": "sin identificar: Gracias."
+    },
+    {
+      "timestamp": "2026-11-11T22:48:09",
+      "event": "entry",
+      "data": "sin identificar: ..."
+    },
+    {
+      "timestamp": "2026-11-11T22:48:22",
+      "event": "entry",
+      "data": "sin identificar: Muy bien. Todo está funcionando."
+    },
+    {
+      "timestamp": "2026-11-11T22:48:35",
+      "event": "entry",
+      "data": "sin identificar: Todo está funcionando correctamente"
+    },
+    {
+      "timestamp": "2026-11-11T22:48:48",
+      "event": "entry",
+      "data": "sin identificar: Gracias."
+    },
+    {
+      "timestamp": "2026-11-11T22:49:01",
+      "event": "entry",
+      "data": "Fernando (95%): escribir mi voz ahora mismo que estoy hablando, a ver si se actualiza en el prop"
+    },
+    {
+      "timestamp": "2026-11-11T22:49:14",
+      "event": "entry",
+      "data": "sin identificar: Sí, se ha escrito. Para hacer otra"
+    },
+    {
+      "timestamp": "2026-11-11T22:49:26",
+      "event": "entry",
+      "data": "pizarra: La imagen muestra a una persona con gafas de montura oscura, con el dedo índice "
+    },
+    {
+      "timestamp": "2026-11-11T22:49:27",
+      "event": "entry",
+      "data": "sin identificar: Capturar pizarra"
+    },
+    {
+      "timestamp": "2026-11-11T22:49:39",
+      "event": "entry",
+      "data": "sin identificar: Gracias."
+    },
+    {
+      "timestamp": "2026-11-11T22:49:52",
+      "event": "entry",
+      "data": "sin identificar: vale, todo parece funcionar"
+    },
+    {
+      "timestamp": "2026-11-11T22:50:05",
+      "event": "entry",
+      "data": "sin identificar: Pero no sé por qué cuando se realiza leer resultados en voz alta, mi voz se..."
+    },
+    {
+      "timestamp": "2026-11-11T22:50:18",
+      "event": "entry",
+      "data": "Fernando (82%): Deja de estar identificada y tengo que volver a inscribir mi voz."
+    },
+    {
+      "timestamp": "2026-11-11T22:50:31",
+      "event": "entry",
+      "data": "sin identificar: Pero ahora mismo me acabo de dar cuenta que al acercarme al ordenador se está vo"
+    },
+    {
+      "timestamp": "2026-11-11T22:50:44",
+      "event": "entry",
+      "data": "sin identificar: A ver, probaré a inscribir otra vez de nuevo mi voz."
+    },
+    {
+      "timestamp": "2026-11-11T22:50:57",
+      "event": "entry",
+      "data": "Fernando (100%): Hola, estoy intentando volver a inscribir mi voz aquí."
+    },
+    {
+      "timestamp": "2026-11-11T22:51:10",
+      "event": "entry",
+      "data": "sin identificar: Entonces ahora he borrado otro perfil y he creado otro más con mayor sensibilida"
+    },
+    {
+      "timestamp": "2026-11-11T22:51:22",
+      "event": "entry",
+      "data": "sin identificar: Si ahora mismo hago lo siguiente que es Ayuda"
+    },
+    {
+      "timestamp": "2026-11-11T22:51:56",
+      "event": "entry",
+      "data": "pizarra: **Resumen académico de la sesión grabada**\n\n1. Contexto y objetivo de la sesión "
+    },
+    {
+      "timestamp": "2026-11-11T22:58:58",
+      "event": "float",
+      "data": "Chat flotante activado"
+    },
+    {
+      "timestamp": "2026-11-11T23:00:03",
+      "event": "float",
+      "data": "Chat flotante desactivado"
+    },
+    {
+      "timestamp": "2026-11-11T23:00:09",
+      "event": "endclass",
+      "data": "Clase finalizada"
+    }
+  ]
+}

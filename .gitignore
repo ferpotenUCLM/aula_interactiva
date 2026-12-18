@@ -1,0 +1,48 @@
+# ── Secretos (la clave va en .env, que nunca se sube; ver env.ejemplo) ──
+.env
+.env.*
+
+# ── Entornos de Python y cachés: se recrean con  pip install -r requirements.txt ──
+.venv/
+.venv*/
+**/.venv*/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ── Datos locales: clases guardadas, modelos descargados, voz en caché. La app crea la carpeta al arrancar ──
+aula_data/
+
+# ── Audios originales sin recortar: la app no los usa (usa los recortes que hay dentro de app/) ──
+.misc/
+.music/
+
+# ── Copias de seguridad y restos ──
+*.bak
+*.bak*
+*.orig
+*.zip
+lumi_asistente/
+docs/debug/
+docs/originales_antes_de_lumi_v2/
+
+# ── Documentos de trabajo y de entrega (no son código) ──
+specs/
+entrega/
+*.docx
+*.pptx
+~$*
+
+# ── Configuración de herramientas de IA y del editor ──
+.claude/
+CLAUDE.md
+AGENTS.md
+.cursor/
+.vscode/
+.idea/
+
+# ── Sistema ──
+Thumbs.db
+desktop.ini
+.DS_Store

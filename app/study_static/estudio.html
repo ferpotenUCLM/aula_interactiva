@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zona de estudio — Aula Inclusiva</title>
+<meta name="theme-color" content="#2f6b4f">
+<link rel="icon" href="/aula-icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/estudio/static/estudio.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<div id="sr" class="sr" aria-live="polite"></div>
+<div id="sr-a" class="sr" aria-live="assertive"></div>
+
+<header class="topbar">
+  <a class="brand" href="/estudio" aria-label="Zona de estudio, inicio">
+    <span class="brand-leaf" aria-hidden="true">🌿</span><span>Zona de estudio</span>
+  </a>
+  <nav class="tabs" aria-label="Secciones">
+    <button type="button" data-tab="hoy" aria-current="page"><span aria-hidden="true">☀️</span> Hoy</button>
+    <button type="button" data-tab="juegos"><span aria-hidden="true">🎲</span> Juegos</button>
+    <button type="button" data-tab="clases"><span aria-hidden="true">📚</span> Mis clases</button>
+    <button type="button" data-tab="jardin"><span aria-hidden="true">🌻</span> Jardín</button>
+    <button type="button" data-tab="cabana"><span aria-hidden="true">🏡</span> Cabaña</button>
+    <button type="button" data-tab="estudio"><span aria-hidden="true">🍅</span> Estudio</button>
+    <button type="button" data-tab="logros"><span aria-hidden="true">🏅</span> Logros</button>
+  </nav>
+  <div class="hud">
+    <span class="pill" id="hud-streak" title="Días seguidos estudiando"><span aria-hidden="true">🔥</span> <b>0</b><span class="sr"> días de racha</span></span>
+    <span class="pill leaves" id="hud-wallet" title="Hojas para gastar en tu cabaña"><span aria-hidden="true">🍃</span> <b>0</b><span class="sr"> hojas</span></span>
+    <button type="button" class="icon" id="btn-sound" aria-pressed="false" aria-label="Sonidos">🔈</button>
+    <button type="button" class="icon" id="btn-theme" aria-label="Cambiar tema claro u oscuro">🌓</button>
+    <a class="icon" href="/" aria-label="Volver al aula">↩</a>
+  </div>
+</header>
+
+<main id="main">
+  <!-- HOY -->
+  <section id="tab-hoy" class="tab" aria-labelledby="h-hoy">
+    <div class="hero">
+      <div>
+        <h1 id="h-hoy"><span id="greet">Hola</span> <span aria-hidden="true" id="greet-ico">🌤️</span></h1>
+        <p class="muted" id="greet-sub">Un poco cada día hace crecer el jardín.</p>
+        <div class="quick">
+          <button type="button" class="btn primary" data-go="quick"><span aria-hidden="true">⚡</span> Partida rápida</button>
+          <button type="button" class="btn" data-go="pomodoro"><span aria-hidden="true">🍅</span> Empezar un pomodoro</button>
+          <button type="button" class="btn" id="btn-water-hoy"><span aria-hidden="true">💧</span> Regar el jardín</button>
+        </div>
+      </div>
+      <figure class="goal" aria-labelledby="goal-cap">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="ring-bg"/><circle cx="60" cy="60" r="50" class="ring" id="goal-ring"/></svg>
+        <div class="goal-txt"><b id="goal-num">0/3</b><span>meta de hoy</span></div>
+        <figcaption id="goal-cap" class="muted">Juega o completa pomodoros: 3 actividades al día.</figcaption>
+      </figure>
+    </div>
+    <p class="card banner" id="sample-banner" hidden></p>
+    <div class="cards3">
+      <article class="card">
+        <h2>Para repasar</h2>
+        <ul class="list" id="sug-list"></ul>
+      </article>
+      <article class="card">
+        <h2>Tu semana</h2>
+        <div id="week" class="week" role="img" aria-label="Hojas ganadas cada día de la semana"></div>
+        <p class="muted small" id="week-txt"></p>
+      </article>
+      <article class="card">
+        <h2>Próximos recordatorios</h2>
+        <ul class="list" id="rem-mini"></ul>
+        <button type="button" class="btn small" data-go="estudio">Gestionar</button>
+      </article>
+    </div>
+    <article class="card garden-peek">
+      <div class="row-between"><h2>Tu jardín ahora</h2><button type="button" class="btn small" data-go="jardin">Ver jardín</button></div>
+      <div id="peek"></div>
+    </article>
+  </section>
+
+  <!-- JUEGOS -->
+  <section id="tab-juegos" class="tab" hidden aria-labelledby="h-juegos">
+    <h1 id="h-juegos">Juegos</h1>
+    <p class="muted">Cada acierto da 🍃 3 hojas y hace crecer la planta de ese tema.</p>
+    <div class="chips" role="group" aria-label="Tema" id="topic-chips"></div>
+    <div class="games" id="games"></div>
+  </section>
+
+  <!-- MIS CLASES -->
+  <section id="tab-clases" class="tab" hidden aria-labelledby="h-clases">
+    <div class="row-between">
+      <div><h1 id="h-clases">Conceptos de tus clases</h1>
+        <p class="muted">Se crean solos cada vez que se guarda una clase. Cada tema es una planta de tu jardín.</p></div>
+      <div class="row"><button type="button" class="btn" id="c-rescan">🔄 Volver a analizar</button></div>
+    </div>
+    <div class="cards3 clases-top">
+      <article class="card"><h2>Resumen</h2><p id="c-sum" class="c-sum"></p></article>
+      <article class="card" aria-labelledby="h-sample"><h2 id="h-sample">Mazo de ejemplo DSSII</h2>
+        <div class="chips" role="radiogroup" aria-labelledby="h-sample" id="c-sample">
+          <button type="button" role="radio" data-v="auto">Automático</button>
+          <button type="button" role="radio" data-v="on">Siempre</button>
+          <button type="button" role="radio" data-v="off">Nunca</button></div>
+        <p class="muted small" id="c-sample-txt"></p></article>
+      <article class="card" aria-labelledby="h-groq"><h2 id="h-groq">✨ Groq (opcional)</h2>
+        <label class="switch"><input type="checkbox" id="c-groq"> <span>Mejorar los conceptos al pulsar «Fin de clase»</span></label>
+        <p class="muted small" id="c-groq-txt">Envía solo el texto de esa clase a Groq. Sin conexión, se usa la extracción local.</p></article>
+    </div>
+    <article class="card"><h2>Clases guardadas</h2><ul class="list" id="c-sessions"></ul></article>
+    <div id="c-topics" class="c-topics"></div>
+    <details class="card" id="c-off-wrap"><summary>Descartados (<span id="c-off-n">0</span>)</summary><ul class="list" id="c-off"></ul></details>
+  </section>
+
+  <!-- JARDÍN -->
+  <section id="tab-jardin" class="tab" hidden aria-labelledby="h-jardin">
+    <div class="row-between">
+      <div><h1 id="h-jardin">Tu jardín</h1><p class="muted">Cada tema es una planta. Crece con lo que estudias; gastar hojas nunca la encoge.</p></div>
+      <button type="button" class="btn primary" id="btn-water"><span aria-hidden="true">💧</span> Regar (+3 🍃 al día)</button>
+    </div>
+    <div class="garden-wrap"><div id="garden"></div><div id="rain" aria-hidden="true"></div></div>
+    <div class="garden-side">
+      <article class="card" id="plant-info" aria-live="polite"><p class="muted">Toca una planta para ver cómo va ese tema.</p></article>
+      <article class="card"><h2>Etapas</h2><ol class="stages" id="stages"></ol></article>
+    </div>
+  </section>
+
+  <!-- CABAÑA -->
+  <section id="tab-cabana" class="tab" hidden aria-labelledby="h-cabana">
+    <h1 id="h-cabana">Tu cabaña</h1>
+    <p class="muted">Decórala con las hojas que ganas. Pulsa un objeto que ya tengas para ponerlo o quitarlo.</p>
+    <div class="cabin-layout">
+      <div class="cabin-scene" id="cabin"></div>
+      <div class="shop" id="shop" aria-label="Tienda"></div>
+    </div>
+  </section>
+
+  <!-- ESTUDIO -->
+  <section id="tab-estudio" class="tab" hidden aria-labelledby="h-estudio">
+    <h1 id="h-estudio">Gestor de estudio</h1>
+    <div class="study-grid">
+      <article class="card pomo" aria-labelledby="h-pomo">
+        <h2 id="h-pomo">Pomodoro</h2>
+        <div class="chips" role="group" aria-label="Tipo de bloque" id="pomo-modes">
+          <button type="button" data-min="25" data-kind="foco" aria-pressed="true">Enfoque 25</button>
+          <button type="button" data-min="5" data-kind="pausa" aria-pressed="false">Pausa 5</button>
+          <button type="button" data-min="15" data-kind="pausa" aria-pressed="false">Pausa larga 15</button>
+          <button type="button" data-min="50" data-kind="foco" aria-pressed="false">Enfoque 50</button>
+        </div>
+        <div class="timer">
+          <svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="96" class="ring-bg"/><circle cx="110" cy="110" r="96" class="ring" id="pomo-ring"/></svg>
+          <div class="timer-txt"><b id="pomo-time" role="timer" aria-live="off">25:00</b><span id="pomo-label">Enfoque</span></div>
+          <div class="tomato" id="pomo-tomato" aria-hidden="true">🍅</div>
+        </div>
+        <label class="field">Tema de este bloque <select id="pomo-topic"></select></label>
+        <div class="row">
+          <button type="button" class="btn primary" id="pomo-start">▶ Empezar</button>
+          <button type="button" class="btn" id="pomo-reset">↺ Reiniciar</button>
+          <button type="button" class="btn" id="pomo-noise" aria-pressed="false"><span aria-hidden="true">🌧️</span> Lluvia suave</button>
+        </div>
+        <p class="muted small" id="pomo-count"></p>
+      </article>
+      <article class="card" aria-labelledby="h-rem">
+        <h2 id="h-rem">Recordatorios</h2>
+        <ul class="list" id="sug-list-2"></ul>
+        <form id="rem-form" class="form">
+          <label class="field">Tema <input id="rem-topic" list="topics-dl" required maxlength="60"></label>
+          <label class="field">Cuándo <input id="rem-due" type="datetime-local" required></label>
+          <label class="field">Nota <input id="rem-note" maxlength="160" placeholder="p. ej. repasar compuertas"></label>
+          <div class="row"><button class="btn primary" type="submit">Añadir</button>
+          <button type="button" class="btn" id="btn-notif">🔔 Activar avisos</button></div>
+        </form>
+        <ul class="list" id="rem-list"></ul>
+      </article>
+      <article class="card" aria-labelledby="h-deck">
+        <h2 id="h-deck">Mi mazo</h2>
+        <p class="muted small">Añade tus propios conceptos: aparecerán en todos los juegos y tendrán su planta.</p>
+        <form id="deck-form" class="form">
+          <label class="field">Tema <input id="deck-topic" list="topics-dl" required maxlength="60" value="Mi mazo"></label>
+          <label class="field">Concepto <input id="deck-term" required maxlength="70"></label>
+          <label class="field">Definición <textarea id="deck-def" required maxlength="200" rows="2"></textarea></label>
+          <button class="btn primary" type="submit">Guardar concepto</button>
+        </form>
+        <ul class="list" id="deck-list"></ul>
+      </article>
+    </div>
+    <datalist id="topics-dl"></datalist>
+  </section>
+
+  <!-- LOGROS -->
+  <section id="tab-logros" class="tab" hidden aria-labelledby="h-logros">
+    <h1 id="h-logros">Logros</h1>
+    <div class="badges" id="badges"></div>
+    <div class="cards3">
+      <article class="card"><h2>Últimos movimientos</h2><ul class="list ledger" id="ledger"></ul></article>
+      <article class="card"><h2>Récords por juego</h2><ul class="list" id="records"></ul></article>
+      <article class="card"><h2>Tus datos</h2><p class="muted small">Todo se guarda solo en este equipo.</p>
+        <button type="button" class="btn danger" id="btn-wipe">Borrar mi progreso</button></article>
+    </div>
+  </section>
+</main>
+
+<!-- Escenario de juego -->
+<div class="stage" id="stage" hidden role="dialog" aria-modal="true" aria-labelledby="stage-title">
+  <div class="stage-bar">
+    <button type="button" class="btn small" id="stage-exit">✕ Salir</button>
+    <h2 id="stage-title">Juego</h2>
+    <div class="stage-info" id="stage-info" aria-live="polite"></div>
+  </div>
+  <div class="stage-body" id="stage-body"></div>
+</div>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="fx" class="fx" aria-hidden="true"></div>
+
+<script src="/estudio/static/plantas.js"></script>
+<script src="/estudio/static/estudio.js"></script>
+<script src="/estudio/static/juegos.js"></script>
+</body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiki técnica Aula Inclusiva</title>
+<meta name="claude:search" content="Wiki técnica de Aula Inclusiva PRO, una aplicación web que transcribe, resume y adapta una clase en directo para alumnado con discapacidad. Explica la arquitectura, el flujo de la clase en directo, la cadena de respaldo sin internet, los módulos del servidor, la seguridad, el rendimiento, la accesibilidad, las pruebas y el despliegue, con diagramas dibujados. Es documentación de proyecto, como la wiki de un repositorio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#12142e);--ink:light-dark(#1b1d33,#eceefc);--soft:light-dark(#4d5170,#b9bde0);
+--band:light-dark(#eef0fb,#1b1e42);--line:light-dark(#c9cdee,#3a3f7a);
+--indigo:light-dark(#3b4cca,#8f9bff);--noche:#1f2156;--sol:#f6b93b;--menta:light-dark(#0f8a80,#4fd6c8);--rojo:light-dark(#c0362c,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--indigo)}
+:focus-visible{outline:3px solid var(--sol);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--sol);color:#1b1d33;padding:10px 16px;border-radius:8px;font-weight:700;z-index:9}
+.skip:focus{top:12px}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+h1,h2,h3{line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.2vw,36px);margin-top:.2em}
+h3{font-size:20px;margin-top:1.4em}
+p{max-width:70ch}
+.lead{font-size:clamp(18px,2vw,21px);color:var(--soft);max-width:62ch}
+header.hero{background:var(--noche);color:#fff}
+header.hero .lead{color:#cfd3ff}
+.hero .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:860px){.hero .grid{grid-template-columns:minmax(0,1fr)}}
+.tag{display:inline-block;background:var(--sol);color:#1b1d33;font-weight:700;padding:4px 12px;border-radius:999px;font-size:15px;margin-bottom:14px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:24px}
+.nums div{background:rgba(255,255,255,.08);border-radius:14px;padding:14px 16px}
+.nums b{display:block;font-size:34px;line-height:1;color:var(--sol)}
+.nums span{font-size:15px;color:#dfe2ff}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc ul{display:flex;gap:6px;list-style:none;margin:0 auto;padding:10px max(5vw,16px);overflow-x:auto;max-width:1280px}
+nav.toc a{flex:none;display:inline-block;padding:9px 14px;border-radius:999px;text-decoration:none;color:var(--ink);font-size:15px;min-height:44px;line-height:26px}
+nav.toc a:hover{background:var(--band)}
+@media(max-width:900px){nav.toc{position:static}}
+section:nth-of-type(even){background:var(--band)}
+figure{margin:24px 0}
+figure .scroll{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px}
+section:nth-of-type(even) figure .scroll{background:var(--bg)}
+svg{display:block;width:100%;height:auto;color:var(--ink);min-width:640px}
+figcaption{color:var(--soft);font-size:15px;margin-top:10px;max-width:80ch}
+.scroll{overflow-x:auto}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:18px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+section:nth-of-type(odd) .card{background:var(--band);border-color:transparent}
+.card h3{margin-top:0;font-size:19px}
+.card p{margin:.3em 0 0;font-size:16px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:15px;color:var(--soft)}
+td code,p code,li code{background:var(--band);padding:1px 6px;border-radius:6px;font-size:.92em}
+section:nth-of-type(even) td code,section:nth-of-type(even) p code,section:nth-of-type(even) li code{background:var(--bg)}
+pre{background:var(--noche);color:#eef;padding:16px;border-radius:12px;font-size:15px;overflow-x:auto}
+.steps{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.steps li::before{counter-increment:s;content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--indigo);color:#fff;display:grid;place-items:center;font-weight:700}
+.bars{display:grid;gap:16px;margin-top:20px}
+.bar h3{margin:0 0 6px;font-size:17px}
+.track{display:grid;gap:4px}
+.row{display:grid;grid-template-columns:70px minmax(0,1fr) 72px;gap:10px;align-items:center;font-size:15px}
+.fill{height:22px;border-radius:6px}
+.antes{background:var(--line)}.ahora{background:var(--menta)}
+.row b{text-align:right}
+ul.check{padding-left:1.2em}
+ul.check li{margin:.35em 0}
+.note{border-left:0;background:var(--band);border-radius:12px;padding:12px 16px;font-size:16px}
+footer{background:var(--noche);color:#cfd3ff;font-size:15px}
+footer a{color:#fff}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="hero band">
+  <div class="in grid">
+    <div>
+      <span class="tag">Wiki técnica · DSS II 2026-27</span>
+      <h1>Aula Inclusiva PRO</h1>
+      <p class="lead">Una aplicación web que escucha la clase, lee la pizarra y reconoce quién habla, y lo convierte en subtítulos, resúmenes adaptados y material de estudio. La nube es lo primero; el ordenador del profesor es el respaldo cuando la nube falla.</p>
+      <div class="nums" aria-label="El proyecto en cifras">
+        <div><b>42</b><span>módulos Python</span></div>
+        <div><b>61</b><span>scripts del navegador</span></div>
+        <div><b>168</b><span>rutas HTTP</span></div>
+        <div><b>360+</b><span>pruebas automáticas</span></div>
+      </div>
+    </div>
+    <figure style="margin:0">
+      <svg viewBox="0 0 560 400" role="img" aria-label="Resumen del sistema: el navegador del profesor envía audio e imágenes al servidor FastAPI, que usa Groq en la nube o modelos locales de respaldo, guarda todo en aula_data y emite los subtítulos a los móviles del alumnado." style="min-width:0;color:#fff">
+        <defs><marker id="fh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f6b93b"/></marker></defs>
+        <rect x="10" y="150" width="150" height="100" rx="16" fill="#3b4cca"/>
+        <text x="85" y="192" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">Navegador</text>
+        <text x="85" y="214" text-anchor="middle" font-size="13" fill="#dfe2ff">profesor · micro</text>
+        <text x="85" y="231" text-anchor="middle" font-size="13" fill="#dfe2ff">cámara · pestaña</text>
+        <rect x="215" y="135" width="150" height="130" rx="16" fill="#f6b93b"/>
+        <text x="290" y="190" text-anchor="middle" font-size="17" font-weight="700" fill="#1b1d33">Servidor</text>
+        <text x="290" y="212" text-anchor="middle" font-size="13" fill="#1b1d33">FastAPI + uvicorn</text>
+        <text x="290" y="230" text-anchor="middle" font-size="13" fill="#1b1d33">Python</text>
+        <rect x="410" y="20" width="140" height="80" rx="16" fill="none" stroke="#cfd3ff" stroke-width="2"/>
+        <text x="480" y="56" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">Nube</text>
+        <text x="480" y="78" text-anchor="middle" font-size="13" fill="#cfd3ff">Groq · Edge TTS</text>
+        <rect x="410" y="160" width="140" height="80" rx="16" fill="none" stroke="#cfd3ff" stroke-width="2" stroke-dasharray="6 5"/>
+        <text x="480" y="196" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">Respaldo local</text>
+        <text x="480" y="218" text-anchor="middle" font-size="13" fill="#cfd3ff">si la nube falla</text>
+        <rect x="410" y="300" width="140" height="80" rx="16" fill="#2ec4b6"/>
+        <text x="480" y="336" text-anchor="middle" font-size="16" font-weight="700" fill="#10223a">Móviles</text>
+        <text x="480" y="358" text-anchor="middle" font-size="13" fill="#10223a">subtítulos por QR</text>
+        <rect x="215" y="315" width="150" height="56" rx="12" fill="none" stroke="#cfd3ff" stroke-width="2"/>
+        <text x="290" y="348" text-anchor="middle" font-size="14" fill="#fff">aula_data/ (disco)</text>
+        <line x1="160" y1="200" x2="212" y2="200" stroke="#f6b93b" stroke-width="3" marker-end="url(#fh)"/>
+        <line x1="365" y1="160" x2="408" y2="80" stroke="#f6b93b" stroke-width="3" marker-end="url(#fh)"/>
+        <line x1="365" y1="200" x2="408" y2="200" stroke="#f6b93b" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#fh)"/>
+        <line x1="365" y1="245" x2="408" y2="320" stroke="#f6b93b" stroke-width="3" marker-end="url(#fh)"/>
+        <line x1="290" y1="265" x2="290" y2="312" stroke="#f6b93b" stroke-width="3" marker-end="url(#fh)"/>
+        <text x="186" y="190" text-anchor="middle" font-size="12" fill="#cfd3ff">audio</text>
+        <text x="398" y="312" text-anchor="end" font-size="12" fill="#cfd3ff">SSE</text>
+      </svg>
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Secciones de la wiki">
+  <ul>
+    <li><a href="#arquitectura">Arquitectura</a></li>
+    <li><a href="#directo">Clase en directo</a></li>
+    <li><a href="#respaldo">Respaldo y cupo</a></li>
+    <li><a href="#modulos">Módulos</a></li>
+    <li><a href="#lumi">Lumi</a></li>
+    <li><a href="#seguridad">Seguridad</a></li>
+    <li><a href="#rendimiento">Rendimiento</a></li>
+    <li><a href="#accesibilidad">Accesibilidad</a></li>
+    <li><a href="#pruebas">Pruebas</a></li>
+    <li><a href="#despliegue">Despliegue</a></li>
+    <li><a href="#limites">Limitaciones</a></li>
+  </ul>
+</nav>
+
+<main id="contenido">
+
+<section id="arquitectura" class="band" aria-labelledby="h-arq">
+ <div class="in">
+  <h2 id="h-arq">Arquitectura: cuatro capas, una sola máquina</h2>
+  <p>Todo corre en el ordenador del profesor. El navegador captura y presenta; el servidor Python decide, guarda y protege; la nube hace el trabajo pesado de IA; y un conjunto de modelos locales entra solo cuando la nube no responde o se queda sin cupo.</p>
+  <figure>
+   <div class="scroll">
+    <svg viewBox="0 0 1000 430" role="img" aria-label="Capas del sistema de arriba abajo: navegador, servidor FastAPI con sus grupos de rutas, servicios en la nube y respaldo local, con aula_data como almacenamiento.">
+     <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+     <g font-size="14" fill="currentColor">
+      <rect x="20" y="20" width="960" height="80" rx="14" fill="var(--indigo)"/>
+      <text x="40" y="52" font-size="18" font-weight="700" fill="#fff">Navegador · HTML, CSS y JavaScript sin frameworks</text>
+      <text x="40" y="78" fill="#e6e8ff">Panel de clase · casa de Lumi · vista del alumno · Estudio · Analytics · Crónica · sala de juegos (MediaPipe en un Web Worker)</text>
+
+      <rect x="20" y="140" width="960" height="120" rx="14" fill="none" stroke="var(--indigo)" stroke-width="2.5"/>
+      <text x="40" y="170" font-size="18" font-weight="700">Servidor · FastAPI + uvicorn (Python 3.11+)</text>
+      <g font-size="13">
+       <rect x="40" y="186" width="140" height="56" rx="10" fill="var(--band)"/><text x="110" y="210" text-anchor="middle" font-weight="700">Escudo</text><text x="110" y="228" text-anchor="middle">origen · tamaño</text>
+       <rect x="196" y="186" width="140" height="56" rx="10" fill="var(--band)"/><text x="266" y="210" text-anchor="middle" font-weight="700">Transcripción</text><text x="266" y="228" text-anchor="middle">diarización MFCC</text>
+       <rect x="352" y="186" width="140" height="56" rx="10" fill="var(--band)"/><text x="422" y="210" text-anchor="middle" font-weight="700">Fusión</text><text x="422" y="228" text-anchor="middle">resumen · 5 modos</text>
+       <rect x="508" y="186" width="140" height="56" rx="10" fill="var(--band)"/><text x="578" y="210" text-anchor="middle" font-weight="700">En vivo</text><text x="578" y="228" text-anchor="middle">PIN · SSE · QR</text>
+       <rect x="664" y="186" width="140" height="56" rx="10" fill="var(--band)"/><text x="734" y="210" text-anchor="middle" font-weight="700">Lumi</text><text x="734" y="228" text-anchor="middle">chat · voz · memoria</text>
+       <rect x="820" y="186" width="140" height="56" rx="10" fill="var(--band)"/><text x="890" y="210" text-anchor="middle" font-weight="700">Cupo</text><text x="890" y="228" text-anchor="middle">reparto Groq</text>
+      </g>
+
+      <rect x="20" y="310" width="470" height="100" rx="14" fill="none" stroke="currentColor" stroke-width="2"/>
+      <text x="40" y="340" font-size="17" font-weight="700">Nube (gratuita, primera opción)</text>
+      <text x="40" y="364">Groq: whisper-large-v3 · qwen3.8-27b (visión)</text>
+      <text x="40" y="386">gpt-oss-120b/20b (texto) · Edge TTS (voz)</text>
+
+      <rect x="510" y="310" width="470" height="100" rx="14" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="7 6"/>
+      <text x="530" y="340" font-size="17" font-weight="700">Respaldo local (solo si la nube falla)</text>
+      <text x="530" y="364">faster-whisper · Vosk · Piper · RapidOCR</text>
+      <text x="530" y="386">Ollama o llama.cpp · e5-small (ONNX)</text>
+
+      <line x1="500" y1="100" x2="500" y2="136" stroke="currentColor" stroke-width="2" marker-end="url(#fa)"/>
+      <text x="510" y="124" font-size="12">fetch · FormData · EventSource</text>
+      <line x1="255" y1="260" x2="255" y2="306" stroke="currentColor" stroke-width="2" marker-end="url(#fa)"/>
+      <text x="265" y="290" font-size="12">HTTPS (httpx)</text>
+      <line x1="745" y1="260" x2="745" y2="306" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#fa)"/>
+      <text x="755" y="290" font-size="12">en proceso · 127.0.0.1</text>
+     </g>
+    </svg>
+   </div>
+   <figcaption>Las flechas continuas son el camino normal; las discontinuas, el respaldo. El servidor es el único que habla con la nube: el navegador nunca ve la clave de Groq.</figcaption>
+  </figure>
+  <div class="cols">
+   <div class="card"><h3>Sin frameworks en el navegador</h3><p>61 scripts en JavaScript «vanilla», agrupados al servir en un único paquete comprimido (<code>/paquete.js</code>). Si el paquete fallara, se cargan sueltos.</p></div>
+   <div class="card"><h3>Un servidor modular</h3><p>Un router padre <code>/assistant</code> con 26 subgrupos (<code>APIRouter</code>) y 11 routers de páginas sobre una app FastAPI. Cada parte tiene su módulo y su carpeta de estáticos <code>app/*_static/</code>.</p></div>
+   <div class="card"><h3>Datos solo en local</h3><p>Clases, voces, memorias, cachés y modelos en <code>aula_data/</code> (JSON, SQLite y ficheros). Nunca se sube al repositorio.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="directo" class="band" aria-labelledby="h-dir">
+ <div class="in">
+  <h2 id="h-dir">Clase en directo: ciclos de 10 segundos</h2>
+  <p>La sesión graba el micrófono (o la pestaña, o ambos) en ciclos de 10 s. Cada ciclo se transcribe, se atribuye a una voz inscrita y se añade a la línea de tiempo; al mismo tiempo se emite a los móviles. La pizarra se captura aparte, a mano o automáticamente.</p>
+  <figure>
+   <div class="scroll">
+    <svg viewBox="0 0 1000 330" role="img" aria-label="Flujo de un ciclo: el navegador graba 10 segundos, el servidor transcribe con Whisper y compara la huella de voz, la entrada aparece en la línea de tiempo y se emite por SSE a los móviles; la captura de pizarra va al modelo de visión; al final la fusión crea el resumen.">
+     <defs><marker id="fd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+     <g font-size="13" fill="currentColor">
+      <rect x="10" y="40" width="160" height="90" rx="12" fill="var(--indigo)"/><text x="90" y="74" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">MediaRecorder</text><text x="90" y="96" text-anchor="middle" fill="#e6e8ff">10 s de audio</text><text x="90" y="114" text-anchor="middle" fill="#e6e8ff">+ WAV para la voz</text>
+      <rect x="220" y="40" width="180" height="90" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><text x="310" y="72" text-anchor="middle" font-size="15" font-weight="700">POST /transcribe</text><text x="310" y="94" text-anchor="middle">Whisper large v3</text><text x="310" y="112" text-anchor="middle">filtro de alucinaciones</text>
+      <rect x="450" y="40" width="170" height="90" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><text x="535" y="72" text-anchor="middle" font-size="15" font-weight="700">¿Quién habla?</text><text x="535" y="94" text-anchor="middle">MFCC + coseno</text><text x="535" y="112" text-anchor="middle">umbral 0,80 · margen 0,06</text>
+      <rect x="670" y="40" width="150" height="90" rx="12" fill="var(--sol)"/><text x="745" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#1b1d33">Línea de tiempo</text><text x="745" y="102" text-anchor="middle" fill="#1b1d33">texto + hablante</text>
+      <rect x="860" y="40" width="130" height="90" rx="12" fill="var(--menta)"/><text x="925" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">Móviles</text><text x="925" y="102" text-anchor="middle" fill="#fff">SSE con PIN</text>
+      <line x1="170" y1="85" x2="216" y2="85" stroke="currentColor" stroke-width="2" marker-end="url(#fd)"/>
+      <line x1="400" y1="85" x2="446" y2="85" stroke="currentColor" stroke-width="2" marker-end="url(#fd)"/>
+      <line x1="620" y1="85" x2="666" y2="85" stroke="currentColor" stroke-width="2" marker-end="url(#fd)"/>
+      <line x1="820" y1="85" x2="856" y2="85" stroke="currentColor" stroke-width="2" marker-end="url(#fd)"/>
+      <path d="M90 130 V150 H310" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <text x="200" y="166" text-anchor="middle" font-size="12">repite mientras dura la sesión (+2 s de pausa)</text>
+
+      <rect x="220" y="200" width="180" height="80" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><text x="310" y="232" text-anchor="middle" font-size="15" font-weight="700">Captura de pizarra</text><text x="310" y="254" text-anchor="middle">cada 30 s · 60 s · al cambiar</text>
+      <rect x="450" y="200" width="170" height="80" rx="12" fill="none" stroke="currentColor" stroke-width="2"/><text x="535" y="232" text-anchor="middle" font-size="15" font-weight="700">Visión</text><text x="535" y="254" text-anchor="middle">qwen3.8-27b · OCR local</text>
+      <rect x="670" y="200" width="150" height="80" rx="12" fill="none" stroke="var(--indigo)" stroke-width="2.5"/><text x="745" y="232" text-anchor="middle" font-size="15" font-weight="700">Fusión</text><text x="745" y="254" text-anchor="middle">gpt-oss-120b</text>
+      <line x1="400" y1="240" x2="446" y2="240" stroke="currentColor" stroke-width="2" marker-end="url(#fd)"/>
+      <line x1="620" y1="240" x2="666" y2="240" stroke="currentColor" stroke-width="2" marker-end="url(#fd)"/>
+      <line x1="745" y1="130" x2="745" y2="196" stroke="currentColor" stroke-width="2" marker-end="url(#fd)"/>
+      <text x="840" y="236" font-size="12">resumen en</text><text x="840" y="254" font-size="12">5 modos</text>
+     </g>
+    </svg>
+   </div>
+   <figcaption>Cada fragmento de audio viaja con una copia en WAV para calcular la huella de voz. Si Lumi está hablando durante un ciclo, ese ciclo se descarta para que su voz no se mezcle con la clase.</figcaption>
+  </figure>
+  <h3>Cómo se identifica a quien habla</h3>
+  <p>Sin redes neuronales: el servidor calcula coeficientes MFCC con numpy y scipy, los resume en una huella por persona y compara cada fragmento por similitud coseno. Solo atribuye el fragmento si la mejor coincidencia supera el umbral (0,80 por defecto, ajustable) y le saca al menos 0,06 a la segunda: si dos voces se parecen, prefiere decir «sin identificar» antes que equivocarse.</p>
+  <h3>Resumen que nunca supera el límite de Groq</h3>
+  <p>El plan gratuito limita los tokens por minuto. Antes de pedir el resumen, <code>lumi_fusion.py</code> compacta en local sin perder información (frases repetidas, fragmentos seguidos de la misma persona, capturas casi iguales). Si aún no cabe, selecciona las frases más representativas con TextRank, y solo en último caso resume por partes.</p>
+ </div>
+</section>
+
+<section id="respaldo" class="band" aria-labelledby="h-resp">
+ <div class="in">
+  <h2 id="h-resp">Respaldo sin internet y reparto del cupo</h2>
+  <p>La regla del proyecto: <strong>lo local nunca sustituye al servicio original si este funciona</strong>. Cada tarea tiene una cadena de opciones que se prueba en orden; la cabecera de la app dice cuánto cupo de Groq queda («🧭 Groq 62 % libre»).</p>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th scope="col">Tarea</th><th scope="col">Primera opción</th><th scope="col">Si falla o no hay cupo</th><th scope="col">Sin internet</th></tr></thead>
+   <tbody>
+    <tr><td>Transcribir</td><td>Groq whisper-large-v3</td><td>OVH AI Endpoints (opcional)</td><td>faster-whisper · Vosk</td></tr>
+    <tr><td>Leer la pizarra</td><td>Groq qwen3.8-27b</td><td>OCR primero si el cupo baja del 15 %</td><td>RapidOCR (ONNX)</td></tr>
+    <tr><td>Resumir</td><td>gpt-oss-120b</td><td>gpt-oss-20b → qwen3.8-27b → allam-2-7b</td><td>cerebro local (Ollama / llama.cpp)</td></tr>
+    <tr><td>Chat general</td><td>Groq</td><td>Mistral (solo preguntas generales)</td><td>gemma3:1b u otro cerebro local</td></tr>
+    <tr><td>Voz de Lumi</td><td>Edge TTS</td><td>caché de frases ya dichas</td><td>Piper</td></tr>
+   </tbody>
+  </table>
+  </div>
+  <div class="cols">
+   <div class="card"><h3>Cerebros locales</h3><p>Cinco modelos pequeños de serie (Gemma 4 E2B, Qwen 3.5 0.8B, Granite 4.2 3B, LFM 2.5 1.2B Thinking, Qwen 3 1.7B). Se descargan solo con permiso, enseñando su licencia, y se comprueba su huella SHA-256.</p></div>
+   <div class="card"><h3>Descargas seguras</h3><p>Reanudables, de una en una y comprobando antes el espacio libre en disco. La dirección de Ollama solo puede ser local: lo que se le pregunta no sale del ordenador.</p></div>
+   <div class="card"><h3>Búsqueda semántica</h3><p>Embeddings con multilingual-e5-small ejecutado en ONNX Runtime, para relacionar conceptos entre clases sin llamar a ningún servicio.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="modulos" class="band" aria-labelledby="h-mod">
+ <div class="in">
+  <h2 id="h-mod">Módulos del servidor</h2>
+  <p>El panel y la transcripción cuelgan de la raíz; el resto de la API, de un router padre <code>/assistant</code> con 26 subgrupos, y cada página (Estudio, Analytics, Crónica, juegos…) tiene su propio router. Esta es la vista de conjunto; el detalle de cada ruta está en la documentación automática de FastAPI (<code>/docs</code>) cuando la app está en marcha.</p>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th scope="col">Prefijo</th><th scope="col">Módulo</th><th scope="col">Responsabilidad</th></tr></thead>
+   <tbody>
+    <tr><td><code>/</code> (raíz)</td><td>routes.py</td><td>Panel de clase, transcripción, voces, capturas, ajustes y registro de sesión</td></tr>
+    <tr><td><code>/assistant/archive</code></td><td>lumi_archive.py</td><td>Archivo de clases guardadas y exportación</td></tr>
+    <tr><td><code>/assistant/cursos</code></td><td>lumi_cursos.py</td><td>Cursos y qué clases pertenecen a cada uno</td></tr>
+    <tr><td><code>/assistant/live</code></td><td>lumi_live.py</td><td>Emisión de subtítulos con PIN, histórico y flujo SSE</td></tr>
+    <tr><td><code>/assistant/share</code></td><td>lumi_share.py</td><td>QR, direcciones de red local, punto de acceso y túnel</td></tr>
+    <tr><td><code>/assistant</code></td><td>assistant.py</td><td>Router padre de toda la API y chat del asistente de clase</td></tr>
+    <tr><td><code>/assistant/lumi</code></td><td>lumi_personas.py, lumi_dialogo.py, lumi_cerebro.py, lumi_ollama.py…</td><td>Lumi: personas que conoce, memoria, diálogo y cerebros locales</td></tr>
+    <tr><td><code>/assistant/aula</code></td><td>lumi_aula.py</td><td>Aula participativa: «me he perdido», encuestas, ritmo</td></tr>
+    <tr><td><code>/assistant/study</code>, <code>…/concepts</code></td><td>lumi_study.py · lumi_concepts.py</td><td>Tarjetas, preguntas, recordatorios y conceptos</td></tr>
+    <tr><td><code>/assistant/analytics</code></td><td>lumi_analytics.py</td><td>Temas, participación, legibilidad (INFLESZ) y conclusiones</td></tr>
+    <tr><td><code>/assistant/cronica</code></td><td>lumi_cronica.py</td><td>Historia del curso: giros de tema, mapa, definiciones, agenda</td></tr>
+    <tr><td><code>/assistant/jerga</code></td><td>lumi_jerga.py</td><td>Detector de palabras difíciles (frecuencias del español)</td></tr>
+    <tr><td><code>/assistant/aprendizaje</code></td><td>lumi_learn.py</td><td>Lo que Lumi aprende de las clases</td></tr>
+    <tr><td><code>/assistant/copiloto</code></td><td>lumi_copiloto.py</td><td>Avisos durante la clase (p. ej. «palabras técnicas sin explicar»)</td></tr>
+    <tr><td><code>/assistant/cupo</code></td><td>lumi_cupo.py</td><td>Cupo restante de Groq y reparto entre tareas</td></tr>
+    <tr><td><code>/assistant/offline</code></td><td>lumi_offline.py</td><td>Modelos sin internet: estado y descargas</td></tr>
+    <tr><td><code>/assistant/ble</code></td><td>lumi_ble.py</td><td>Emisión de subtítulos por Bluetooth (opcional)</td></tr>
+   </tbody>
+  </table>
+  </div>
+  <p class="note">Piezas transversales: <code>lumi_escudo.py</code> (seguridad), <code>lumi_paquete.py</code> (paquete de scripts), <code>ai_clients.py</code> y <code>lumi_nubes.py</code> (clientes de IA), <code>config.py</code> (configuración por variables de entorno).</p>
+ </div>
+</section>
+
+<section id="lumi" class="band" aria-labelledby="h-lumi">
+ <div class="in">
+  <h2 id="h-lumi">Lumi: un personaje con vida propia</h2>
+  <p>Lumi no es un menú: es una asistente que vive en su casa con su gato Michi. Su comportamiento es una máquina de tareas en el navegador (<code>bienvenida.js</code>) que se ejecuta aunque nadie la mire, y que guarda su estado para que la historia continúe entre visitas.</p>
+  <ol class="steps">
+   <li><div><strong>Rutina.</strong> Elige tareas según la hora de su casa (desayunar, pintar, regar, dormir) y las termina antes de cambiar de actividad.</div></li>
+   <li><div><strong>Reacción.</strong> Un toque la saluda; si se aburre o se enfada, espera a acabar lo que hace (como mucho 30 s por tarea).</div></li>
+   <li><div><strong>Memoria.</strong> Recuerda a las personas y lo repasado; lo privado nunca se envía al chat general ni a Groq.</div></li>
+   <li><div><strong>Caja negra.</strong> Cada tarea interrumpida y cada despertar quedan anotados con su causa: <code>LumiVida.cajaNegra()</code> en la consola.</div></li>
+  </ol>
+  <p>Los juegos de la casa (doble toque en un objeto) usan MediaPipe en un Web Worker para manos, cara y cuerpo, y siempre se pueden jugar también con el dedo, el ratón o el teclado. La cámara no guarda imágenes y nunca se enciende sin un aviso visible.</p>
+ </div>
+</section>
+
+<section id="seguridad" class="band" aria-labelledby="h-seg">
+ <div class="in">
+  <h2 id="h-seg">Seguridad y privacidad</h2>
+  <figure>
+   <div class="scroll">
+    <svg viewBox="0 0 1000 250" role="img" aria-label="Quién puede hacer qué: el propio equipo usa el panel completo; un móvil con el PIN solo ve los subtítulos; otra web abierta en el navegador recibe un 403 del escudo.">
+     <defs><marker id="fs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+     <g font-size="14" fill="currentColor">
+      <rect x="360" y="60" width="280" height="130" rx="16" fill="var(--sol)"/>
+      <text x="500" y="100" text-anchor="middle" font-size="18" font-weight="700" fill="#1b1d33">Servidor + escudo</text>
+      <text x="500" y="126" text-anchor="middle" fill="#1b1d33">comprueba origen, IP y PIN</text>
+      <text x="500" y="148" text-anchor="middle" fill="#1b1d33">límite de subida · cabeceras</text>
+      <rect x="20" y="20" width="230" height="56" rx="12" fill="var(--indigo)"/><text x="135" y="54" text-anchor="middle" fill="#fff" font-weight="700">Este equipo (127.0.0.1)</text>
+      <rect x="20" y="100" width="230" height="56" rx="12" fill="var(--menta)"/><text x="135" y="134" text-anchor="middle" fill="#fff" font-weight="700">Móvil en la wifi + PIN</text>
+      <rect x="20" y="180" width="230" height="56" rx="12" fill="none" stroke="var(--rojo)" stroke-width="2.5"/><text x="135" y="214" text-anchor="middle" font-weight="700">Otra web en el navegador</text>
+      <line x1="250" y1="48" x2="356" y2="90" stroke="currentColor" stroke-width="2" marker-end="url(#fs)"/>
+      <line x1="250" y1="128" x2="356" y2="128" stroke="currentColor" stroke-width="2" marker-end="url(#fs)"/>
+      <line x1="250" y1="208" x2="356" y2="170" stroke="var(--rojo)" stroke-width="2" marker-end="url(#fs)"/>
+      <text x="680" y="80" font-weight="700">Panel completo</text>
+      <text x="680" y="132" font-weight="700">Solo subtítulos</text>
+      <text x="680" y="184" font-weight="700" fill="var(--rojo)">403: rechazado</text>
+      <line x1="640" y1="76" x2="672" y2="76" stroke="currentColor" stroke-width="2" marker-end="url(#fs)"/>
+      <line x1="640" y1="128" x2="672" y2="128" stroke="currentColor" stroke-width="2" marker-end="url(#fs)"/>
+      <line x1="640" y1="180" x2="672" y2="180" stroke="var(--rojo)" stroke-width="2" marker-end="url(#fs)"/>
+     </g>
+    </svg>
+   </div>
+   <figcaption>El escudo compara la cabecera <code>Origin</code> con el nombre del propio servidor (también detrás del proxy de Codespaces, con <code>X-Forwarded-Host</code>). Sin CORS abierto, otra web no puede falsificarla.</figcaption>
+  </figure>
+  <ul class="check">
+   <li><strong>Datos en casa:</strong> clases, voces y memorias solo en <code>aula_data/</code>; la clave de Groq vive en <code>.env</code>, que no se sube.</li>
+   <li><strong>Lo mínimo a la nube:</strong> audio y capturas para transcribir y resumir. Mistral, cuya capa gratuita entrena con lo que recibe, solo atiende preguntas generales.</li>
+   <li><strong>Emisión con PIN nuevo</strong> en cada clase; al apagarla se borra lo emitido.</li>
+   <li><strong>Protección del servidor:</strong> límite de tamaño de subida (100 MB por defecto), cabeceras de seguridad y registro de errores en <code>aula_data/errores.log</code>.</li>
+  </ul>
+ </div>
+</section>
+
+<section id="rendimiento" class="band" aria-labelledby="h-ren">
+ <div class="in">
+  <h2 id="h-ren">Rendimiento: de 4 s a 1,4 s al abrir</h2>
+  <p>Medido en un portátil sin tarjeta gráfica (Core Ultra 5, 16 GB). Antes y después de la optimización:</p>
+  <div class="bars" id="bars"></div>
+  <ul class="check">
+   <li>Los 40 scripts se sirven en un paquete único comprimido con GZip (de 1,7 MB a 465 KB).</li>
+   <li>Cachés para listas de clases, análisis de temas, filtro de alucinaciones y voz ya generada (<code>aula_data/cache_voz</code>).</li>
+   <li>El chat con un cerebro local llega por trozos (ndjson): la primera palabra aparece en unos 1,7 s.</li>
+   <li>Al arrancar, el servidor precalienta en segundo plano lo que antes hacía esperar a la primera visita.</li>
+  </ul>
+ </div>
+</section>
+
+<section id="accesibilidad" class="band" aria-labelledby="h-acc">
+ <div class="in">
+  <h2 id="h-acc">Accesibilidad desde el diseño</h2>
+  <div class="cols">
+   <div class="card"><h3>Ver</h3><p>Temas oscuro, claro y de alto contraste; texto e iconos grandes; resumen «para personas ciegas» que describe la pizarra; todo se puede escuchar.</p></div>
+   <div class="card"><h3>Oír</h3><p>Subtítulos en directo en el móvil con quién habla; resumen «para personas sordas» en texto grande y claro.</p></div>
+   <div class="card"><h3>Entender</h3><p>Modo fácil paso a paso, resumen esencial, detector de jerga y botón «no me he enterado».</p></div>
+   <div class="card"><h3>Manejar</h3><p>Atajos de teclado, órdenes de voz, foco visible, regiones ARIA, enlace para saltar al contenido y respeto a «reducir movimiento».</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="pruebas" class="band" aria-labelledby="h-pru">
+ <div class="in">
+  <h2 id="h-pru">Pruebas y calidad</h2>
+  <p>Más de 360 pruebas con pytest en 46 ficheros: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales, rendimiento y la vida de Lumi (con simulaciones de varios días que comparan el comportamiento con y sin el paquete de scripts). En una copia limpia del repositorio, sin datos ni clave, pasan 355 y se saltan 6 que necesitan modelos descargados.</p>
+  <pre><code>python -m pytest tests -q</code></pre>
+ </div>
+</section>
+
+<section id="despliegue" class="band" aria-labelledby="h-des">
+ <div class="in">
+  <h2 id="h-des">Despliegue</h2>
+  <div class="cols">
+   <div class="card"><h3>En el ordenador del aula</h3><p>Python 3.11+, Chrome o Edge y una clave gratuita de Groq. <code>pip install -r requirements.txt</code>, copiar <code>env.ejemplo</code> a <code>.env</code> y <code>python aula_inclusiva_pro.py</code>; abre <code>http://localhost:8000</code>.</p></div>
+   <div class="card"><h3>En GitHub Codespaces</h3><p>Secreto <code>GROQ_API_KEY</code> en la cuenta, <code>AULA_LAN_FULL=1 python aula_inclusiva_pro.py</code> y el puerto 8000 en privado.</p></div>
+  </div>
+  <h3>Variables de entorno</h3>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th scope="col">Variable</th><th scope="col">Uso</th></tr></thead>
+   <tbody>
+    <tr><td><code>GROQ_API_KEY</code></td><td>Obligatoria: transcripción, visión y texto</td></tr>
+    <tr><td><code>MISTRAL_API_KEY</code> · <code>OVH_AI_ENDPOINTS_ACCESS_TOKEN</code></td><td>Opcionales: respaldos en la nube</td></tr>
+    <tr><td><code>AULA_DATA_DIR</code></td><td>Carpeta de datos (por defecto <code>aula_data</code>)</td></tr>
+    <tr><td><code>AULA_HOST</code> · <code>AULA_PORT</code></td><td>Dirección y puerto (por defecto <code>0.0.0.0:8000</code>)</td></tr>
+    <tr><td><code>AULA_LAN_FULL=1</code></td><td>Panel completo desde otro equipo (por defecto solo subtítulos)</td></tr>
+    <tr><td><code>AULA_PAQUETE=0</code> · <code>AULA_VOZ_CACHE=0</code> · <code>AULA_PRECALENTAR=0</code></td><td>Desactivan las optimizaciones de velocidad</td></tr>
+    <tr><td><code>AULA_MAX_SUBIDA_MB</code></td><td>Tamaño máximo de subida (100 MB)</td></tr>
+   </tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section id="limites" class="band" aria-labelledby="h-lim">
+ <div class="in">
+  <h2 id="h-lim">Limitaciones conocidas y siguientes pasos</h2>
+  <div class="cols">
+   <div class="card"><h3>Identificación de voces</h3><p>Aproximada: funciona mejor con voces distintas y buen micrófono. Siguiente paso: huellas con un modelo neuronal ligero.</p></div>
+   <div class="card"><h3>Navegador</h3><p>Micrófono, cámara y captura de pestañas necesitan Chrome o Edge.</p></div>
+   <div class="card"><h3>Cerebros locales</h3><p>Piden de 1 a 5 GB de disco y unos 8 GB de RAM; en un portátil sin GPU responden más despacio que la nube.</p></div>
+   <div class="card"><h3>Validación real</h3><p>Falta probarla en clases reales y con usuarios con discapacidad.</p></div>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer class="band">
+ <div class="in">
+  <p>Aula Inclusiva PRO · Diseño de Sistemas Interactivos · Curso 2026-27. Código en un repositorio privado de GitHub. Groq, Edge TTS, faster-whisper, Vosk, Piper, RapidOCR, ONNX Runtime, llama.cpp y MediaPipe tienen sus propias licencias.</p>
+ </div>
+</footer>
+
+<script>
+{
+  const datos = [
+    ["Abrir la app (primera vez)", 4, 1.4, "s"],
+    ["Página servida por el servidor", 0.34, 0.014, "s"],
+    ["Lista de cursos", 1.7, 0.1, "s"],
+    ["Zona de estudio", 2, 0.26, "s"],
+    ["Frase de Lumi ya dicha", 1, 0.04, "s"]
+  ];
+  const fmt = (v, u) => v < 0.1 ? Math.round(v * 1000) + " ms" : String(v).replace(".", ",") + " " + u;
+  document.getElementById("bars").innerHTML = datos.map(([n, a, b, u]) => `
+    <div class="bar" role="group" aria-label="${n}: antes ${fmt(a, u)}, ahora ${fmt(b, u)}">
+      <h3>${n}</h3>
+      <div class="track">
+        <div class="row"><span>Antes</span><div class="fill antes" style="width:100%"></div><b>${fmt(a, u)}</b></div>
+        <div class="row"><span>Ahora</span><div class="fill ahora" style="width:${Math.max(1.5, b / a * 100)}%"></div><b>${fmt(b, u)}</b></div>
+      </div>
+    </div>`).join("");
+}
+</script>
+</body>
+</html>

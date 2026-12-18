@@ -1,0 +1,194 @@
+# Aula Inclusiva PRO
+
+Aplicación web para que **todo el alumnado pueda seguir una clase**, también quien tiene dificultades para oír,
+ver, leer o concentrarse. Mientras el profesor habla, la app transcribe la clase, lee la pizarra, identifica quién
+habla y lo convierte en subtítulos, resúmenes y material de estudio. La acompaña **Lumi**, un asistente con
+personalidad propia que vive en su casita (con su gato Michi), conversa por voz o por escrito y ayuda a repasar.
+
+Hecha con Python (FastAPI) en el servidor y HTML, CSS y JavaScript sin frameworks en el navegador.
+
+## Vídeo de demostración
+
+▶️ **[Ver el vídeo de demostración](ENLACE_AL_VIDEO)**
+
+📘 **Wiki técnica con diagramas**: [`docs/wiki.html`](docs/wiki.html) (ábrela en el navegador: arquitectura, flujo de
+la clase, respaldo sin internet, módulos, seguridad, rendimiento, accesibilidad y despliegue).
+
+## Qué hace
+
+- **Clase en directo**: transcribe lo que se dice (micrófono o una pestaña, p. ej. una clase en YouTube), captura la
+  pizarra cada cierto tiempo y lee su texto, e intenta identificar a cada persona por su voz.
+- **Subtítulos para el alumnado**: cualquiera puede seguirlos desde su móvil con un código QR, sin instalar nada.
+- **Resumen de la clase**: une lo dicho y lo escrito en la pizarra en un resumen que se puede escuchar y exportar
+  (Markdown, JSON, TXT o impreso). Cinco modos: formal, cercano, para personas ciegas, para personas sordas y esencial.
+- **Lumi**: asistente que habla y escucha, responde dudas de la clase y preguntas generales, tiene memoria,
+  sentimientos y rutina propia. Su gato Michi tiene su propia historia, que se descubre poco a poco.
+- **Estudio**: tarjetas, preguntas y huecos para rellenar generados a partir de las clases.
+- **Analytics y Crónica del curso**: temas tratados, participación y la historia de todo el curso.
+- **Aula participativa**: encuestas, «me he perdido» y ritmo de la clase en tiempo real.
+- **Sala de juegos**: minijuegos originales que se controlan con la cámara (manos, cara y cuerpo).
+- **Accesibilidad**: modo fácil, temas oscuro, claro y de alto contraste, texto grande, iconos grandes, lectura en
+  voz alta, atajos de teclado, regiones ARIA y respeto a «reducir movimiento».
+- **Funciona sin internet**: si falla la nube, la transcripción, la voz y las respuestas pasan a modelos locales.
+
+## Probarlo en GitHub Codespaces (sin instalar nada)
+
+1. En la página del repositorio: **Code → Codespaces → Create codespace on main**.
+2. Antes, o después y reiniciando el Codespace, añade la clave de Groq como secreto:
+   **Settings (de tu cuenta) → Codespaces → Secrets → New secret**, nombre `GROQ_API_KEY`, valor: tu clave
+   (gratis en <https://console.groq.com/keys>), y marca este repositorio.
+3. En la terminal del Codespace:
+
+   ```bash
+   pip install -r requirements.txt
+   AULA_LAN_FULL=1 python aula_inclusiva_pro.py
+   ```
+
+   La instalación tarda unos minutos la primera vez.
+4. Cuando aparezca el aviso del puerto **8000**, pulsa **Open in Browser** (o pestaña *Ports* → icono del globo).
+
+> El puerto 8000 del Codespace es **privado**: solo lo abre tu cuenta de GitHub. Por eso es seguro arrancar con
+> `AULA_LAN_FULL=1`, que deja usar el panel completo a través del proxy de GitHub. No pongas el puerto en «Public».
+>
+> En el Codespace funcionan Groq, la voz de Lumi y todo el panel. El micrófono y la cámara los pide tu navegador.
+> Los cerebros locales (Ollama, modelos de 1–4 GB) están pensados para un ordenador propio.
+
+## Instalarlo en tu ordenador
+
+Requisitos: Python 3.11 o superior, Chrome o Edge, y una clave gratuita de Groq.
+
+**Windows (PowerShell)**
+
+```powershell
+cd aula_interactiva
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item env.ejemplo .env      # y escribe tu GROQ_API_KEY dentro de .env
+python aula_inclusiva_pro.py
+```
+
+**Linux, macOS o WSL**
+
+```bash
+cd aula_interactiva
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp env.ejemplo .env             # y escribe tu GROQ_API_KEY dentro de .env
+python3 aula_inclusiva_pro.py
+```
+
+Abre <http://localhost:8000> en Chrome o Edge. La primera vez la app crea la carpeta `aula_data/`, donde guarda las
+clases, las voces inscritas y los modelos descargados (nunca se sube al repositorio).
+
+## Configuración
+
+Todo va en `.env` (copia de `env.ejemplo`). Solo la primera es obligatoria.
+
+| Variable | Para qué |
+|---|---|
+| `GROQ_API_KEY` | Transcripción, lectura de la pizarra y respuestas. |
+| `MISTRAL_API_KEY` | Opcional: respaldo para el chat general cuando se acaba el cupo de Groq. |
+| `OVH_AI_ENDPOINTS_ACCESS_TOKEN` | Opcional: respaldo de texto y transcripción, también con contenido de clase. |
+| `AULA_DATA_DIR` | Carpeta de datos (por defecto `aula_data`). |
+| `AULA_HOST` / `AULA_PORT` | Dirección y puerto (por defecto `0.0.0.0:8000`). |
+| `AULA_LAN_FULL=1` | Permite el panel completo desde otro equipo (por defecto, desde fuera solo se ven los subtítulos). |
+| `AULA_PAQUETE=0`, `AULA_VOZ_CACHE=0`, `AULA_PRECALENTAR=0` | Desactivan las optimizaciones de velocidad. |
+| `AULA_MAX_SUBIDA_MB` | Tamaño máximo de lo que se sube (100 MB por defecto). |
+
+## Cómo se usa en clase
+
+1. **Personas**: inscribe las voces (nombre y 4–6 s de muestra).
+2. **Iniciar sesión**: elige micrófono, pestaña o ambos; la app transcribe en ciclos de unos segundos.
+3. **Pizarra**: captura manual o automática (cada 30 s, 60 s, 2 min o al cambiar la imagen).
+4. **Compartir**: enseña el QR para que el alumnado vea los subtítulos en su móvil.
+5. **Fin de clase**: la app une todo en un resumen que se puede escuchar, exportar y repasar en Estudio.
+
+## Funciones avanzadas
+
+### Reparto del cupo de Groq
+La app vigila el cupo que le queda a Groq (viene en cada respuesta). Si se agota, cada parte pasa a su respaldo:
+otras nubes gratuitas si hay clave, o modelos en el propio ordenador. Con menos del 15 % libre, el audio se
+transcribe en local y la pizarra se lee primero con OCR. La cabecera lo indica («🧭 Groq 62 % libre…»).
+
+### Cerebros locales
+En el chat de Lumi, el desplegable de cerebros → «🧠 Gestionar cerebros». Cinco modelos pequeños de serie
+(Gemma 4 E2B, Qwen 3.5 0.8B, Granite 4.2 3B, LFM 2.5 1.2B Thinking y Qwen 3 1.7B), que se descargan con permiso y
+mostrando su licencia: con Ollama, o como copia dentro de la app (motor llama.cpp, con huella SHA-256 comprobada).
+También se importa cualquier modelo de <https://ollama.com/library>. Lo que se pregunta a un cerebro local no sale
+del ordenador, y la respuesta aparece palabra a palabra.
+
+Motor integrado (opcional, sin Ollama):
+
+```bash
+pip install --only-binary=:all: --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu llama-cpp-python==0.3.38
+```
+
+### Sin internet
+Si falla la nube: transcripción con faster-whisper o Vosk, voz con Piper, lectura de la pizarra con RapidOCR y
+respuestas con un cerebro local. Lo local es solo respaldo: nunca sustituye al servicio original si este funciona.
+
+### Velocidad
+- Los scripts del navegador se sirven en un único paquete comprimido y guardado en caché (`/paquete.js`); si
+  fallara, se cargan sueltos como antes.
+- HTML, JS, CSS y JSON van comprimidos (los subtítulos en directo y el audio, no).
+- Las listas de clases, el análisis de temas y la voz de las frases ya dichas se recuerdan.
+- Al arrancar, el servidor prepara en segundo plano lo que antes hacía esperar a la primera visita.
+
+Medido en un portátil sin GPU: la página pasa de 4 s a 1,4 s la primera vez (de 40 scripts y 1,7 MB a 5 scripts
+y 465 KB) y baja 27 KB en las siguientes; la lista de cursos de 1,7 s a 0,1 s; una frase de Lumi ya dicha de 1 s a
+40 ms.
+
+### Depurar la vida de Lumi
+Lumi apunta cada tarea interrumpida y cada vez que se despierta, con la causa. En la consola del navegador:
+`LumiVida.cajaNegra()`. Con `?lumi=debug` en la dirección aparece un panel con su estado, la hora de su casa y
+botones para acelerar el tiempo o lanzar eventos.
+
+## Privacidad y seguridad
+
+- Las clases, voces, memorias de Lumi y cachés se guardan solo en `aula_data/`, en tu ordenador.
+- A la nube solo va lo imprescindible para transcribir y resumir. Lo privado (memorias, nombres) no se envía al
+  chat general. Mistral (cuya capa gratuita entrena con lo que recibe) solo se usa para preguntas generales, salvo
+  que se active `AULA_MISTRAL_CLASE=1`.
+- Desde otro dispositivo solo se ven los subtítulos; el panel completo, solo desde el propio equipo.
+- Las órdenes que llegan desde otra web abierta en el navegador se rechazan; hay límite de tamaño de subida,
+  cabeceras de protección y un registro de errores (`aula_data/errores.log`).
+- La cámara de la sala de juegos no guarda nada y nunca se enciende sin un aviso visible.
+
+## Pruebas
+
+```bash
+python -m pytest tests -q
+```
+
+Más de 350 pruebas automáticas: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales y la vida de Lumi.
+
+## Estructura
+
+```
+aula_inclusiva_pro.py      punto de entrada (servidor FastAPI + uvicorn)
+aula_inclusiva_demo.py     alias de compatibilidad
+requirements.txt           dependencias
+env.ejemplo                plantilla de configuración (.env)
+app/                       servidor: rutas, IA, archivo de clases, Lumi, seguridad…
+app/*_static/              páginas, scripts, estilos, imágenes y sonidos de cada parte
+tests/                     pruebas automáticas (pytest)
+scripts/                   utilidades: red local y emisor Bluetooth
+docs/                      ejemplos de uso y wiki técnica (wiki.html)
+```
+
+## Limitaciones conocidas
+
+- La identificación de hablantes es aproximada (huella de voz ligera, sin redes neuronales): funciona mejor con
+  voces muy distintas y buen micrófono. La sensibilidad se ajusta en el panel Personas.
+- Necesita Chrome o Edge para el micrófono, la cámara y la captura de pestañas.
+- Los cerebros locales necesitan de 1 a 5 GB de disco y unos 8 GB de RAM.
+
+## Créditos y licencias
+
+- Groq, Edge TTS, faster-whisper, Vosk, Piper, RapidOCR, ONNX Runtime y llama.cpp, cada uno con su licencia.
+- Los modelos locales tienen sus propias licencias (Apache 2.0, términos de Gemma, licencia LFM); la app las
+  enseña antes de descargarlos.
+- Los efectos de sonido y la música de la casa de Lumi son recortes de piezas de terceros incluidos con fines
+  educativos en este repositorio privado; no deben redistribuirse.

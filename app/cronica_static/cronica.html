@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crónica del curso — Aula Inclusiva</title>
+<link rel="icon" href="/aula-icon.svg" type="image/svg+xml">
+<style>
+.viz-root{color-scheme:light;
+  --surface-0:#f6f7f9;--surface-1:#ffffff;--line:#e3e5e8;--grid:#eceef1;
+  --text-primary:#191919;--text-secondary:#5e5e5e;--focus:#1b64be;
+  --series-1:#257de0;--series-2:#f47230;--neutral:#a3a3a3;
+  --good:#0a7d22;--warn:#b25e00;--info:#1b64be;--ref:#b42318}
+@media (prefers-color-scheme:dark){.viz-root{color-scheme:dark;
+  --surface-0:#111214;--surface-1:#191919;--line:#333;--grid:#2a2a2a;
+  --text-primary:#efefef;--text-secondary:#a8a8a8;--focus:#9dc8f7;
+  --series-1:#338ced;--series-2:#e76624;--neutral:#6e6e6e;
+  --good:#3fbf5a;--warn:#f0a43a;--info:#6aabf1;--ref:#f97066}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.viz-root{background:var(--surface-0);color:var(--text-primary);min-height:100vh}
+a{color:var(--focus)}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:var(--surface-1);padding:.5rem;z-index:9}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface-1);border-bottom:1px solid var(--line);padding:.7rem 1.2rem;display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
+header.top h1{font-size:1.2rem;margin:0;flex:1 1 14rem}
+nav.toc{display:flex;gap:.3rem;flex-wrap:wrap}
+nav.toc a{font-size:.88rem;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:.2rem .7rem;color:var(--text-primary)}
+button,input,select{font:inherit;font-size:.95rem;color:var(--text-primary);background:var(--surface-1);border:1px solid var(--line);border-radius:.55rem;padding:.4rem .75rem;min-height:2.5rem}
+button{cursor:pointer}button.pri{background:var(--series-1);border-color:var(--series-1);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+main{max-width:76rem;margin:0 auto;padding:1.2rem;display:grid;gap:1rem}
+.lead{color:var(--text-secondary);margin:.2rem 0 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.8rem}
+.tile{background:var(--surface-1);border:1px solid var(--line);border-radius:.9rem;padding:.8rem 1rem}
+.tile .v{font-size:1.9rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .k{color:var(--text-secondary);font-size:.85rem}
+section.card{background:var(--surface-1);border:1px solid var(--line);border-radius:1rem;padding:1rem 1.1rem;min-width:0;scroll-margin-top:5rem}
+section.card h2{font-size:1.1rem;margin:0 0 .15rem}
+.sub{color:var(--text-secondary);font-size:.88rem;margin:0 0 .8rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.row input[type=search]{flex:1 1 18rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:0;padding:0;list-style:none}
+.chips li,.chip{border:1px solid var(--line);background:var(--surface-0);border-radius:999px;padding:.1rem .6rem;font-size:.88rem}
+button.chip{min-height:2rem;cursor:pointer}
+.answer{font-size:1.05rem;font-weight:600;margin:.8rem 0 .4rem}
+ol.ev{list-style:none;padding:0;margin:0;display:grid;gap:.45rem}
+ol.ev li{border-left:4px solid var(--series-1);background:var(--surface-0);border-radius:.5rem;padding:.45rem .7rem}
+ol.ev .meta{font-size:.8rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+ol.ev q{quotes:"«" "»"}
+.tl{list-style:none;padding:0;margin:.6rem 0 0;display:grid;gap:.6rem}
+.tl>li{display:grid;grid-template-columns:7.5rem 1fr;gap:.8rem;padding:.6rem .7rem;border:1px solid var(--line);border-radius:.8rem;background:var(--surface-0)}
+.tl>li.shift{border-color:var(--warn);border-width:2px}
+.tl .when{font-weight:700;font-variant-numeric:tabular-nums}.tl .when small{display:block;font-weight:400;color:var(--text-secondary)}
+.tag{font-size:.75rem;font-weight:700;letter-spacing:.03em;padding:.05rem .45rem;border-radius:.4rem;border:1.5px solid currentColor;white-space:nowrap;display:inline-block}
+.tag.warn{color:var(--warn)}.tag.good{color:var(--good)}.tag.info{color:var(--info)}.tag.ref{color:var(--ref)}.tag.mute{color:var(--text-secondary)}
+.events{display:flex;flex-wrap:wrap;gap:.3rem .8rem;margin-top:.35rem;font-size:.88rem}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--text-secondary);font-size:12px}
+svg .lbl{fill:var(--text-primary);font-size:12.5px}
+svg .grid line{stroke:var(--grid)}
+svg .axis{stroke:var(--line)}
+svg .hit{fill:transparent}
+svg .mark:hover rect,svg .mark:focus-visible rect{stroke:var(--text-primary);stroke-width:2}
+svg .mark:focus{outline:none}
+.mapbar{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;margin:.5rem 0}
+.mapbar label{display:flex;align-items:center;gap:.4rem;font-size:.88rem;color:var(--text-secondary)}
+.mapbar input[type=range]{width:7.5rem}
+.mapbar select{min-height:2.2rem;padding:.25rem .5rem}
+.mapbar .zoom{display:flex;gap:.3rem;margin-left:auto}
+.mapbar .zoom button{min-width:2.4rem;min-height:2.2rem;padding:.2rem .6rem}
+.mapfig{margin:0}
+#mapSvg{cursor:grab;touch-action:none;border:1px solid var(--line);border-radius:.6rem;background:var(--surface-1)}
+#mapSvg.drag{cursor:grabbing}
+#mapSvg:focus-visible{outline:2px solid var(--series-1);outline-offset:2px}
+#mapSvg .edge{stroke:var(--neutral);stroke-linecap:round;cursor:pointer}
+#mapSvg .edge.new{stroke:var(--series-2)}
+#mapSvg .edge:hover,#mapSvg .edge.sel{stroke:var(--series-1)}
+#mapSvg .node circle{fill:var(--series-1);stroke:var(--surface-1);stroke-width:2;cursor:pointer}
+#mapSvg .node.new circle{fill:var(--series-2)}
+#mapSvg .node text{fill:var(--text-primary);font-size:12.5px;paint-order:stroke;stroke:var(--surface-1);stroke-width:4px;stroke-linejoin:round}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:.86rem;margin:.4rem 0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:.4rem}
+.sw{width:.85rem;height:.85rem;border-radius:50%;display:inline-block}
+input[type=range]{width:100%;padding:0}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:.8rem}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.vs blockquote{margin:0;padding:.5rem .7rem;border-radius:.6rem;background:var(--surface-0);border:1px solid var(--line)}
+.vs blockquote small{display:block;color:var(--text-secondary)}
+.ag{list-style:none;padding:0;margin:0;display:grid;gap:.5rem}
+.ag li{display:grid;grid-template-columns:6.5rem 1fr;gap:.7rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:.7rem;background:var(--surface-0)}
+.ag li.old{opacity:.65}.ag li.old .d{text-decoration:line-through}
+.ag .d{font-weight:700;font-variant-numeric:tabular-nums}
+.ag .d small{display:block;font-weight:400;color:var(--text-secondary)}
+details.tbl{margin-top:.6rem}
+details.tbl summary{cursor:pointer;color:var(--text-secondary);font-size:.88rem;min-height:2rem;display:flex;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.3rem .5rem;border-bottom:1px solid var(--line)}
+th{color:var(--text-secondary);font-weight:600}td.n,th.n{text-align:right}
+.spark{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.7rem}
+.spark article{border:1px solid var(--line);border-radius:.8rem;padding:.6rem .8rem;background:var(--surface-0)}
+.spark h3{font-size:.95rem;margin:0;display:flex;justify-content:space-between;gap:.5rem}
+#tip{position:fixed;pointer-events:none;z-index:20;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--line);border-radius:.55rem;padding:.4rem .6rem;font-size:.85rem;box-shadow:0 6px 18px rgba(0,0,0,.22);max-width:20rem}
+#tip[hidden]{display:none}
+.empty{padding:1.2rem;text-align:center;color:var(--text-secondary)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:40rem){.tl>li,.ag li{grid-template-columns:1fr}.vs{grid-template-columns:1fr}}
+</style></head>
+<body><div class="viz-root">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <h1>🏺 Crónica del curso</h1>
+  <nav class="toc" aria-label="Secciones">
+    <a href="#memoria">Memoria</a><a href="#linea">Línea temporal</a><a href="#mapa">Mapa</a>
+    <a href="#defs">Definiciones</a><a href="#agenda">Agenda</a><a href="#comp">Comprensión</a>
+  </nav>
+</header>
+<main id="main">
+  <p class="lead">Lo que ha pasado en tus clases, reconstruido a partir de lo que se dijo. Todo se calcula en este ordenador y cada conclusión enlaza con las frases originales.</p>
+  <div class="tiles" id="tiles" aria-live="polite"></div>
+
+  <section class="card" id="memoria" aria-labelledby="hMem">
+    <h2 id="hMem">🔎 ¿Cuándo dijimos…?</h2>
+    <p class="sub">Pregunta en lenguaje normal. La respuesta solo usa frases dichas en clase, nunca texto inventado.</p>
+    <form class="row" id="qForm" role="search">
+      <label class="sr" for="q">Pregunta</label>
+      <input type="search" id="q" placeholder="¿Cuándo hablamos por primera vez de…?" autocomplete="off">
+      <button class="pri" type="submit">Buscar</button>
+    </form>
+    <div class="row" id="qEx" style="margin-top:.5rem"></div>
+    <div id="qOut" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="linea" aria-labelledby="hTl">
+    <h2 id="hTl">🕰 Línea temporal</h2>
+    <p class="sub">Cuánto cambia el tema de cada clase respecto a las tres anteriores (divergencia de Jensen‑Shannon: 0 = mismo tema, 1 = nada que ver). Las barras marcadas son <b>giros</b>: cambios raros para lo que es habitual en este curso.</p>
+    <figure id="tlChart"></figure>
+    <ol class="tl" id="tlList"></ol>
+  </section>
+
+  <section class="card" id="mapa" aria-labelledby="hMap">
+    <h2 id="hMap">🕸 Mapa temporal</h2>
+    <p class="sub">Conceptos que se nombran juntos (a menos de 3 minutos) y desde cuándo. Mueve el deslizador para ver cómo creció el mapa. Pulsa una línea para ver las frases que la respaldan.</p>
+    <label for="mapRange" id="mapLbl"></label>
+    <input type="range" id="mapRange" min="0" max="0" value="0">
+    <ul class="legend"><li><span class="sw" style="background:var(--series-1)"></span>Ya visto antes</li><li><span class="sw" style="background:var(--series-2)"></span>Nuevo en esta clase</li></ul>
+    <div class="mapbar" role="toolbar" aria-label="Vista del mapa">
+      <label>Vista <select id="mapPreset" aria-label="Preset de vista">
+        <option value="equilibrado">Equilibrado</option><option value="compacto">Compacto</option>
+        <option value="espacioso">Espacioso</option><option value="presentacion">Presentación (proyector)</option>
+        <option value="fino">Líneas finas</option><option value="custom" hidden>Personalizado</option></select></label>
+      <label>Grosor <input type="range" id="mapEdgeK" min="0.3" max="2.5" step="0.1" aria-label="Grosor de las líneas"></label>
+      <label>Nodos <input type="range" id="mapNodeK" min="0.5" max="2.2" step="0.1" aria-label="Tamaño de los nodos"></label>
+      <label>Espaciado <input type="range" id="mapSpaceK" min="0.6" max="2.4" step="0.1" aria-label="Espaciado entre nodos"></label>
+      <span class="zoom">
+        <button type="button" id="mapZoomOut" aria-label="Alejar" title="Alejar (−)">−</button>
+        <button type="button" id="mapZoomIn" aria-label="Acercar" title="Acercar (+)">+</button>
+        <button type="button" id="mapFit" title="Encajar todo (0)">⤢ Encajar</button>
+      </span>
+    </div>
+    <figure class="mapfig"><svg id="mapSvg" role="img" aria-labelledby="mapLbl" tabindex="0"></svg>
+      <figcaption class="sub">Pulsa en el mapa y usa la rueda (o Ctrl + rueda) o + / − para acercar; arrastra o usa las flechas para moverte; 0 encaja todo. Solo cambia la vista: las relaciones calculadas no se tocan.</figcaption></figure>
+    <div id="mapEv" aria-live="polite"></div>
+    <details class="tbl"><summary>Ver las relaciones como lista</summary><div id="mapTable"></div></details>
+  </section>
+
+  <section class="card" id="defs" aria-labelledby="hDef">
+    <h2 id="hDef">📝 Definiciones que cambian</h2>
+    <p class="sub">El mismo concepto definido de forma bastante distinta en dos clases. Puede ser una evolución buscada o un despiste: tú decides.</p>
+    <div id="defList"></div>
+  </section>
+
+  <section class="card" id="agenda" aria-labelledby="hAg">
+    <h2 id="hAg">📅 Agenda dicha en clase</h2>
+    <p class="sub">Exámenes, entregas, prácticas y avisos con fecha, sacados de lo que dijiste, con la frase original. Si una fecha cambió, verás la antigua tachada.</p>
+    <ul class="ag" id="agList"></ul>
+  </section>
+
+  <section class="card" id="comp" aria-labelledby="hComp">
+    <h2 id="hComp">📈 Comprensión de la clase</h2>
+    <p class="sub">Dominio estimado de cada concepto (BKT, de 0 a 100 %) día a día, según las respuestas de los quizzes, y las encuestas sí/no repetidas sobre lo mismo.</p>
+    <div id="compOut"></div>
+  </section>
+</main>
+<div id="tip" role="status" hidden></div>
+</div>
+<script src="/cronica.js"></script>
+</body></html>
