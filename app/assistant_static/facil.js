@@ -5,6 +5,7 @@
  * tecla mantenida no se repite y la misma orden de voz dos veces seguidas cuenta una (dos micrófonos la oyen). La voz
  * entiende frases: «la uno», «opción dos», «la de abajo», el nombre del botón aunque no sea exacto… y si duda, pregunta.
  * Es una capa aparte: maneja la app con sus mismas funciones y botones, y al salir todo queda como estaba.
+ * Spec 048: con la clase grabándose, la voz solo cuenta si empieza por «Lumi» (el micrófono oye la clase o el vídeo).
  * API: window.AulaFacil.{abrir, cerrar, activo, oir, paso, pruebas}
  */
 (function () {
@@ -390,11 +391,25 @@
   }
 
   /* ── Voz: lo que dices en el modo fácil ─────────────────────────────── */
-  function oir(texto) {
+  // spec 048: ¿se está grabando la clase? (escuchando, en pausa o preguntando si terminar)
+  const clase = () => paso === 'escuchando' || paso === 'pausa' || paso === 'terminar' || !!(S() && S().session && S().session.active);
+  let notaT = 0;
+  function notaMuda() {
+    if (!ui || Date.now() - notaT < 30000) return;
+    notaT = Date.now();
+    const a = ui.querySelector('.af-nota'); if (!a) return;
+    a.textContent = 'Mientras escucho la clase, para mandarme algo con la voz empieza por «Lumi»: «Lumi, terminar».';
+    a.hidden = false; clearTimeout(avisa.t); avisa.t = setTimeout(() => { a.hidden = true; }, 8000);
+  }
+  function oir(texto, op = {}) {
     if (elige) return oirElige(texto);
     if (!ui) return null;
+    const llamada = /^(oye |hola )?lumi\b/.test(norm(texto));
     const t = norm(texto).replace(/^(oye |hola )?lumi\b ?/, '');
-    if (!t) return null;
+    if (!t) return llamada ? { estado: 'hecho', msg: 'Te escucho' } : null;
+    // spec 048: con la clase grabándose, lo que oye el micrófono es la clase (o el vídeo de la otra pestaña):
+    // solo cuenta lo que empieza por «Lumi». Lo demás se ignora sin hablar (como mucho, una nota en pantalla).
+    if (!llamada && op.origen === 'voz' && clase()) { notaMuda(); return { estado: 'ignorado', msg: 'Es la clase, no una orden' }; }
     quieto = Date.now();
     if (repetida(t)) return { estado: 'hecho', msg: 'Repetida (ya hecha)' };   // spec 041
     if (/(repite|otra vez|que hago|ayuda|no entiendo|no se que hacer|como se hace)/.test(t) && t.split(' ').length <= 5) { ayuda(); return { estado: 'hecho', msg: 'Ayuda del paso' }; }
@@ -433,7 +448,7 @@
       const b = e.target.closest('[data-p]'); if (!b) return; quieto = Date.now();
       if (b.dataset.p === 'ayuda') ayuda();
       if (b.dataset.p === 'salir') cerrar();
-      if (b.dataset.p === 'voz') { const v = $('btnVoice'); if (v) { v.click(); setTimeout(pintaVoz, 600); avisa(S() && S().voice.enabled ? 'Te escucho. Di «sí», «no», «empezar», «terminar» o «repite».' : 'Ya no te escucho. Usa los botones.'); } }
+      if (b.dataset.p === 'voz') { const v = $('btnVoice'); if (v) { v.click(); setTimeout(pintaVoz, 600); avisa(S() && S().voice.enabled ? (clase() ? 'Te escucho. Mientras grabo la clase, empieza por «Lumi»: «Lumi, terminar».' : 'Te escucho. Di «sí», «no», «empezar», «terminar» o «repite».') : 'Ya no te escucho. Usa los botones.'); } }
     });
     return d;
   }

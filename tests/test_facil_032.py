@@ -95,7 +95,7 @@ def test_se_abre_por_boton_voz_lumi_y_se_recuerda():
 
 
 def test_con_el_modo_facil_abierto_la_voz_la_entiende_el_primero():
-    i = ORD.index("F.eligiendo()))) { const rf = F.oir(raw); if (rf) return rf; }")
+    i = ORD.index("F.eligiendo()))) { const rf = F.oir(raw, { origen: opt.origen }); if (rf) return rf;")   # spec 048: pasa el origen
     assert i < ORD.index("// 2) durante la clase, una frase larga sin «Lumi…»")
     assert "if (t.split(' ').length > 8) return null;" in FAC        # frases largas: no son para él (spec 041: 8)
 

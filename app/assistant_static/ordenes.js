@@ -266,7 +266,7 @@
       pend = null;
     }
     // spec 032: con el modo fácil abierto, primero entiende él («sí», «empezar», «terminar», «repite»…)
-    try { const F = window.AulaFacil; if (F && (F.activo() || (F.eligiendo && F.eligiendo()))) { const rf = F.oir(raw); if (rf) return rf; } } catch (e) { /* */ }
+    try { const F = window.AulaFacil; if (F && (F.activo() || (F.eligiendo && F.eligiendo()))) { const rf = F.oir(raw, { origen: opt.origen }); if (rf) return rf; if (opt.origen === 'voz' && F.activo()) return { estado: 'ignorado', msg: '' }; } } catch (e) { /* */ }   // spec 048: en el modo fácil, el micrófono no pasa a las órdenes generales
     // spec 035: «soy Ana», «¿quién soy?», «olvídame»… (en clase, por voz, solo con «Lumi, …» delante)
     try { const JG = window.LumiJuegos; if (JG) { const rj = JG.oir(raw, { origen: opt.origen, sesionActiva: opt.sesionActiva }); if (rj) return rj; } } catch (e) { /* spec 036 */ }
     try { const Q = window.AulaQuien; if (Q) { const rq = Q.oir(raw, { origen: opt.origen, sesionActiva: opt.sesionActiva }); if (rq) return rq; } } catch (e) { /* */ }
