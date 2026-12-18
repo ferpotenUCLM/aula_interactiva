@@ -96,12 +96,17 @@ def snippet() -> str:
     """Las etiquetas <script> que se inyectan en la página."""
     if not activo():
         return "".join(f'<script src="{u}" defer></script>' for u, _ in SCRIPTS)
-    return f'<script src="/paquete.js?v={construir()["huella"]}" defer></script><script src="/paquete-ok.js" defer></script>'
+    # spec 051: al pedir la PÁGINA se comprueba en el momento (~0,3 s) que el paquete está al día; antes se miraba en
+    # segundo plano y la primera recarga tras un cambio traía el paquete viejo («a veces no veo los cambios»)
+    c = _rehacer() if _C["huella"] else construir()
+    return f'<script src="/paquete.js?v={c["huella"]}" defer></script><script src="/paquete-ok.js" defer></script>'
 
 
 @page_router.get("/paquete.js", include_in_schema=False)
 def paquete(request: Request, v: str = "") -> Response:
     c = construir()
+    if v and v != c["huella"]:
+        c = _rehacer()                             # spec 051: piden otra versión: se comprueba ya, sin esperar
     etag = f'"{c["huella"]}"'
     cab = {"ETag": etag, "Cache-Control": INMUTABLE if v == c["huella"] else "no-cache", "Vary": "Accept-Encoding"}
     if request.headers.get("if-none-match") == etag:

@@ -256,6 +256,41 @@
   /* El respaldo local solo se usa si de verdad responde: si ya falló hace menos de 60 s, Lumi sigue con el del navegador
      (que reintenta solo). Así un fallo pasajero del servicio de voz nunca la deja sorda. */
   const localUsable = () => !!window.AulaVozLocal && !(ear.local === 'no' && Date.now() - ear.localNoT < 60000);
+  /* Spec 051 · Oído doble: el reconocimiento del navegador puede fallar EN SILENCIO (abre, no oye nada y se cierra sin
+     error: otro micrófono, el servicio de Google que no contesta…). Entonces nunca saltaba el respaldo y Lumi «escuchaba»
+     sin oír. Ahora, si este ordenador tiene reconocimiento local (Vosk), escuchan los dos a la vez: gana el primero que
+     oye y la misma frase no se atiende dos veces. localStorage lumiOido='navegador' vuelve al modo de antes. */
+  ear.oidos = { navegador: 0, local: 0 }; ear.ultimo = null;
+  const dobleOido = () => localUsable() && (() => { try { return localStorage.getItem('lumiOido') !== 'navegador'; } catch (e) { return true; } })();
+  const normOido = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  function parecido(a, b) {
+    if (!a || !b) return false;
+    if (a.includes(b) || b.includes(a)) return true;
+    const A = new Set(a.split(' ')), B = b.split(' ');
+    return B.filter((w) => A.has(w)).length / Math.max(A.size, B.length) >= 0.5;
+  }
+  function oirDe(fuente, t) {
+    if (!ear.handler || !ear.want || ear.paused) return;
+    const n = normOido(t);
+    if (n.length < 2) return;
+    const ahora = Date.now(), u = ear.ultimo;
+    if (u && u.fuente !== fuente && ahora - u.t < 4000 && parecido(u.n, n)) return;   // la misma frase, por el otro oído
+    ear.ultimo = { fuente, n, t: ahora }; ear.oidos[fuente] += 1;
+    heard(); ear.handler(t);
+  }
+  /* Lo que llega del oído local. Mientras Lumi habla (y en esta pantalla habla casi siempre) solo pasan las ÓRDENES:
+     una frase suelta podría ser su propia voz por los altavoces. En la charla, una palabra suelta suele ser ruido o
+     música mal reconocida. */
+  const ORDEN_LOCAL = /^(oye |eh |venga )?(lumi\b|oye\b|dar clases?|ir a clase|a clase|chatear|chat\b|charlar|para\b|parate|calla|callate|silencio|basta|volver|salir|adios)/;
+  function oirLocal(t) {
+    if (!ear.local || ear.dictando) return;
+    const n = normOido(t);
+    if (n.length < 3) return;
+    const orden = ORDEN_LOCAL.test(n) || quiereClase(n, charlaOn);
+    if (voice.ocupada && !orden) return;
+    if (charlaOn && !orden && n.split(' ').length < 2 && !/^(clase|adios|hola|si|no)$/.test(n)) return;
+    oirDe('local', t);
+  }
   function volverAlNavegador(ms) {
     if (!SR || ear.denied) return;
     ear.sinRed = false; ear.redFallos = 0; earLocalStop();
@@ -270,7 +305,7 @@
     if (ear.local || !window.AulaVozLocal || !ear.want || ear.paused || ear.denied) return;
     ear.local = 'arrancando';
     window.AulaVozLocal.status()
-      .then((s) => { if (!s.cmd && !s.stt) throw new Error('sin modelos'); return window.AulaVozLocal.continuous((t) => { if (ear.local && ear.want && !ear.paused) { heard(); if (ear.handler) ear.handler(t); } }, { maxSeconds: 6 }); })
+      .then((s) => { if (!s.cmd && !s.stt) throw new Error('sin modelos'); return window.AulaVozLocal.continuous(oirLocal, { maxSeconds: 6 }); })
       .then((stop) => {
         if (!ear.want || ear.paused || ear.local !== 'arrancando') { stop(); if (ear.local === 'arrancando') ear.local = null; }
         else {
@@ -292,6 +327,7 @@
   window.addEventListener('online', () => { if (!ear.sinRed || !SR) return; ear.sinRed = false; earLocalStop(); if (ear.want && !ear.paused) earStart(ear.handler); });
   function earStart(handler) {
     ear.handler = handler; ear.want = true;
+    if (SR && !ear.paused && !ear.denied && dobleOido()) earLocal();   // spec 051: los dos oídos a la vez
     if ((!SR || (ear.sinRed && localUsable())) && !ear.paused && !ear.denied) { earLocal(); return micUI(); }
     if (ear.sinRed) ear.sinRed = false;                       // el respaldo local no está: el del navegador, que reintenta
     if (!SR || ear.on || ear.paused || ear.denied) return micUI();
@@ -299,7 +335,7 @@
       const rec = new SR(); ear.rec = rec;
       rec.lang = 'es-ES'; rec.continuous = true; rec.interimResults = false;
       rec.onspeechstart = () => heard();
-      rec.onresult = (e) => { heard(); const t = e.results[e.results.length - 1][0].transcript; if (ear.handler) ear.handler(t); };
+      rec.onresult = (e) => { const t = e.results[e.results.length - 1][0].transcript; oirDe('navegador', t); };
       rec.onerror = (e) => {
         // sin conexión, o el servicio de voz del navegador falla una y otra vez: se pasa al reconocimiento local (en onend).
         // Un «network» suelto es normal en Chrome/Edge: entonces solo se reintenta, como siempre.
@@ -334,7 +370,7 @@
     micEl.lastChild.textContent = ear.denied ? 'Micrófono no permitido: pulsa una tarjeta.'
       : atascado ? 'No consigo oírte (el reconocimiento de voz falla). Sigo intentándolo; mientras, pulsa una tarjeta.'
       : !SR && !local ? (ear.local === 'arrancando' ? 'Preparando el oído de este ordenador…' : 'Sin reconocimiento de voz: pulsa una tarjeta.')
-      : escucha ? (charlaOn ? '👂 Te escucho: habla normal, sin decir «Lumi».' : 'Te escucho: di «chatear», «dar clase» o háblale empezando por «Lumi» u «oye».') + (local ? ' (sin internet)' : '') : 'Micrófono en pausa.';
+      : escucha ? (charlaOn ? '👂 Te escucho: habla normal, sin decir «Lumi».' : 'Te escucho: di «chatear», «dar clase» o háblale empezando por «Lumi» u «oye».') + (local && (!SR || ear.sinRed) ? ' (sin internet)' : '') : 'Micrófono en pausa.';
   }
   /** Dictado en este ordenador (Whisper): mientras dura, la escucha continua local se pausa (un solo micrófono, y la
    *  misma frase no se procesa dos veces). Nunca falla: sin respaldo o con error, devuelve ''. */
@@ -345,6 +381,10 @@
     try { return await window.AulaVozLocal.once(ms, 'alta'); } catch (e) { return ''; } finally { if (pausa && ear.pausaDictado) earPause(false); }
   }
   function dictate(ms = 9000) {
+    ear.dictando = true;
+    return dictar(ms).finally(() => { ear.dictando = false; });
+  }
+  function dictar(ms) {
     return new Promise((res) => {
       // sin reconocimiento en el navegador, o ya sin conexión: dictado local con Whisper (más fiel que las órdenes)
       if (!SR || (ear.sinRed && localUsable())) return dictadoLocal(Math.min(ms, 9000)).then(res);
@@ -365,7 +405,8 @@
   const LV = window.LumiVida || {};
   /** Diagnóstico (va aquí: LV no existe antes de esta línea): LumiVida.oido() en la consola dice cómo está escuchando Lumi ahora mismo. */
   LV.oido = () => ({ navegador: !!SR, escuchando: ear.on, quiere: ear.want, pausa: ear.paused, denegado: ear.denied,
-    sinRed: ear.sinRed, local: typeof ear.local === 'function' ? 'activo' : ear.local, fallosSeguidos: ear.fallos || 0, redFallos: ear.redFallos });
+    sinRed: ear.sinRed, local: typeof ear.local === 'function' ? 'activo' : ear.local, fallosSeguidos: ear.fallos || 0, redFallos: ear.redFallos,
+    doble: dobleOido(), oidos: { ...ear.oidos }, ultimo: ear.ultimo && { oido: ear.ultimo.fuente, texto: ear.ultimo.n } });
   const HOME = LV.X ? LV.X.ventana : 1180;   // en la alfombra, bajo la ventana
   let root, sayEl, thinkEl, top, choices, tapBtn, dbgEl, dbgBody;
   let W, mundo, C, M, gato, reloj, alma = null, almaDh = 0;     // alma: memoria, hábitos, carácter, metas y diario (lumi_alma.js)
@@ -1143,7 +1184,8 @@
    * hablando o en pausa, o Michi acabe de hablar. En plena charla solo valen las frases claras («dar clase», «vamos a
    * clase»…), para que «la clase de ayer…» no te saque; fuera de la charla también «clase» o «el aula» a secas. */
   function quiereClase(n, enCharla) {
-    const w = String(n || '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(oye |eh |venga |vale |pues )?(lumi )?/, '');
+    const w = String(n || '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(oye |eh |venga |vale |pues )?(lumi )?/, '')
+      .replace(/\bclases\b/g, 'clase').replace(/\baulas\b/g, 'aula');   // spec 051: Vosk oye a menudo «dar clases»
     if (!w || w.split(' ').length > 7) return false;
     if (/^(no|nunca|tampoco)\b|\bno (quiero|vamos|voy|me apetece)\b/.test(w)) return false;   // «no quiero dar clase»
     if (/^(quien|que|cuando|donde|como|cual|por que|cuantos?|has|hay)\b/.test(w)) return false;   // preguntas: «¿quién da clase hoy?»

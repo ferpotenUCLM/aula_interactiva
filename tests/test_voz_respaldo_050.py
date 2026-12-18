@@ -185,3 +185,31 @@ def test_arranque_usa_el_venv_de_la_carpeta():
     assert src.index("_usar_venv_del_proyecto()\n") < src.index("import uvicorn")
     sh = (RAIZ / "iniciar.sh").read_bytes()
     assert b"\r\n" not in sh and b".venv/bin/python aula_inclusiva_pro.py" in sh
+
+
+# ── Spec 051: oído doble y paquete siempre al día ───────────────────────────────────────────────────────────────
+def test_oido_doble_en_la_bienvenida():
+    js = (RAIZ / "app" / "bienvenida_static" / "bienvenida.js").read_text(encoding="utf-8")
+    # los dos oídos a la vez (el del navegador puede fallar sin dar error)
+    assert "if (SR && !ear.paused && !ear.denied && dobleOido()) earLocal();" in js
+    # la misma frase por los dos oídos se atiende una vez; cada oído entra por oirDe
+    assert "oirDe('navegador', t)" in js and "oirDe('local', t)" in js and "parecido(u.n, n)" in js
+    # mientras Lumi habla, las órdenes pasan (antes se descartaba todo y seguía sorda)
+    assert "if (voice.ocupada && !orden) return;" in js and "voice.ocupada || ear.dictando) return" not in js
+    # Vosk oye «dar clases»
+    assert ".replace(/\\bclases\\b/g, 'clase')" in js
+    assert "doble: dobleOido()" in js
+
+
+def test_la_pagina_trae_el_paquete_al_dia(tmp_path, monkeypatch):
+    from app import lumi_paquete as P
+    f = tmp_path / "a.js"; f.write_text("var a = 1;", encoding="utf-8")
+    monkeypatch.setattr(P, "SCRIPTS", [("/a.js", f)])
+    monkeypatch.setattr(P, "_C", {"huella": None, "crudo": b"", "gz": b"", "firma": None, "visto": 0.0})
+    monkeypatch.setattr(P, "activo", lambda: True)
+    h1 = P.snippet()
+    import os, time
+    f.write_text("var a = 2; // cambiado", encoding="utf-8")
+    os.utime(f, (time.time() + 5, time.time() + 5))
+    h2 = P.snippet()                                   # sin esperar al segundo plano: ya trae el nuevo
+    assert h1 != h2 and P._C["huella"] in h2 and b"cambiado" in P._C["crudo"]
