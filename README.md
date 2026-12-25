@@ -23,7 +23,7 @@ Hecha con Python (FastAPI) en el servidor y HTML, CSS y JavaScript sin framework
 
 ▶️ **[Ver el vídeo de demostración](ENLACE_AL_VIDEO)**
 
-📘 **[Wiki técnica](docs/wiki/README.md)**: 11 páginas con diagramas que se leen aquí mismo en GitHub (arquitectura, flujo de
+📘 **[Wiki técnica](docs/wiki/README.md)**: 12 páginas con diagramas que se leen aquí mismo en GitHub (arquitectura, flujo de
 la clase, respaldo sin internet, módulos, seguridad, rendimiento, accesibilidad y despliegue). Versión visual en una sola página: [`docs/wiki.html`](docs/wiki.html).
 
 ## Qué hace
@@ -35,6 +35,30 @@ la clase, respaldo sin internet, módulos, seguridad, rendimiento, accesibilidad
   (Markdown, JSON, TXT o impreso). Cinco modos: formal, cercano, para personas ciegas, para personas sordas y esencial.
 - **Lumi**: asistente que habla y escucha, responde dudas de la clase y preguntas generales, tiene memoria,
   sentimientos y rutina propia. Su gato Michi tiene su propia historia, que se descubre poco a poco.
+- **Laboratorio** (`/laboratorio`): tu avatar dibujado por código (16 KB) que mueve la boca con la voz de Lumi, los conceptos del
+  curso como una galaxia en WebGL, gestos ante la cámara (la mano levantada cuenta como pregunta), el sonido con forma para quien
+  no oye y un panel con lo que gasta la app medido en vivo.
+- **Tu reflejo** (`/rostro`): escaneas tu cara con la cámara y se vuelve un avatar 3D con tu piel y tus gestos (478 puntos, WebGL sin
+  librerías). Sigue el cursor con los ojos, habla con la voz de Lumi, te imita y admite gafas, audífono, implante, pelo o acuarela. Se
+  guarda cifrada en el navegador. Los móviles pueden verla en directo, solo si el alumno lo activa en «Mi perfil».
+- **Tu cara con las fotos del móvil**: lees un código QR, haces unas 15 fotos guiadas y el ordenador monta una cabeza de miles de puntos
+  con tu piel, tus arrugas, tus dientes y tu iris (menos de un minuto, sin servicios de fuera). Las fotos se borran al acabar. Después mide
+  el parecido con fotos que no había visto y te propone un juego: «¿foto o avatar?». Tu avatar vive al lado de la charla y te imita;
+  si asientes, niegas o levantas las cejas, Lumi lo entiende.
+- **Mil miradas**: si solo tienes la cámara del ordenador, la app toma 24 imágenes de cada postura y las funde en una con más detalle que
+  cualquiera de ellas, como hacen los telescopios. Sin redes que inventen piel: todo sale de tus imágenes.
+- **La veleta de la clase** (`/animo`): por lo que se escribe en las preguntas anónimas, qué temas cuestan y cuáles gustan, y qué propone
+  Lumi. No usa cámara ni voz, no dice quién y no guarda nada. Acierta unas tres de cada cuatro frases, por eso las enseña siempre.
+- **Sin manos**: puntero con la nariz, el dedo o los ojos (9 puntos de calibración y el error medido), botones imán, teclado con
+  palabras de clase (`/teclado`), lectura que ilumina el renglón y varita que explica palabras (`/lectura`).
+- **Enséñale tú** (`/reflejo`): le explicas un concepto y te dice qué ha entendido, qué falta y qué no cuadra con la clase. Olvida si no
+  repasas. «Mente visible» enseña qué encuentra cada fuente y por qué gana una.
+- **Datos de internet con su fuente**: si algo no está en tus clases ni en tus apuntes, Lumi lo busca en Wikipedia y cita la frase
+  y el enlace. Solo sale la consulta, nunca datos de clase (`AULA_RED=0` lo apaga).
+- **Móviles que se ayudan**: si a un alumno se le corta la conexión, los de al lado le pasan los subtítulos (WebRTC, marcados «sin
+  confirmar»), y puede buscar en la clase desde su móvil aunque se quede sin red.
+- **Biblioteca de apuntes**: sube tus apuntes (`.txt`, `.md` o código) y Lumi te dice en qué archivo, sección y línea está
+  cada cosa, y te avisa si no cuadra con lo que se dijo en clase. No salen de tu ordenador.
 - **Estudio**: tarjetas, preguntas y huecos para rellenar generados a partir de las clases.
 - **Analytics y Crónica del curso**: temas tratados, participación y la historia de todo el curso.
 - **Aula participativa**: encuestas, «me he perdido» y ritmo de la clase en tiempo real.
@@ -143,9 +167,9 @@ respuestas con un cerebro local. Lo local es solo respaldo: nunca sustituye al s
 - Las listas de clases, el análisis de temas y la voz de las frases ya dichas se recuerdan.
 - Al arrancar, el servidor prepara en segundo plano lo que antes hacía esperar a la primera visita.
 
-Medido en un portátil sin GPU: la página pasa de 4 s a 1,4 s la primera vez (de 40 scripts y 1,7 MB a 5 scripts
-y 465 KB) y baja 27 KB en las siguientes; la lista de cursos de 1,7 s a 0,1 s; una frase de Lumi ya dicha de 1 s a
-40 ms.
+Medido en un portátil sin GPU: abrir la app pasa de 4 s a 1,4 s la primera vez y a medio segundo las siguientes; la
+lista de cursos, de 1,7 s a 30 ms; la Crónica, de 9 s a 25 ms; una frase de Lumi ya dicha, de 1 s a 40 ms. Se repite
+con `python scripts/bench_app.py` (usa una copia temporal de tus datos). Todas las cifras: [rendimiento](docs/wiki/07-rendimiento.md).
 
 ### Depurar la vida de Lumi
 Lumi apunta cada tarea interrumpida y cada vez que se despierta, con la causa. En la consola del navegador:
@@ -169,7 +193,7 @@ botones para acelerar el tiempo o lanzar eventos.
 python -m pytest tests -q
 ```
 
-Más de 350 pruebas automáticas: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales y la vida de Lumi.
+Más de 490 pruebas automáticas: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales, avatar y la vida de Lumi.
 
 ## Estructura
 
@@ -181,7 +205,7 @@ env.ejemplo                plantilla de configuración (.env)
 app/                       servidor: rutas, IA, archivo de clases, Lumi, seguridad…
 app/*_static/              páginas, scripts, estilos, imágenes y sonidos de cada parte
 tests/                     pruebas automáticas (pytest)
-scripts/                   utilidades: red local y emisor Bluetooth
+scripts/                   utilidades: red local, emisor Bluetooth y medidas de velocidad
 docs/                      web del proyecto (index.html), wiki técnica (wiki/ y wiki.html), guía de la demo
 .devcontainer/             configuración de GitHub Codespaces (instala y arranca la app sola)
 ```

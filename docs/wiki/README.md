@@ -4,7 +4,7 @@
 
 Diseño de Sistemas Interactivos · Curso 2026‑27 · UCLM
 
-| 43 | 61 | 168 | 403 |
+| 54 | 88 | 247 | 493 |
 |:--:|:--:|:--:|:--:|
 | módulos Python | scripts del navegador | rutas HTTP | pruebas automáticas |
 
@@ -23,6 +23,7 @@ Diseño de Sistemas Interactivos · Curso 2026‑27 · UCLM
 | 9 | [Pruebas](09-pruebas.md) | Cómo se verifica la app |
 | 10 | [Despliegue](10-despliegue.md) | Instalarla en el aula o en Codespaces |
 | 11 | [Limitaciones](11-limitaciones.md) | Lo que aún no hace bien y siguientes pasos |
+| 12 | [Laboratorio y avatar](12-avatar-y-laboratorio.md) | Tu cara en 3D, «mil miradas», sin manos y la veleta de la clase |
 
 También hay una versión visual de esta wiki en una sola página: [`docs/wiki.html`](../wiki.html) (ábrela con el navegador).
 

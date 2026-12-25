@@ -91,10 +91,10 @@ footer a{color:#fff}
       <h1>Aula Inclusiva PRO</h1>
       <p class="lead">Una aplicación web que escucha la clase, lee la pizarra y reconoce quién habla, y lo convierte en subtítulos, resúmenes adaptados y material de estudio. La nube es lo primero; el ordenador del profesor es el respaldo cuando la nube falla.</p>
       <div class="nums" aria-label="El proyecto en cifras">
-        <div><b>43</b><span>módulos Python</span></div>
-        <div><b>61</b><span>scripts del navegador</span></div>
-        <div><b>168</b><span>rutas HTTP</span></div>
-        <div><b>403</b><span>pruebas automáticas</span></div>
+        <div><b>54</b><span>módulos Python</span></div>
+        <div><b>88</b><span>scripts del navegador</span></div>
+        <div><b>247</b><span>rutas HTTP</span></div>
+        <div><b>493</b><span>pruebas automáticas</span></div>
       </div>
     </div>
     <figure style="margin:0">
@@ -198,8 +198,8 @@ footer a{color:#fff}
    <figcaption>Las flechas continuas son el camino normal; las discontinuas, el respaldo. El servidor es el único que habla con la nube: el navegador nunca ve la clave de Groq.</figcaption>
   </figure>
   <div class="cols">
-   <div class="card"><h3>Sin frameworks en el navegador</h3><p>61 scripts en JavaScript «vanilla», agrupados al servir en un único paquete comprimido (<code>/paquete.js</code>). Si el paquete fallara, se cargan sueltos.</p></div>
-   <div class="card"><h3>Un servidor modular</h3><p>Un router padre <code>/assistant</code> con 26 subgrupos (<code>APIRouter</code>) y 11 routers de páginas sobre una app FastAPI. Cada parte tiene su módulo y su carpeta de estáticos <code>app/*_static/</code>.</p></div>
+   <div class="card"><h3>Sin frameworks en el navegador</h3><p>88 scripts en JavaScript «vanilla». Los del panel se agrupan al servir en un único paquete comprimido (<code>/paquete.js</code>) y los del laboratorio se piden solo al usarlos. Si el paquete fallara, se cargan sueltos.</p></div>
+   <div class="card"><h3>Un servidor modular</h3><p>Un router padre <code>/assistant</code> con 33 subgrupos (<code>APIRouter</code>) y un router para cada página sobre una app FastAPI. Cada parte tiene su módulo y su carpeta de estáticos <code>app/*_static/</code>.</p></div>
    <div class="card"><h3>Datos solo en local</h3><p>Clases, voces, memorias, cachés y modelos en <code>aula_data/</code> (JSON, SQLite y ficheros). Nunca se sube al repositorio.</p></div>
   </div>
  </div>
@@ -277,7 +277,7 @@ footer a{color:#fff}
 <section id="modulos" class="band" aria-labelledby="h-mod">
  <div class="in">
   <h2 id="h-mod">Módulos del servidor</h2>
-  <p>El panel y la transcripción cuelgan de la raíz; el resto de la API, de un router padre <code>/assistant</code> con 26 subgrupos, y cada página (Estudio, Analytics, Crónica, juegos…) tiene su propio router. Esta es la vista de conjunto; el detalle de cada ruta está en la documentación automática de FastAPI (<code>/docs</code>) cuando la app está en marcha.</p>
+  <p>El panel y la transcripción cuelgan de la raíz; el resto de la API, de un router padre <code>/assistant</code> con 33 subgrupos, y cada página (Estudio, Analytics, Crónica, juegos…) tiene su propio router. Esta es la vista de conjunto; el detalle de cada ruta está en la documentación automática de FastAPI (<code>/docs</code>) cuando la app está en marcha.</p>
   <div class="scroll">
   <table class="stack">
    <thead><tr><th scope="col">Prefijo</th><th scope="col">Módulo</th><th scope="col">Responsabilidad</th></tr></thead>
@@ -293,6 +293,9 @@ footer a{color:#fff}
     <tr><td><code>/assistant/study</code>, <code>…/concepts</code></td><td>lumi_study.py · lumi_concepts.py</td><td>Tarjetas, preguntas, recordatorios y conceptos</td></tr>
     <tr><td><code>/assistant/analytics</code></td><td>lumi_analytics.py</td><td>Temas, participación, legibilidad (INFLESZ) y conclusiones</td></tr>
     <tr><td><code>/assistant/cronica</code></td><td>lumi_cronica.py</td><td>Historia del curso: giros de tema, mapa, definiciones, agenda</td></tr>
+    <tr><td><code>/assistant/biblioteca</code></td><td>lumi_biblioteca.py</td><td>Apuntes propios con cita exacta y avisos de lo que no cuadra con la clase</td></tr>
+    <tr><td><code>/assistant/red</code></td><td>lumi_red.py</td><td>Datos de Wikipedia con su fuente, si no están en las clases ni en los apuntes</td></tr>
+    <tr><td><code>/assistant/lab</code></td><td>lumi_lab.py, lumi_reflejo.py, lumi_escaner.py, lumi_miradas.py, lumi_cara3d.py, lumi_animo.py</td><td>Laboratorio: tu cara en 3D, «mil miradas», sin manos, «Enséñale tú» y la veleta de la clase</td></tr>
     <tr><td><code>/assistant/jerga</code></td><td>lumi_jerga.py</td><td>Detector de palabras difíciles (frecuencias del español)</td></tr>
     <tr><td><code>/assistant/aprendizaje</code></td><td>lumi_learn.py</td><td>Lo que Lumi aprende de las clases</td></tr>
     <tr><td><code>/assistant/copiloto</code></td><td>lumi_copiloto.py</td><td>Avisos durante la clase (p. ej. «palabras técnicas sin explicar»)</td></tr>
@@ -365,19 +368,22 @@ footer a{color:#fff}
   <p>Medido en un portátil sin tarjeta gráfica (Core Ultra 5, 16 GB). Antes y después de la optimización:</p>
   <div class="bars" id="bars"></div>
   <ul class="check">
-   <li>Los 40 scripts se sirven en un paquete único comprimido con GZip (de 1,7 MB a 465 KB).</li>
+   <li>Los scripts del panel se sirven en un paquete único comprimido con GZip (de 1,4 MB a 447 KB).</li>
+   <li>Las bibliotecas pesadas se cargan después de abrir la página: el programa arranca en 6,3 s en vez de 17,5.</li>
+   <li>La Crónica recuerda las palabras clave de cada clase y solo recalcula la que ha cambiado.</li>
+   <li>Todas las páginas se miden con <code>.venv/bin/python scripts/bench_app.py</code>, sobre una copia temporal de los datos.</li>
    <li>Cachés para listas de clases, análisis de temas, filtro de alucinaciones y voz ya generada (<code>aula_data/cache_voz</code>).</li>
    <li>El chat con un cerebro local llega por trozos (ndjson): la primera palabra aparece en unos 1,7 s.</li>
    <li>Al arrancar, el servidor precalienta en segundo plano lo que antes hacía esperar a la primera visita.</li>
   </ul>
   <h3>Las capas de voz, medidas</h3>
    <div class="scroll"><table class="stack">
-    <thead><tr><th scope="col">Capa de voz (audio de 6,2 s)</th><th scope="col">Tiempo</th><th scope="col">× tiempo real</th></tr></thead>
+    <thead><tr><th scope="col">Capa de voz (audio de 5,9 s)</th><th scope="col">Tiempo</th><th scope="col">× tiempo real</th></tr></thead>
     <tbody>
-     <tr><td>Whisper local (faster-whisper small, int8)</td><td>2,3 s</td><td>0,38</td></tr>
-     <tr><td>Vosk (último respaldo)</td><td>385 ms</td><td>0,06</td></tr>
-     <tr><td>Huella CAM++ del audio</td><td>138 ms</td><td>0,02</td></tr>
-     <tr><td>Diarización completa (VAD + huellas + agrupación)</td><td>157 ms</td><td>0,03</td></tr>
+     <tr><td>Whisper local (faster-whisper small, int8)</td><td>2,9 s</td><td>0,50</td></tr>
+     <tr><td>Vosk (último respaldo)</td><td>1,0 s</td><td>0,17</td></tr>
+     <tr><td>Huella CAM++ del audio</td><td>130 ms</td><td>0,02</td></tr>
+     <tr><td>Diarización completa (VAD + huellas + agrupación)</td><td>240 ms</td><td>0,04</td></tr>
     </tbody>
    </table></div>
    <p>Mediana de 3 vueltas tras cargar el modelo, en la CPU. Se repite con <code>.venv/bin/python scripts/bench_voz.py audio.wav</code> (con <code>--groq</code> mide también la nube, gastando una petición por modelo). Todas las capas van muy por debajo del tiempo real: cada ciclo de 10 s se procesa antes de que llegue el siguiente.</p>
@@ -399,7 +405,7 @@ footer a{color:#fff}
 <section id="pruebas" class="band" aria-labelledby="h-pru">
  <div class="in">
   <h2 id="h-pru">Pruebas y calidad</h2>
-  <p>403 pruebas con pytest: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales, rendimiento y la vida de Lumi (con simulaciones de varios días que comparan el comportamiento con y sin el paquete de scripts). En una copia limpia del repositorio, sin datos ni clave, se saltan las que necesitan modelos descargados.</p>
+  <p>493 pruebas con pytest: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales, rendimiento, laboratorio, avatar y la vida de Lumi (con simulaciones de varios días que comparan el comportamiento con y sin el paquete de scripts). En una copia limpia del repositorio, sin datos ni clave, se saltan las que necesitan modelos descargados.</p>
   <pre><code>python -m pytest tests -q</code></pre>
  </div>
 </section>
@@ -436,6 +442,7 @@ footer a{color:#fff}
    <div class="card"><h3>Identificación de voces</h3><p>Aproximada: funciona mejor con voces distintas y buen micrófono. Siguiente paso: huellas con un modelo neuronal ligero.</p></div>
    <div class="card"><h3>Navegador</h3><p>Micrófono, cámara y captura de pestañas necesitan Chrome o Edge.</p></div>
    <div class="card"><h3>Cerebros locales</h3><p>Piden de 1 a 5 GB de disco y unos 8 GB de RAM; en un portátil sin GPU responden más despacio que la nube.</p></div>
+   <div class="card"><h3>Avatar y «mil miradas»</h3><p>Medidos con una cara sintética y una cámara simulada. Falta probarlos con personas, cámaras y móviles de verdad.</p></div>
    <div class="card"><h3>Validación real</h3><p>Falta probarla en clases reales y con usuarios con discapacidad.</p></div>
   </div>
  </div>
@@ -453,9 +460,11 @@ footer a{color:#fff}
 {
   const datos = [
     ["Abrir la app (primera vez)", 4, 1.4, "s"],
-    ["Página servida por el servidor", 0.34, 0.014, "s"],
-    ["Lista de cursos", 1.7, 0.1, "s"],
-    ["Zona de estudio", 2, 0.26, "s"],
+    ["Página servida por el servidor", 0.34, 0.035, "s"],
+    ["Lista de cursos", 1.7, 0.03, "s"],
+    ["Zona de estudio", 2, 0.023, "s"],
+    ["Crónica del curso", 9, 0.025, "s"],
+    ["Mapa de la crónica", 4, 0.5, "s"],
     ["Frase de Lumi ya dicha", 1, 0.04, "s"]
   ];
   const fmt = (v, u) => v < 0.1 ? Math.round(v * 1000) + " ms" : String(v).replace(".", ",") + " " + u;
