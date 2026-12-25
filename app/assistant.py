@@ -368,6 +368,10 @@ def install_injector(app: FastAPI) -> None:
     app.include_router(_offline_page)
     from app.lumi_cronica import page_router as _cronica_page      # /cronica (spec 016)
     app.include_router(_cronica_page)
+    from app.lumi_biblioteca import page_router as _biblioteca_page   # /biblioteca (spec 053)
+    app.include_router(_biblioteca_page)
+    from app.lumi_lab import page_router as _lab_page             # /laboratorio, /avatar, /galaxia y /senales (spec 058)
+    app.include_router(_lab_page)
     from app.lumi_bienvenida import page_router as _hola_page        # /bienvenida.js (spec 020)
     app.include_router(_hola_page)
     from app.lumi_juegos import page_router as _juegos_page           # /juegos/… (spec 036)
@@ -444,6 +448,22 @@ from app.lumi_copiloto import router as _copiloto_router  # noqa: E402  (spec 01
 router.include_router(_copiloto_router)
 from app.lumi_cronica import router as _cronica_router  # noqa: E402  (spec 016)
 router.include_router(_cronica_router)
+from app.lumi_biblioteca import router as _biblioteca_router  # noqa: E402  (spec 053: tus apuntes)
+router.include_router(_biblioteca_router)
+from app.lumi_red import router as _red_router  # noqa: E402  (spec 055: Wikipedia con citas)
+router.include_router(_red_router)
+from app.lumi_movil import router as _movil_router  # noqa: E402  (specs 056 y 057: los móviles se ayudan)
+router.include_router(_movil_router)
+from app.lumi_holo import router as _holo_router  # noqa: E402  (spec 059: el profesor holograma)
+router.include_router(_holo_router)
+from app.lumi_reflejo import router as _reflejo_router  # noqa: E402  (spec 059: el reflejo que aprende)
+router.include_router(_reflejo_router)
+from app.lumi_lab import router as _lab_router  # noqa: E402  (spec 058: laboratorio)
+router.include_router(_lab_router)
+from app.lumi_escaner import router as _escaner_router  # noqa: E402  (spec 060: escanear la cara con el móvil)
+router.include_router(_escaner_router)
+from app.lumi_animo import router as _animo_router  # noqa: E402  (spec 060: el ánimo de la clase, por lo que se escribe)
+router.include_router(_animo_router)
 from app.lumi_personas import router as _personas_router  # noqa: E402  (spec 024: personas y memoria de Lumi)
 router.include_router(_personas_router)
 from app.lumi_bienvenida import router as _hola_router  # noqa: E402  (spec 020: bienvenida y chat)
@@ -471,10 +491,12 @@ def _warm_embeddings() -> None:
     def run():
         try:
             from app import lumi_brain as _B, lumi_embed as _E
+            from app import lumi_biblioteca as _L, lumi_evidencia as _V
+            docs, ap = _B._docs([]), _L.docs()
+            _V.indice("clase", docs)                      # spec 053: el índice, listo antes de la primera pregunta
+            _V.indice("apuntes", ap)
             if _E.available():
-                st = _B._store()
-                _B._sync_logs(st)
-                _E.warm([d["text"] for d in st.recent(3000)], "passage")
+                _E.warm([d["text"] for d in reversed(docs)] + [d["text"] for d in ap], "passage")
         except Exception:
             pass
     threading.Thread(target=run, name="emb-warm", daemon=True).start()

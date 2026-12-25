@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import contextvars
 import json
+import functools
 import re
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
@@ -144,6 +145,12 @@ def _pat(key: str) -> re.Pattern:
     return re.compile(r"\b" + re.escape(key) + r"(?:es|s)?\b")
 
 
+@functools.lru_cache(maxsize=400)
+def _claves(textos: tuple) -> tuple:
+    """Las palabras clave de una clase. Se recuerdan: solo se calculan otra vez las de la clase que haya cambiado (spec 061)."""
+    return tuple(M.yake(textos, 8))
+
+
 # ── 1 · Línea temporal ───────────────────────────────────────────────────────
 def _tracked(ses: list[dict], concepts: list[dict]) -> list[dict]:
     """Términos que seguimos: los conceptos de clase y las palabras clave (YAKE) que salen en ≥ 2 clases."""
@@ -151,7 +158,7 @@ def _tracked(ses: list[dict], concepts: list[dict]) -> list[dict]:
     seen: Counter = Counter()
     shown: dict = {}
     for s in ses:
-        for t in M.yake([d["text"] for d in s["docs"] if d.get("who") != "pizarra"], 8):
+        for t in _claves(tuple(d["text"] for d in s["docs"] if d.get("who") != "pizarra")):
             k = M._norm(t).strip()
             if len(k) >= 4:
                 seen[k] += 1
@@ -162,18 +169,14 @@ def _tracked(ses: list[dict], concepts: list[dict]) -> list[dict]:
     return list(terms.values())
 
 
+@functools.lru_cache(maxsize=400)
+def _cuenta(low: str, claves: tuple) -> tuple:
+    return tuple((k, n) for k in claves if (n := len(_pat(k).findall(low))))
+
+
 def _counts(ses: list[dict], terms: list[dict]) -> list[Counter]:
-    pats = [(t["key"], _pat(t["key"])) for t in terms]
-    out = []
-    for s in ses:
-        low = M._norm(" ".join(d["text"] for d in s["docs"]))
-        c: Counter = Counter()
-        for k, p in pats:
-            n = len(p.findall(low))
-            if n:
-                c[k] = n
-        out.append(c)
-    return out
+    claves = tuple(t["key"] for t in terms)
+    return [Counter(dict(_cuenta(M._norm(" ".join(d["text"] for d in s["docs"])), claves))) for s in ses]
 
 
 def timeline() -> dict:
@@ -277,6 +280,8 @@ _DEF = r"(?:,\s*)?(?:es|son|significa|se define como|consiste en|quiere decir|se
 def _definitional(text: str, key: str) -> Optional[str]:
     """Si la frase define el concepto, devuelve lo que lo define (sin el término: e5 se deja llevar por la palabra compartida)."""
     low = M._norm(text)                       # misma longitud que el original (solo quita tildes)
+    if key not in low:                        # la inmensa mayoría: ni se prueban las expresiones
+        return None
     m = re.search(r"\b" + re.escape(key) + r"(?:es|s)?\b\s*" + _DEF + r"\s*", low) or \
         re.search(r"\b(?:llamamos|se llama|denominamos|se denomina|entendemos por)\s+(?:un |una |el |la )?" + re.escape(key) + r"\b[\s,]*(?:a |al )?", low)
     if not m:

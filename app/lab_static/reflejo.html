@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enséñale tú — Aula Inclusiva</title>
+<link rel="icon" href="/aula-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/lab/lab.css">
+<style>.dosr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1.4rem;align-items:start}#cv{width:100%;height:min(50vh,24rem);display:block;border-radius:.8rem;background:radial-gradient(circle at 50% 35%,#33405f,#0c101c 75%)}textarea{font:inherit;width:100%;color:var(--t1);background:var(--s1);border:1px solid var(--line);border-radius:.6rem;padding:.6rem .8rem}#con{width:min(100%,18rem)}#res h3{font-size:1rem;margin:.9rem 0 .2rem}#res ul,#mem{list-style:none;padding:0;margin:0;display:grid;gap:.5rem}#mem li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3rem .8rem;align-items:center}.b{height:.6rem;border-radius:1rem;background:var(--line);overflow:hidden;position:relative}.b i{display:block;height:100%;background:var(--pri);border-radius:1rem;transition:width .6s}.b u{position:absolute;top:0;bottom:0;width:3px;background:var(--t1)}#men{display:grid;gap:.7rem;margin-top:.8rem}#men .gana{border:3px solid var(--good)}#men .t{display:flex;justify-content:space-between;gap:1rem;font-weight:600}@media (prefers-reduced-motion:reduce){.b i{transition:none}}</style></head>
+<body><a class="skip" href="#main">Saltar al contenido</a>
+<header><h1>🪞 El reflejo no sabe nada</h1><a href="/laboratorio">Volver al laboratorio</a><button type="button" data-mando hidden>🪄 Sin manos</button></header>
+<main id="main">
+  <p class="sub">Se despierta en blanco: lo que sepa se lo enseñas tú. Y olvida como olvidamos todos: si no repasas, la niebla le va tapando la cara. Michi sospecha de él.</p>
+  <div class="dosr"><section aria-label="Tu reflejo"><canvas id="cv" role="img" aria-label="Tu reflejo"></canvas><p id="dice" class="caja" role="status" aria-live="polite">No sé nada todavía. ¿Me enseñas algo?</p><div class="row"><button id="muda" aria-pressed="true">🔊 Con voz</button></div></section>
+  <section aria-labelledby="h1a"><h2 id="h1a">Enséñale tú</h2><label for="con">Concepto</label> <input id="con" list="lc" autocomplete="off" maxlength="80"><datalist id="lc"></datalist><p><label for="expl">Explícaselo con tus palabras</label></p><textarea id="expl" rows="5" maxlength="4000"></textarea><div class="row"><button id="ens" class="pri">Explicárselo</button><button id="fin" hidden>Ya está: que se lo aprenda</button></div><div id="res"></div></section></div>
+  <section aria-labelledby="h2a"><h2 id="h2a">Lo que recuerda</h2><p id="nie" class="sub"></p><ul id="mem"></ul></section>
+  <section aria-labelledby="h3a"><h2 id="h3a">Mente visible</h2><p class="sub">Haz una pregunta y mira qué encuentra cada fuente, cuánto tarda y por qué gana una. Son las mismas búsquedas que usa Lumi.</p><form id="fm" class="row"><label for="q">Pregunta</label><input id="q" maxlength="300" style="flex:1 1 16rem"><button class="pri">Pensar</button></form><div id="men"></div></section>
+</main>
+<script src="/lab/control.js"></script><script src="/lab/avatar.js"></script><script src="/lab/rostro.js"></script><script src="/lab/boveda.js"></script><script src="/lab/reflejo.js"></script></body></html>

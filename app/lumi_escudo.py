@@ -13,6 +13,7 @@ El escudo de la app (spec 045): seguridad, robustez y un vigilante de lentitud.
 """
 from __future__ import annotations
 
+import importlib
 import logging
 import os
 import threading
@@ -99,6 +100,13 @@ def instalar(app) -> None:
         for k, v in CABECERAS.items():
             resp.headers.setdefault(k, v)
         dt = time.perf_counter() - t0
+        try:                                                      # spec 058: tiempos por ruta para el laboratorio
+            from app.lumi_lab import anotar
+            ruta = request.scope.get("route")
+            if ruta is not None:
+                anotar(getattr(ruta, "path", ""), dt)
+        except Exception:
+            pass
         if dt > LENTA_S and not request.url.path.startswith(_LARGOS):
             _LENTAS.append({"ruta": request.url.path, "metodo": request.method, "s": round(dt, 3),
                             "cuando": time.strftime("%H:%M:%S")})
@@ -117,9 +125,15 @@ def precalentar() -> None:
     """En segundo plano, unos segundos después de arrancar: que la primera visita no pague la preparación."""
     def trabajo():
         time.sleep(3)
+        for m in ("edge_tts", "scipy.signal", "scipy.fftpack", "scipy.io.wavfile", "scipy.sparse"):       # lo que ya no se carga al arrancar
+            try:
+                importlib.import_module(m)
+            except ImportError as e:
+                log.info("precalentado %s: %s", m, type(e).__name__)
         for nombre, f in (("paquete", lambda: __import__("app.lumi_paquete", fromlist=["x"]).construir()),
                           ("clases", lambda: __import__("app.lumi_archive", fromlist=["x"]).list_classes(all_courses=True)),
-                          ("estudio", lambda: __import__("app.lumi_study", fromlist=["x"]).content())):
+                          ("estudio", lambda: __import__("app.lumi_study", fromlist=["x"]).content()),
+                          ("crónica", lambda: __import__("app.lumi_cronica", fromlist=["x"]).timeline())):
             try:
                 f()
             except Exception as e:                                # precalentar nunca rompe nada

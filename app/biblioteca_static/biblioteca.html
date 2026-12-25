@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biblioteca — Aula Inclusiva</title>
+<link rel="icon" href="/aula-icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light;--s0:#f6f7f9;--s1:#fff;--line:#d5d9de;--t1:#191919;--t2:#555;--focus:#1b64be;--pri:#1b64be;--pri-t:#fff;--warn:#8a4600;--warn-bg:#fff4e2;--good:#0a6b1d}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--s0:#111214;--s1:#191919;--line:#3a3a3a;--t1:#efefef;--t2:#b3b3b3;--focus:#9dc8f7;--pri:#9dc8f7;--pri-t:#10161d;--warn:#f0b25e;--warn-bg:#2a2115;--good:#5fd07a}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--s0);color:var(--t1)}
+a{color:var(--focus)}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:var(--s1);padding:.5rem;z-index:9}
+header{background:var(--s1);border-bottom:1px solid var(--line);padding:.8rem 1.2rem;display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
+header h1{font-size:1.25rem;margin:0;flex:1 1 14rem}
+main{max-width:62rem;margin:0 auto;padding:1.2rem;display:grid;grid-template-columns:minmax(0,1fr);gap:1.6rem}
+h2{font-size:1.15rem;margin:0 0 .3rem}
+p{margin:.3rem 0}.sub{color:var(--t2);max-width:65ch}
+button,input,.sube{font:inherit;color:var(--t1);background:var(--s1);border:1px solid var(--line);border-radius:.55rem;padding:.5rem .9rem;min-height:2.75rem}
+button,.sube{cursor:pointer}
+.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-t);font-weight:600}
+:focus-visible,.sube:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}.row input[type=search]{flex:1 1 16rem;min-width:0}
+.sube{display:inline-flex;align-items:center}.sube input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+#zona.encima{outline:3px dashed var(--focus);outline-offset:.5rem}
+ul{list-style:none;margin:.6rem 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem}
+#msg{overflow-wrap:anywhere}
+li.caja{background:var(--s1);border:1px solid var(--line);border-radius:.8rem;padding:.8rem 1rem;min-width:0}
+.donde{font-weight:600;overflow-wrap:anywhere}.meta{color:var(--t2);font-size:.9rem}
+blockquote{margin:.4rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:70ch}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.6rem 1.4rem;margin:.5rem 0}
+.aviso{display:inline-block;color:var(--warn);background:var(--warn-bg);border-radius:.4rem;padding:.1rem .5rem;font-weight:600}
+.op{display:grid;gap:.5rem;margin-top:.7rem}.op button{text-align:left;overflow-wrap:anywhere}
+#msg{min-height:1.5rem;font-weight:600}
+</style></head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header><h1>📚 La biblioteca de la casita</h1><a href="/">Volver al aula</a></header>
+<main id="main">
+  <section id="zona" aria-labelledby="h1a">
+    <h2 id="h1a">Tus apuntes</h2>
+    <p class="sub">Lumi ha montado una estantería en su casita. Dale tus apuntes y, cuando le preguntes algo, te dirá en qué archivo, sección y línea está. No salen de este ordenador.</p>
+    <div class="row"><label class="sube pri">Añadir apuntes<input id="archivo" type="file" multiple></label>
+      <span class="meta">.txt, .md o código, hasta 2 MB. También puedes arrastrarlos aquí.</span></div>
+    <p id="msg" role="status" aria-live="polite"></p>
+    <ul id="docs"></ul>
+  </section>
+  <section aria-labelledby="h2a">
+    <h2 id="h2a">Buscar en tus apuntes</h2>
+    <form id="buscar" class="row" role="search"><input id="q" type="search" minlength="2" maxlength="300" required aria-label="¿Qué quieres buscar?" placeholder="¿Qué es…?"><button class="pri">Buscar</button></form>
+    <div id="res" aria-live="polite"></div>
+  </section>
+  <section aria-labelledby="h3a">
+    <h2 id="h3a">Lo que no cuadra con la clase</h2>
+    <p class="sub">Frases de tus apuntes que parecen decir otra cosa que lo que se dijo en clase. Lumi no sabe cuál es la buena: compruébalo tú.</p>
+    <ul id="contra"></ul>
+  </section>
+  <section id="michi" aria-labelledby="h4a" hidden>
+    <h2 id="h4a">🐾 Michi ha escondido una página</h2>
+    <p class="sub">Lumi estaba ordenando y se ha encontrado esta hoja en el suelo. ¿De dónde es?</p>
+    <blockquote id="hoja"></blockquote><div class="op" id="op"></div><p id="pista" role="status" aria-live="polite"></p>
+  </section>
+</main>
+<script src="/biblioteca.js"></script>
+</body></html>

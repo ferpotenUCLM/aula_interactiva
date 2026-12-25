@@ -18,11 +18,13 @@ import functools
 import re
 import unicodedata
 from collections import Counter
+from importlib.util import find_spec
 
 try:                                    # la app degrada con elegancia sin numpy/scipy
     import numpy as np
-    from scipy.io import wavfile
-    VAD_OK = True
+    from app.config import Luego
+    wavfile = Luego("scipy.io.wavfile")
+    VAD_OK = find_spec("scipy") is not None
 except Exception:                       # pragma: no cover
     VAD_OK = False
 

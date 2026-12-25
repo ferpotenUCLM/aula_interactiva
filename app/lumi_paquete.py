@@ -16,6 +16,7 @@ import hashlib
 import os
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from fastapi import APIRouter, Request
@@ -56,8 +57,18 @@ def activo() -> bool:
     return os.getenv("AULA_PAQUETE", "1") != "0"
 
 
+_MIRAN = ThreadPoolExecutor(12, thread_name_prefix="aula-firma")
+
+
 def _firma() -> tuple:
-    return tuple((p.stat().st_mtime_ns, p.stat().st_size) if p.is_file() else (0, 0) for _, p in SCRIPTS)
+    """Fecha y tamaño de cada archivo. Todos a la vez: en el disco de Windows visto desde WSL cada consulta tarda, pero no se estorban."""
+    def f(p: Path) -> tuple:
+        try:
+            s = p.stat()
+            return s.st_mtime_ns, s.st_size
+        except OSError:
+            return 0, 0
+    return tuple(_MIRAN.map(f, (p for _, p in SCRIPTS)))
 
 
 def construir(forzar: bool = False) -> dict:
@@ -96,7 +107,7 @@ def snippet() -> str:
     """Las etiquetas <script> que se inyectan en la página."""
     if not activo():
         return "".join(f'<script src="{u}" defer></script>' for u, _ in SCRIPTS)
-    # spec 051: al pedir la PÁGINA se comprueba en el momento (~0,3 s) que el paquete está al día; antes se miraba en
+    # spec 051: al pedir la PÁGINA se comprueba en el momento que el paquete está al día; antes se miraba en
     # segundo plano y la primera recarga tras un cambio traía el paquete viejo («a veces no veo los cambios»)
     c = _rehacer() if _C["huella"] else construir()
     return f'<script src="/paquete.js?v={c["huella"]}" defer></script><script src="/paquete-ok.js" defer></script>'

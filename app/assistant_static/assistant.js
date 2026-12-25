@@ -924,6 +924,15 @@ html[data-aula-profile=cognitiva] body{line-height:1.7}`;
     const cr = h('a', { id: 'lnkCronica', href: '/cronica', target: '_blank', rel: 'noopener', class: 'sec small btn',
       'data-assistant-skip': '', style: 'text-decoration:none;display:inline-flex;align-items:center' }, '🏺 Crónica');
     if (end && end.parentNode) end.parentNode.insertBefore(cr, end);
+    // La biblioteca (spec 053/054): tus apuntes y lo que no cuadra con la clase
+    const bi = h('a', { id: 'lnkBiblioteca', href: '/biblioteca', target: '_blank', rel: 'noopener', class: 'sec small btn',
+      'data-assistant-skip': '', style: 'text-decoration:none;display:inline-flex;align-items:center' }, '📚 Biblioteca');
+    if (end && end.parentNode) end.parentNode.insertBefore(bi, end);
+    // El laboratorio (spec 058): avatar, galaxia de conceptos, señales y rendimiento
+    const seg = document.querySelector('[aria-label="Herramientas de clase"]'); if (seg) seg.style.flexWrap = 'wrap';   // ya no caben en una fila
+    const la = h('a', { id: 'lnkLaboratorio', href: '/laboratorio', target: '_blank', rel: 'noopener', class: 'sec small btn',
+      'data-assistant-skip': '', style: 'text-decoration:none;display:inline-flex;align-items:center' }, '🧪 Laboratorio');
+    if (end && end.parentNode) end.parentNode.insertBefore(la, end);
   })();
   const L = (n) => liveBar.querySelector(`[data-l="${n}"]`);
   let liveInfoTimer = null;
@@ -985,12 +994,17 @@ html[data-aula-profile=cognitiva] body{line-height:1.7}`;
     try { return (localStorage.getItem('aula.session.id') || 'actual').replace(/[^\w-]/g, '_').slice(0, 80) || 'actual'; }
     catch (e) { return 'actual'; }
   };
+  let vozSig = '', vozCanal = null;
   async function sync() {
     if (syncing) return;
     syncing = true;
     try {
       const all = currentEntries(); if (!all.length) return;
       const last = sig(all[all.length - 1]);
+      if (last !== vozSig) {                                   // spec 057: la página de señales enseña quién habla (otra pestaña de este navegador)
+        vozSig = last;
+        try { (vozCanal = vozCanal || new BroadcastChannel('aula-voz')).postMessage({ who: all[all.length - 1].who, text: all[all.length - 1].text }); } catch (e) { /* */ }
+      }
       if (profile.archive) {                                   // texto completo, solo en este equipo
         const k = `${all.length}|${last}`;
         if (k !== archSig) {

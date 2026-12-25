@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teclado de nariz — Aula Inclusiva</title>
+<link rel="icon" href="/aula-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/lab/lab.css">
+<style>#out{font:inherit;font-size:1.5rem;width:100%;color:var(--t1);background:var(--s1);border:1px solid var(--line);border-radius:.6rem;padding:.6rem .8rem}#pred{min-height:4rem}#pred button{font-size:1.25rem;min-height:3.6rem;flex:1 1 8rem}#tec{display:grid;gap:.5rem}#tec>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.5rem}#tec button{font-size:1.5rem;min-height:4.2rem;padding:.2rem;text-transform:uppercase}</style></head>
+<body><a class="skip" href="#main">Saltar al contenido</a>
+<header><h1>⌨️ Teclado de nariz</h1><a href="/laboratorio">Volver al laboratorio</a><button type="button" data-mando hidden>🪄 Sin manos</button></header>
+<main id="main">
+  <p class="sub">Escribe sin tocar nada: señala las letras con la nariz, el dedo o los ojos. Las palabras de arriba salen del vocabulario de tus clases, para que con dos o tres letras baste.</p>
+  <label for="out"><b>Lo que has escrito</b></label><textarea id="out" rows="3"></textarea>
+  <div id="pred" class="row" role="group" aria-label="Palabras sugeridas"></div><div id="tec" role="group" aria-label="Letras"></div>
+  <div class="row"><button id="di" class="pri">🔊 Decirlo en voz alta</button><button id="cop">Copiar</button><button id="lim">Borrar todo</button></div><p id="msg" role="status"></p>
+</main>
+<script src="/lab/control.js"></script><script src="/lab/teclado.js"></script></body></html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La veleta de la clase — Aula Inclusiva</title>
+<link rel="icon" href="/aula-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/lab/lab.css">
+<style>
+:root{--perdido:#dc3c3d;--cuesta:#f3a9a9;--neutro:#d5d9de;--claro:#9dc8f7;--gusta:#2370cd}
+@media (prefers-color-scheme:dark){:root{--cuesta:#8c4a4b;--neutro:#4a4a4a;--claro:#2f5f94;--gusta:#519ced}}
+#temas{display:grid;gap:.9rem}.tema h3{margin:0;font-size:1.1rem;display:inline}.cab{display:flex;flex-wrap:wrap;gap:.3rem .8rem;align-items:baseline}
+.barra{display:flex;gap:2px;height:1rem;margin:.55rem 0}.barra i{display:block;min-width:.5rem;border-radius:3px}
+.cuentas{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;list-style:none;margin:0;padding:0}.cuentas i,.leyenda i{display:inline-block;width:.75rem;height:.75rem;border-radius:3px;margin-right:.4rem}
+.pro{margin:.7rem 0 0;display:flex;flex-wrap:wrap;gap:.5rem .8rem;align-items:center}.dichos{margin:.4rem 0 0;padding-left:1.1rem}.explica{margin-top:.6rem;border-top:1px solid var(--line);padding-top:.5rem}
+summary{cursor:pointer;min-height:2rem;padding-top:.5rem}#f input{flex:1 1 16rem;min-width:0}
+@media (forced-colors:active){.barra i,.cuentas i{forced-color-adjust:none}}
+</style></head>
+<body><a class="skip" href="#main">Saltar al contenido</a>
+<header><h1>🧭 La veleta de la clase</h1><a href="/laboratorio">Volver al laboratorio</a><button type="button" data-mando hidden>🪄 Sin manos</button></header>
+<main id="main">
+  <section aria-labelledby="ha"><h2 id="ha">Hacia dónde sopla cada tema</h2>
+    <p class="sub">Michi ha colgado una veleta en la ventana del aula. No mira a nadie: solo gira con lo que la gente escribe en las preguntas anónimas y con el botón «Me he perdido».</p>
+    <p id="msg" role="status"></p><div id="temas"></div></section>
+  <section aria-labelledby="hb"><h2 id="hb">Prueba una frase</h2><p class="sub">Escribe algo como lo diría alguien en clase y mira qué entiende la veleta, y por qué.</p>
+    <form id="f" class="row"><label for="t" class="sub">Frase</label><input id="t" maxlength="300" autocomplete="off" placeholder="No pillo lo de las claves"><button class="pri">Mirar</button></form><p id="r" role="status"></p></section>
+  <section aria-labelledby="hc"><h2 id="hc">Lo que no hace</h2><ul class="sub">
+    <li>No usa la cámara ni el micrófono. Adivinar emociones por la cara en un aula está prohibido en Europa, y además falla.</li>
+    <li>No sabe quién escribe ni lo enseña. Con menos de tres personas no saca conclusiones.</li>
+    <li>No guarda nada: al cerrar la clase, desaparece.</li>
+    <li>Se equivoca. En un examen de 50 frases que no había visto acertó 37. Por eso enseña siempre las frases: decides tú.</li></ul></section>
+</main><script src="/lab/control.js"></script><script src="/lab/animo.js"></script></body></html>

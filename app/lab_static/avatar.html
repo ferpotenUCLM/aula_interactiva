@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tu avatar — Aula Inclusiva</title>
+<link rel="icon" href="/aula-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/lab/lab.css">
+<style>#cv{width:100%;height:22rem;display:block}.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1.2rem}#ops{display:grid;gap:.6rem}.op{display:flex;flex-wrap:wrap;gap:.4rem}.op button{min-width:2.75rem}.op .c{padding:0;width:2.75rem;border-radius:50%;border-width:2px}.op .c[aria-pressed=true]{outline:3px solid var(--focus);outline-offset:2px}</style></head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header><h1>🪞 El espejo de la casita</h1><a href="/laboratorio">Volver al laboratorio</a><button type="button" data-mando hidden>🪄 Sin manos</button></header>
+<main id="main">
+  <p class="sub">Lumi ha encontrado un espejo que dibuja a quien se mira. Crea tu avatar y, en la charla, pondrá cara y boca a lo que dice Lumi. Michi no sale en el reflejo.</p>
+  <div class="dos">
+    <section class="caja" aria-labelledby="ha"><h2 id="ha">Tu reflejo</h2>
+      <canvas id="cv" role="img" aria-label="Tu avatar"></canvas>
+      <div class="row"><button id="habla" class="pri">Que hable</button><button id="cam" aria-pressed="false">📷 Que me imite</button><span id="aviso" class="camara" hidden>● Cámara encendida</span></div>
+      <p id="msg" role="status" aria-live="polite"></p><p class="meta" id="med"></p></section>
+    <section class="caja" aria-labelledby="hb"><h2 id="hb">Cómo es</h2><div id="ops"></div>
+      <p class="meta">Se guarda solo en este navegador.</p><button id="reset">Empezar de nuevo</button></section>
+  </div>
+</main>
+<script src="/lab/avatar.js"></script><script src="/lab/espejo.js"></script>
+<script>
+const $=id=>document.getElementById(id),A=LumiAvatar,av=A.crear($('cv'));
+const TXT={extra:['Nada','Gafas','Audífono','Implante coclear','Gafas y audífono'],pelo:['Corto','Largo','Rizado','Moño','Rapado','Pañuelo']};
+const COLOR={piel:['muy clara','clara','media','morena','oscura','azul'],colorPelo:['negro','castaño','rubio','pelirrojo','gris','violeta','verde'],ropa:['azul','naranja','verde azulado','granate','gris','ocre'],ojos:['marrones','verdes','azules','grises']};
+function pinta(){const r=av.rasgos();$('ops').replaceChildren(...Object.keys(A.RASGOS).map(k=>{const f=document.createElement('fieldset'),l=document.createElement('legend'),d=document.createElement('div');l.textContent=A.NOMBRES[k];d.className='op';
+ A.RASGOS[k].forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',r[k]===i);b.dataset.k=k+i;if(COLOR[k]){b.className='c';b.style.background=v;b.title=COLOR[k][i];b.setAttribute('aria-label',A.NOMBRES[k]+': '+COLOR[k][i])}else b.textContent=TXT[k][i];
+  b.onclick=()=>{av.rasgos({[k]:i});A.guardar(av.rasgos());pinta();document.querySelector('[data-k="'+k+i+'"]').focus()};d.append(b)});f.append(l,d);return f}))}
+pinta();$('reset').onclick=()=>{av.rasgos({piel:1,pelo:0,colorPelo:0,ropa:0,extra:0,ojos:0});A.guardar(av.rasgos());pinta()};
+let au=null;const FR='¡Hola! Soy tu reflejo. Cuando Lumi hable, yo moveré la boca. ¿A que nos parecemos?';
+$('habla').onclick=async()=>{if(au){au.pause();au=null;av.callar();av.gesto('');$('habla').textContent='Que hable';return}
+ $('habla').textContent='Parar';$('msg').textContent=FR;const fin=()=>{au=null;av.callar();av.gesto('asiente');$('habla').textContent='Que hable'};
+ try{const r=await fetch('/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:FR,voice:'es-ES-ElviraNeural',rate:'+6%'})});if(!r.ok)throw 0;
+  const url=URL.createObjectURL(await r.blob());au=new Audio(url);au.onended=au.onerror=fin;await av.voz({audio:au,url,texto:FR});await au.play()}
+ catch(e){au=null;av.voz({texto:FR});setTimeout(fin,5000)}};
+let base=LumiEspejo.base();
+const ojo=LumiEspejo.crear({tareas:['cara'],alResultado:m=>av.espejo(m.cara?LumiEspejo.cara(m.cara,base):null),
+ alEstado:(on,t)=>{$('cam').setAttribute('aria-pressed',on);$('cam').textContent=on?'Apagar la cámara':'📷 Que me imite';$('aviso').hidden=!on;$('msg').textContent=t;if(!on)av.espejo(null)}});
+$('cam').onclick=()=>{if(ojo.encendida())ojo.apagar();else{base=LumiEspejo.base();ojo.encender()}};
+setInterval(()=>{const m=av.medidas();$('med').textContent=m.fps?`${m.fps} imágenes por segundo · ${String(m.ms).replace('.',',')} ms cada una${m.nivel?' · calidad ajustada a tu equipo':''}`:''},1000);
+</script><script src="/lab/control.js"></script></body></html>

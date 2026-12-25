@@ -169,13 +169,17 @@
 #lumi-hola .lc-form button{font:inherit;cursor:pointer;border-radius:1rem;min-width:3.2rem;min-height:3rem;border:2px solid #3b4cca;background:#fff;font-size:1.25rem}
 #lumi-hola .lc-form button.send{background:#3b4cca;color:#fff;font-size:1rem;font-weight:700;padding:0 1.1rem}
 #lumi-hola .lc-form button.rec{background:#e5484d;border-color:#e5484d;color:#fff;animation:lh-blink 1.2s infinite}
+#lumi-hola .fuentes{list-style:none;margin:.5rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}
+#lumi-hola .fuentes li{border:2px solid #b8bfe6;border-radius:999px;padding:.15rem .7rem;font-size:.85rem;background:#fff;overflow-wrap:anywhere}
+#lumi-hola .fuentes li.clase{border-color:#1c7a35}#lumi-hola .fuentes li.apuntes{border-color:#1b64be}#lumi-hola .fuentes li.red{border-color:#b54708}
+#lumi-hola .fuentes a{color:#1d2340}
 #lumi-hola .lc-status{padding:0 1rem;min-height:1.3rem;font-size:.9rem;color:#3d4466}
 @media (max-width:560px){#lumi-hola .lc-tools button span{display:none}}`;
 
   /* ── Voz: hablar (nunca bloquea el guion: como mucho espera ~8 s) ───────── */
   const voice = { audio: null, token: 0, blocked: false, pending: null, muted: false };
   let faces = [];
-  const talking = (on) => faces.forEach((f) => f.classList.toggle('talk', on));
+  const talking = (on) => { faces.forEach((f) => f.classList.toggle('talk', on)); if (!on) avisa('lumi:voz-fin'); };
   /** ¿Está sonando la voz de Lumi? El asistente de la clase (assistant.js) espera a que calle antes de hablar. */
   function vozOcupada(on) { voice.ocupada = on; window.__lumiHablando = on; }
   function stopSpeaking() {
@@ -191,7 +195,7 @@
       const vs = speechSynthesis.getVoices().filter((v) => /^es/i.test(v.lang));
       const v = vs.find((x) => /es-es/i.test(x.lang) && /natural|online|elvira|google/i.test(x.name)) || vs[0];
       const parts = text.match(/[^.!?]+[.!?]*/g) || [text];
-      talking(true);
+      talking(true); avisa('lumi:voz', { texto: text });
       parts.forEach((p, i) => {
         const u = new SpeechSynthesisUtterance(p.trim()); u.lang = 'es-ES'; if (v) u.voice = v; u.pitch = 1.15;
         const end = () => { if (i === parts.length - 1) { if (tk === voice.token) talking(false); res(); } };
@@ -230,12 +234,14 @@
     if (tk !== voice.token) return;
     const a = new Audio(url); voice.audio = a;
     const done = new Promise((res) => { a.onended = res; a.onerror = res; a.onpause = res; });
-    a.onplaying = () => { start(); talking(true); };
+    a.onplaying = () => { start(); talking(true); avisa('lumi:voz', { audio: a, url, texto: clean }); };
     try { await a.play(); } catch (e) { start(); voice.blocked = true; voice.pending = clean; tapHint(true); return sleep(readTime(clean)); }
     start(); talking(true);
     await Promise.race([done, sleep(readTime(clean) + 6000)]);
     if (tk === voice.token) talking(false);
   }
+  /* Spec 056: quien quiera (el avatar) se entera de lo que pasa, sin tocar la voz. */
+  function avisa(ev, detail) { try { window.dispatchEvent(new CustomEvent(ev, { detail })); } catch (e) { /* */ } }
   function showSay(text) { sayEl.textContent = text; placeBubble(); }
   /* Lumi dice algo. Con voz: el bocadillo (y onStart) aparecen cuando empieza a sonar. Sin voz: al momento. */
   async function say(text, { voiceOn = true, wait = true, onStart = null, inmediato = false } = {}) {
@@ -1260,7 +1266,7 @@
   const despedida = (t, min) => Promise.all([sleep(reduced ? 100 : min), Promise.race([say(t), sleep(8000)])]);
   function closeAll() {
     stopSpeaking();                                            // nunca se queda sonando debajo de la clase
-    done = true; run++; clearTimers(); earStop(); if (gato) gato.parar();
+    done = true; run++; clearTimers(); earStop(); if (gato) gato.parar(); if (avatarVivo) { avatarVivo.suelta(); avatarVivo.c.fin(); avatarVivo = null; }
     if (personas) personas.parar(); clearInterval(copiaT); if (memoria) memoria.copiar();   // spec 024
     if (ojo) ojo.finVisita('saltar'); clearInterval(expT);    // spec 025 (si ya se apuntó lo que elegiste, no hace nada)
     if (visibleFn) { document.removeEventListener('visibilitychange', visibleFn); visibleFn = null; }   // spec 026
@@ -2212,8 +2218,39 @@
     const form = h('form', { class: 'lc-form', onsubmit: (e) => { e.preventDefault(); send(input.value); } }, input, micBtn, sendBtn);
     status = h('div', { class: 'lc-status', role: 'status' });
     return h('section', { class: 'lh-chat', 'aria-label': 'Chat con Lumi' },
-      h('header', { class: 'lc-head' }, mini, h('h2', {}, 'Charla con Lumi', h('small', { text: 'Lumi piensa en tu ordenador. Groq o tu modelo de Ollama solo para preguntas generales, sin datos de clase.' })), h('div', { class: 'lc-tools' }, groqSel, readBtn, handsBtn, newBtn, casaBtn, goBtn)),
+      h('header', { class: 'lc-head' }, mini, h('h2', {}, 'Charla con Lumi', h('small', { text: 'Lumi piensa en tu ordenador. Groq o tu modelo de Ollama solo para preguntas generales, sin datos de clase.' })), h('div', { class: 'lc-tools' }, groqSel, readBtn, avatarBtn(), handsBtn, newBtn, casaBtn, goBtn)),
       log, h('div', {}, sugg, status), form);
+  }
+  /* Spec 056: tu avatar en la charla. Se carga solo si lo pides (6 KB) y se recuerda en este navegador. */
+  let avatarVivo = null;
+  /** Spec 060: ¿a qué se puede contestar con la cabeza? A una pregunta de sí o no; tras una explicación, pedir otra más fácil. */
+  function esperaGesto() {
+    const u = [...hist].reverse().find((m) => m.role === 'assistant'); if (!u || !hist.length || hist[hist.length - 1] !== u) return ''; const t = norm(u.content || '').trim();
+    if (/\?\W*$/.test(t)) { const q = t.slice(Math.max(t.lastIndexOf('¿'), 0)); return /^¿?\s*(y |pero |entonces )?(que|cual|cuales|como|cuando|donde|quien|quienes|cuant\w+|por que|a que|de que|en que)\b/.test(q) ? '' : 'sino'; }
+    return t.length > 60 ? 'dicho' : '';
+  }
+  function avatarBtn() {
+    const b = h('button', { type: 'button', 'aria-pressed': 'false', title: 'Tu avatar pone cara a la voz de Lumi', onclick: () => pon(b.getAttribute('aria-pressed') !== 'true') }, '🪞 ', h('span', { text: 'Avatar' }));
+    const quita = () => { if (avatarVivo) { avatarVivo.suelta(); avatarVivo.c.fin(); avatarVivo = null; } };
+    async function pon(on, guarda = true) {
+      quita(); b.setAttribute('aria-pressed', String(on)); if (guarda) try { localStorage.setItem('lumi.avatar.chat', on ? '1' : '0'); } catch (e) { /* */ }
+      if (!on) return;
+      try {
+        const trae = (s, g) => (window[g] ? null : new Promise((ok, mal) => { const x = document.createElement('script'); x.src = '/lab/' + s; x.onload = ok; x.onerror = mal; document.head.append(x); }));
+        await trae('avatar.js', 'LumiAvatar'); await trae('compania.js', 'LumiCompania');
+        // spec 059: si te has escaneado, es tu cara; si no, el dibujo
+        let mia = null; if (localStorage.getItem('lumi.rostro') === '1') try { await trae('rostro.js', 'LumiRostro'); await trae('boveda.js', 'LumiBoveda'); const u = await window.LumiBoveda.lee(); if (u) mia = await window.LumiRostro.desempaqueta(u); } catch (e) { mia = null; }
+        if (b.getAttribute('aria-pressed') !== 'true' || !root.isConnected || done || avatarVivo) return;
+        const c = window.LumiCompania.monta(root, { mia, crea: (cv) => { let a = null; if (mia) try { a = window.LumiRostro.crear(cv, mia, { capas: window.LumiBoveda.capas() }); } catch (e) { a = null; } return a || window.LumiAvatar.crear(cv); },
+          habla: () => { if (!busy && !voice.ocupada && !micBtn.classList.contains('rec')) talkTurn(); }, calla: () => { if (voice.ocupada) stopSpeaking(); }, ocupada: () => busy || micBtn.classList.contains('rec'),
+          espera: () => esperaGesto(), envia: (t) => send(t), sonrisa: () => { const m = root.querySelector('.lc-head .lh-mini'); if (m && !reduced) { m.style.animation = 'none'; void m.offsetWidth; m.style.animation = 'lh-wiggle .9s'; } } });
+        avatarVivo = { c, suelta: window.LumiAvatar.conectar(c.a) }; if (mia) fetch('/assistant/lab/memoria').then((r) => (r.ok ? r.json() : null)).then((m) => { if (m && c.a.niebla) c.a.niebla(m.niebla); }).catch(() => {});
+        c.activa(root.classList.contains('chatmode'));
+      } catch (e) { quita(); b.setAttribute('aria-pressed', 'false'); status.textContent = 'No he podido cargar el avatar.'; }
+    }
+    let quiere = false; try { quiere = localStorage.getItem('lumi.avatar.chat') === '1'; } catch (e) { /* */ }
+    if (quiere) setTimeout(() => pon(true, false), 0);
+    return b;
   }
   function md(text) {
     const box = h('div', {});
@@ -2449,16 +2486,25 @@
     caja.focus();
   }
   /** Spec 040: la etiqueta pequeña de cada respuesta (de dónde salió). */
-  const etiquetaModo = (modo) => modo === 'local' ? '🧠 pensado en tu ordenador' : modo === 'cache' ? '💾 respuesta guardada'
+  const etiquetaModo = (modo) => modo === 'red' ? '🕊️ buscado en Wikipedia (gratis, solo sale tu pregunta)' : modo === 'local' ? '🧠 pensado en tu ordenador' : modo === 'cache' ? '💾 respuesta guardada'
     : /^ollama:/.test(modo) ? `💻 ${nomLocal(modo.slice(7))} (en tu ordenador)` : /^respaldo:/.test(modo) ? `💻 ${nomLocal(modo.slice(9))} (respaldo: Groq no responde)` : /^nube:/.test(modo) ? `☁️ ${modo.slice(5)}${dialogo && /^nube:/.test(dialogo.motor()) ? '' : ' (Groq no responde)'}` : '☁️ Groq';
   function chatSay(text) { stopSpeaking(); const tk = voice.token; return voice.muted ? Promise.resolve() : speakNow(noEmoji(text), tk); }
-  function bubbleMsg(role, text, extra, modo) {
+  /* Spec 055: de dónde sale. Color, símbolo y palabra: nunca solo el color. */
+  const FUENTE = { clase: ['🟢', 'Clase'], apuntes: ['🔵', 'Apuntes'], red: ['🟠', 'Internet'] };
+  function chipsFuente(fuentes) {
+    return h('ul', { class: 'fuentes', 'aria-label': 'De dónde sale' }, fuentes.filter((f) => FUENTE[f.tipo]).map((f) => {
+      const t = `${FUENTE[f.tipo][0]} ${FUENTE[f.tipo][1]}: ${f.donde}`, ok = /^(https:\/\/es\.wikipedia\.org\/|\/biblioteca)/.test(f.url || '');
+      return h('li', { class: f.tipo }, ok ? h('a', { href: f.url, target: '_blank', rel: 'noopener noreferrer', text: t }) : h('span', { text: t }));
+    }));
+  }
+  function bubbleMsg(role, text, extra, modo, fuentes) {
     const b = h('div', { class: 'msg ' + (role === 'user' ? 'user' : 'lumi') + (extra ? ' ' + extra : '') });
     const mi = /michi/.test(extra || '');
     if (role === 'user') b.textContent = text;
     else {
       b.append(h('button', { type: 'button', class: 'say', title: 'Escuchar', 'aria-label': 'Escuchar esta respuesta', text: '🔊', onclick: () => (mi ? LV.vozMichi && LV.vozMichi(text) : chatSay(text)) }), md(text));
       if (modo) b.append(h('small', { class: 'modo', text: mi ? '🐱 Michi' : etiquetaModo(modo) }));   // spec 028 · spec 040
+      if (fuentes && fuentes.length) b.append(chipsFuente(fuentes));
     }
     log.append(b); log.scrollTop = log.scrollHeight;
     return b;
@@ -2466,11 +2512,11 @@
   function greetChat() {
     const g = hist.length ? null : '¡Genial, vamos a charlar! Pregúntame lo que quieras: dudas de clase, curiosidades, ideas para una actividad… o pídeme un chiste. 😄';
     sugg.hidden = hist.length > 0;
-    hist.forEach((m) => bubbleMsg(m.role, m.content, m.quien === 'michi' ? 'michi' : '', m.modo));
+    hist.forEach((m) => bubbleMsg(m.role, m.content, m.quien === 'michi' ? 'michi' : '', m.modo, m.fuentes));
     if (g) { bubbleMsg('assistant', g); if (readOn) chatSay(g); }
   }
   function openChat() {
-    root.classList.add('chatmode'); run++; clearTimers(); earStop();
+    root.classList.add('chatmode'); run++; clearTimers(); earStop(); if (avatarVivo) avatarVivo.c.activa(true);
     if (reloj) reloj.pausar(true, 'chat');                    // la habitación se queda quieta mientras charláis
     if (C) { standFront(); if (LV.OSCURO) quitarOscuro(); } thinkEl.classList.remove('on'); showSay('');
     faces = [C.svg, ...root.querySelectorAll('.lh-mini svg')];
@@ -2483,7 +2529,7 @@
   function volverHabitacion(silencio) {
     if (!root || !root.classList.contains('chatmode') || done) return;
     stopSpeaking(); earStop();
-    root.classList.remove('chatmode'); reloj.pausar(false, 'chat');
+    root.classList.remove('chatmode'); reloj.pausar(false, 'chat'); if (avatarVivo) avatarVivo.c.activa(false);
     faces = [C.svg];
     phase = 'waiting'; round = 0; next.moodLine = '';
     top.hidden = false; popup(true);
@@ -2561,14 +2607,14 @@
     input.value = ''; input.style.height = 'auto';
     hist.push({ role: 'user', content: text }); bubbleMsg('user', text);
     const typing = h('div', { class: 'typing', 'aria-label': 'Lumi está pensando' }, h('i'), h('i'), h('i')); log.append(typing); log.scrollTop = log.scrollHeight;
-    status.textContent = 'Lumi está pensando…';
-    let reply = null, err = null, quien = 'lumi', modo = 'groq', accion = null, lumiDice = null, ordenChat = null;
+    status.textContent = 'Lumi está pensando…'; avisa('lumi:piensa');
+    let reply = null, err = null, quien = 'lumi', modo = 'groq', accion = null, fuentes, lumiDice = null, ordenChat = null;
     try {
       const aMichi = dialogo && (LV.esConsolaMichi(text) || dialogo.aQuien(text) === 'michi');
       if (dialogo && (aMichi || dialogo.politica() !== 'siempre')) {   // spec 028: primero en local; Groq solo si aporta
         const prev = hist.slice(0, -1).filter((m) => m.g).slice(-2).map((m) => ({ role: m.role, content: m.content }));
         const r = await dialogo.responder(text, { via: 'chat', prev });
-        reply = r.texto || (r.silencio ? '¿Mmm? No te he entendido. 🙂' : ''); quien = r.quien; modo = r.modelo && (r.modo === 'ollama' || r.modo === 'respaldo' || r.modo === 'nube') ? `${r.modo}:${r.modelo}` : r.modo; accion = r.accion || null; lumiDice = r.lumi || null;
+        reply = r.texto || (r.silencio ? '¿Mmm? No te he entendido. 🙂' : ''); quien = r.quien; modo = r.modelo && (r.modo === 'ollama' || r.modo === 'respaldo' || r.modo === 'nube') ? `${r.modo}:${r.modelo}` : r.modo; accion = r.accion || null; lumiDice = r.lumi || null; fuentes = r.fuentes && r.fuentes.length ? r.fuentes : undefined;
         ordenChat = r.orden ? { id: r.orden.id, acepta: r.acepta } : null;
       } else {                                                 // «Groq: siempre»: la charla de siempre, sin lo que se contestó en local
         // a Groq solo van los turnos que ya fueron de Groq y lo que preguntas ahora (no lo que Lumi contestó en local)
@@ -2589,8 +2635,9 @@
     if (reply) {
       const nube = modo === 'groq' || modo === 'cache' || /^(ollama|respaldo):/.test(modo);   // spec 040: también los turnos de un modelo local
       if (nube) hist[hist.length - 1].g = true;
-      hist.push({ role: 'assistant', content: reply, quien, modo, g: nube || undefined }); ss.set(CHAT, JSON.stringify(hist.slice(-40)));
-      bubbleMsg('assistant', reply, quien === 'michi' ? 'michi' : '', modo);
+      hist.push({ role: 'assistant', content: reply, quien, modo, g: nube || undefined, fuentes }); ss.set(CHAT, JSON.stringify(hist.slice(-40)));
+      bubbleMsg('assistant', reply, quien === 'michi' ? 'michi' : '', modo, fuentes);
+      avisa('lumi:respuesta', { quien, modo, fuentes: fuentes || [], sinPruebas: !fuentes && /no lo se|ni idea|no se nada/.test(norm(reply)) });
       if (lumiDice) setTimeout(() => { if (log.isConnected) bubbleMsg('assistant', lumiDice, '', 'local'); }, 1800);
       if (accion === 'orden' && ordenChat && ordenChat.acepta && LV.porId && LV.porId(ordenChat.id)) { M.pedir(ordenChat.id); ordenOk = ordenChat.id; }   // lo hará al volver
       if (accion === 'consola') setTimeout(() => abrirConsola(), 900);

@@ -73,6 +73,7 @@
     if (w === null) { resalta(a); return `Tu navegador no deja abrir ventanas por voz. Pulsa el botón resaltado «${nombre}».`; }
     return true;
   };
+  const ventana = (u) => (window.open(u, '_blank', 'noopener') === null ? `Tu navegador no deja abrir ventanas por voz. Escribe ${location.origin}${u} o búscalo en el Laboratorio.` : true);
   const resalta = (el) => { if (!el) return; el.classList.add('ao-resalta'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => el.classList.remove('ao-resalta'), 6000); };
   const g = (n) => { try { return typeof window[n] === 'function' ? window[n] : null; } catch (e) { return null; } };
   const st = () => { try { return typeof state !== 'undefined' ? state : null; } catch (e) { return null; } };   // eslint-disable-line no-undef
@@ -172,6 +173,14 @@
     { id: 'analytics', g: 'Ir a', label: 'Abrir Analytics', f: ['analytics', 'analitica', 'abre analytics', 'estadisticas de mis clases', 'graficas', 'graficos'], hacer: () => abre('lnkAnalytics', 'Analytics') },
     { id: 'estudio', g: 'Ir a', label: 'Abrir la zona de Estudio', f: ['estudio', 'zona de estudio', 'abre estudio', 'juegos', 'jardin', 'pomodoro'], hacer: () => abre('lnkEstudio', 'Estudio') },
     { id: 'cronica', g: 'Ir a', label: 'Abrir la Crónica del curso', f: ['cronica', 'abre la cronica', 'historia del curso', 'cronica del curso'], hacer: () => abre('lnkCronica', 'Crónica') },
+    { id: 'biblioteca', g: 'Ir a', label: 'Abrir la Biblioteca (tus apuntes)', f: ['biblioteca', 'abre la biblioteca', 'biblioteca de apuntes', 'mis apuntes guardados'], hacer: () => abre('lnkBiblioteca', 'Biblioteca') },
+    { id: 'laboratorio', g: 'Ir a', label: 'Abrir el Laboratorio (avatar, galaxia, señales y rendimiento)', f: ['laboratorio', 'abre el laboratorio', 'galaxia de conceptos', 'mi avatar', 'panel de rendimiento'], hacer: () => abre('lnkLaboratorio', 'Laboratorio') },
+    { id: 'animo', g: 'Ir a', label: 'Abrir la veleta de la clase (qué temas cuestan y cuáles gustan)', f: ['veleta', 'la veleta', 'animo de la clase', 'como va la clase', 'donde se han perdido', 'que temas cuestan', 'que ha gustado'], hacer: () => ventana('/animo') },
+    { id: 'miavatar', g: 'Ir a', label: 'Escanear mi cara o ver mi reflejo', f: ['mi reflejo', 'escanear mi cara', 'escanea mi cara', 'escanear con el movil', 'foto o avatar'], hacer: () => ventana('/rostro') },
+    // spec 059: el mando se descarga solo si se pide; la cámara la enciende la persona en su panel
+    { id: 'sinmanos', g: 'Aspecto', label: 'Manejar la pantalla sin manos (nariz, dedo u ojos)', f: ['sin manos', 'control sin manos', 'manejar sin manos', 'control con la cara', 'raton con la nariz', 'puntero con la nariz'], hacer: () => {
+      const va = () => window.LumiMando.abre(); if (window.LumiMando) { va(); return true; }
+      const s = document.createElement('script'); s.src = '/lab/control.js'; s.onload = va; document.head.append(s); return true; } },
     { id: 'aula', g: 'Ir a', label: 'Abrir el Aula', f: ['abre el aula', 'aula', 'panel del aula'], hacer: () => pulsa(boton(/^aula$|^\W*aula$/) || boton(/\baula\b/)) },
     { id: 'envivo', g: 'Ir a', label: 'Aula en vivo (subtítulos en los móviles)', f: ['en vivo', 'aula en vivo', 'subtitulos en directo', 'en directo', 'emitir'], hacer: () => pulsa('btnLive') },
     { id: 'compartir', g: 'Ir a', label: 'Compartir la clase', f: ['compartir', 'comparte', 'compartir clase', 'codigo qr', 'qr', 'compartir con los alumnos'], k: 'C', hacer: () => pulsa('btnShare') },

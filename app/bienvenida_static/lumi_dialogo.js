@@ -304,8 +304,15 @@
         return junta(`Conozco ${r.conceptos} conceptos de tus clases.`, r.vistos ? `Hemos repasado ${r.vistos} y ya dominas ${r.dominados}.` : 'Aún no hemos repasado ninguno juntos.', r.tocan ? `Hoy toca repasar ${r.tocan}. 📚` : '', r.ensenados ? `Y tú me has enseñado ${r.ensenados}. 🤓` : '');
       },
     };
+    /** Spec 053/054: lo que pone en tus apuntes (la estantería de la casita) y, si no cuadra con la clase, el aviso. */
+    const deApuntes = (srv) => (srv.apuntes ? junta(elige(['Lo he buscado en mi estantería. 📚', 'Espera, que esto lo tengo en la biblioteca… 📖', 'Michi estaba sentado justo encima de esa página. 🐾']),
+      srv.contraste || `En tus apuntes (${srv.apuntes.donde}) pone: «${srv.apuntes.frase}»`) : '');
     /** Lo de clase: el dato + dónde salió + lo que Lumi vivió con él + su opinión. */
     const clase = (srv, t) => {
+      const r = claseSola(srv, t), a = srv.intent === 'clase_resumen' ? '' : deApuntes(srv);
+      return r && a ? junta(r, a) : r || a || null;
+    };
+    const claseSola = (srv, t) => {
       const c = srv.concepto;
       if (srv.intent === 'clase_resumen') return srv.resumen ? junta('Te lo resumo:', srv.resumen) : 'Todavía no tengo ninguna clase guardada. 📚';
       if (!c && srv.intent === 'clase_buscar' && srv.fragmentos && srv.fragmentos.length) {
@@ -393,12 +400,45 @@
     };
     LV.temaDialogo = temaDe;
     let groqCaidoHasta = 0, avisoT = 0;                         // si Groq falla, no se insiste en 3 min ni se repite el aviso
-    const general = async (texto, prev) => {
+    /* Spec 055 · la paloma mensajera: para un dato concreto, primero Wikipedia (frases literales, con su enlace). Si no hay
+       una que lo responda, contesta Groq como siempre. Fuera solo sale la búsqueda. */
+    const DATO = /^(que (es|son|era|eran|fue|significa)|quien(es)? |cuando |donde |cual(es)? |cuant[oa]s? |en que |de que |hablame |cuentame (algo )?(de|sobre) |explicame (que|quien) )/;
+    let wikiPausa = 0;                                          // si Wikipedia pide calma (429), un minuto sin preguntar
+    const wikipedia = async (consulta) => {
+      if (Date.now() < wikiPausa) return null;
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 4000);
+      try {
+        const u = 'https://es.wikipedia.org/w/api.php?' + new URLSearchParams({ origin: '*', action: 'query', format: 'json', formatversion: '2', generator: 'search', gsrsearch: consulta, gsrlimit: '5',
+          prop: 'extracts|pageprops', ppprop: 'disambiguation', explaintext: '1', exintro: '1', exlimit: '5', redirects: '1' });
+        const r = await fetch(u, { signal: ctl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+        if (!r.ok) { if (r.status === 429 || r.status >= 500) wikiPausa = Date.now() + 60e3; return null; }
+        const ps = ((await r.json()).query || {}).pages || [];
+        return ps.filter((p) => p.extract && !(p.pageprops && 'disambiguation' in p.pageprops)).sort((a, b) => a.index - b.index).map((p) => ({ titulo: p.title, texto: p.extract.slice(0, 12000) }));
+      } catch (e) { return null; } finally { clearTimeout(to); }
+    };
+    LV.wikipedia = wikipedia;
+    let parecida = null;                                        // un artículo que quizá lo diga, para poder comprobarlo
+    const paloma = async (texto) => {
+      parecida = null;
+      if (!DATO.test(norm(texto)) || /\b(el|ella|ellos|eso|esto|ese|esa) ?$/.test(norm(texto))) return null;
+      const q = { texto: String(texto).slice(0, 300) };
+      let w = await pedir('/assistant/red/preguntar', q, 3000);
+      if (w && w.nivel === 'buscar') { const paginas = await wikipedia(w.consulta); w = await pedir('/assistant/red/preguntar', paginas ? { ...q, paginas } : { ...q, sin_red: true }, 4000); }
+      if (w && w.nivel === 'relacionada' && (w.cerca || []).length) parecida = w.cerca[0];
+      if (!w || w.nivel !== 'respaldada' || !w.frases.length) return null;
+      const intro = elige(['He mandado a mi paloma mensajera y trae esto: 🕊️', 'La paloma ha vuelto (Michi casi la caza): 🕊️', 'Esto es lo que pone fuera: 🕊️']);
+      return { texto: junta(intro, `«${w.frases.map((f) => f.texto).join(' ')}»`), modo: 'red',
+        fuentes: [{ tipo: 'red', donde: `Wikipedia · ${w.frases[0].titulo}`, url: w.frases[0].url }] };
+    };
+    const general = async (texto, prev, sinRed = false) => {
       if (E.groq === 'nunca') return { texto: noLoSe(), modo: 'local' };
+      const wiki = sinRed ? null : await paloma(texto);
+      if (wiki) return wiki;
       if (Date.now() < groqCaidoHasta && !local()) return { texto: noLoSe(), modo: 'local' };
       const pv = (prev || []).slice(-2).map((m) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content || '').slice(0, 300) })).filter((m) => m.content.trim());
       const r = await pedir('/assistant/lumi/general', { texto: String(texto).slice(0, 400), prev: pv, motor: E.motor || 'groq' }, 40000);   // spec 040b: el cerebro integrado tarda ~20 s en cargar la primera vez
-      if (r && r.reply) return { texto: r.reply, modo: ['cache', 'ollama', 'respaldo', 'nube'].includes(r.modo) ? r.modo : 'groq', modelo: r.model, restantes: r.restantes };
+      if (r && r.reply) return { texto: r.reply, modo: ['cache', 'ollama', 'respaldo', 'nube'].includes(r.modo) ? r.modo : 'groq', modelo: r.model, restantes: r.restantes,
+        fuentes: parecida ? [{ tipo: 'red', donde: `Compruébalo: Wikipedia · ${parecida.titulo}`, url: parecida.url }] : undefined };   // un modelo se puede equivocar
       if (r && r.modo === 'sin_presupuesto') return { texto: 'Hoy ya he pensado mucho en internet y necesito descansar la cabeza… 😅 Pregúntame cosas de tus clases o de mi casita.', modo: 'local', restantes: 0 };
       if (r && r.modo === 'vacio') return { texto: '', modo: 'local', vacio: true };
       groqCaidoHasta = Date.now() + 3 * 60e3;
@@ -406,6 +446,14 @@
       return { texto: noLoSe(), modo: 'local', error: true };
     };
 
+    /** De dónde sale lo que contesta en local: tus clases (🟢) y tus apuntes (🔵). */
+    const deSrv = (srv) => {
+      const f = (srv.fragmentos || [])[0], out = [];
+      if (srv.concepto) out.push({ tipo: 'clase', donde: srv.concepto.session || 'concepto de clase' });
+      else if (srv.frase || (srv.intent === 'clase_buscar' && f)) out.push({ tipo: 'clase', donde: f ? [f.who, String(f.ts || '').slice(0, 10)].filter(Boolean).join(' · ') : 'tus clases' });
+      if (srv.apuntes) out.push({ tipo: 'apuntes', donde: srv.apuntes.donde, url: '/biblioteca' });
+      return out;
+    };
     /** Responde a una frase. via: 'chat' | 'habitacion'. prev: turnos anteriores de Groq (sin datos de clase). */
     D.responder = async (texto, { via = 'chat', prev = [], voz: porVoz = false } = {}) => {
       texto = arregla(texto);
@@ -448,13 +496,16 @@
       if (/^(era (una )?broma|es (una )?broma|broma|que es broma|jaja\w*|jeje\w*|jiji\w*|xd)$/.test(n)) { E.n.local += 1; salvar(); return { quien: 'lumi', texto: elige(['¡Jaja! Casi me lo creo. 😄', '¡Ah, vale! Me habías asustado. 😅', 'Jajaja, ¡qué gracioso! 😄']), modo: 'local', intent: 'broma' }; }
       if (E.quiz && /^(y )?(dime|que es|que son|quien|explicame|hablame|cuentame|como|cuando|donde|por que|cual)\b/.test(n)) E.quiz = null;   // es una pregunta, no la respuesta del repaso
       // «háblame de X», «¿qué me puedes decir sobre X?», «X dime», «con Groq …»: conocimiento general (si no es un concepto de tus clases)
+      let enApuntes = null;
       const conGroq = CON_GROQ.test(n), tema = temaDe(conGroq ? n.replace(CON_GROQ, ' ').replace(/\s+/g, ' ').trim() : n);
       if ((conGroq || tema) && E.groq !== 'nunca') {
         const srvT = tema && !conGroq ? await D.entender(tema, 'lumi') : null;
-        if (!(srvT && srvT.concepto && srvT.conf >= 0.5)) {
+        const srvA = srvT && !srvT.concepto && !srvT.apuntes ? await D.entender(`¿Qué es ${tema}?`, 'lumi') : null;   // un nombre suelto («Kruskal») se busca también en tus apuntes
+        enApuntes = srvT && srvT.apuntes ? srvT : srvA && srvA.apuntes ? srvA : null;
+        if (!enApuntes && !(srvT && srvT.concepto && srvT.conf >= 0.5)) {
           const q = tema ? `Háblame de ${tema}` : (n.replace(CON_GROQ, ' ').replace(/\b(dime|porfa|por favor)\b/g, ' ').replace(/\s+/g, ' ').trim() || texto);
-          const g = await general(q, prev);
-          if (!g.vacio) { E.n[g.modo] = (E.n[g.modo] || 0) + 1; E.tema = { intent: 'general', t: Date.now() }; salvar(); return { quien: 'lumi', texto: g.texto, modo: g.modo, modelo: g.modelo, intent: 'general', restantes: g.restantes }; }
+          const g = await general(q, prev, conGroq);
+          if (!g.vacio) { E.n[g.modo] = (E.n[g.modo] || 0) + 1; E.tema = { intent: 'general', t: Date.now() }; salvar(); return { quien: 'lumi', texto: g.texto, modo: g.modo, modelo: g.modelo, intent: 'general', restantes: g.restantes, fuentes: g.fuentes }; }
         }
       }
       if (/\b(reflexion\w*|repas\w*|estudi\w*|pensar|hablar) (sobre |de )?(las |mis |la |lo de )?clases?\b|\bvamos a (estudiar|repasar)\b/.test(n) && saber) { const r = repaso(); E.n.local += 1; salvar(); return { quien: 'lumi', texto: r.texto, modo: 'local', intent: 'clase_repaso', accion: r.accion || null }; }
@@ -469,8 +520,8 @@
         const def = (saber.datos().find((x) => norm(x.term) === norm(q.term)) || {}).definition || '';
         E.n.local += 1; return { quien: 'lumi', texto: junta('¡No pasa nada! 🙂', def ? `«${q.term}»: ${fin(def)}` : '', 'Te lo vuelvo a preguntar pronto.'), modo: 'local', intent: 'quiz_respuesta' };
       }
-      const srv = srv0 || await D.entender(texto, 'lumi');
-      let it = srv.intent, out = null, accion = null;
+      const srv = srv0 || enApuntes || await D.entender(texto, 'lumi');
+      let it = srv.intent, out = null, accion = null, fuentes;
       if (/\b(hablame|cuentame|dime algo|que sabes) (sobre|de|del|acerca de) (michi|tu gato|el gato)\b/.test(n)) it = 'sobre_michi';
       if (it === 'sobre_michi' && !/\b(michi|gato|gatito)\b/.test(n)) { it = 'general'; srv.conf = Math.min(srv.conf ?? 0.3, 0.3); }   // «¿qué opinas del fútbol?» no va de Michi
       if (it === 'llamada' || it === 'parar') accion = it === 'llamada' ? 'escucha' : 'parar';
@@ -479,15 +530,15 @@
       // poca seguridad: mejor preguntar que contestar otra cosa
       const dudoso = srv.conf != null && srv.conf < 0.42 && !srv.concepto && !srv.regla && !CLASE_IT.has(it);
       if (/^(y eso|por que|cuentame mas|mas|y que mas|sigue)\??$/.test(n)) out = masSobreTema(srv, texto);
-      if (!out && !srv.concepto && (it === 'clase_que_es' || it === 'clase_buscar') && E.groq !== 'nunca' && !/\b(clase|clases|profe|profesor|apuntes|dijo|dijimos|vimos|explico|tema de hoy)\b/.test(n)) {
+      if (!out && !srv.concepto && !srv.apuntes && (it === 'clase_que_es' || it === 'clase_buscar') && E.groq !== 'nunca' && !/\b(clase|clases|profe|profesor|apuntes|dijo|dijimos|vimos|explico|tema de hoy)\b/.test(n)) {
         const g = await general(tema ? `Háblame de ${tema}` : texto, prev);   // a Groq solo va tu pregunta, nunca lo de clase
-        if (!g.error && !g.vacio && g.modo !== 'local') {
+        if (!g.error && !g.vacio && g.modo !== 'local' && !(g.modo === 'respaldo' && srv.frase)) {   // una frase real de clase vale más que el modelo pequeño de respaldo
           const cita = srv.frase ? String(srv.frase).replace(/\s+/g, ' ').slice(0, 140) : '';
           E.n[g.modo] = (E.n[g.modo] || 0) + 1; E.tema = { intent: 'general', t: Date.now() }; salvar();
-          return { quien: 'lumi', texto: cita ? `${g.texto} (En tus clases salió de pasada: «${cita}${cita.length >= 140 ? '…' : ''}»)` : g.texto, modo: g.modo, modelo: g.modelo, intent: 'general', restantes: g.restantes };
+          return { quien: 'lumi', texto: cita ? `${g.texto} (En tus clases salió de pasada: «${cita}${cita.length >= 140 ? '…' : ''}»)` : g.texto, modo: g.modo, modelo: g.modelo, intent: 'general', restantes: g.restantes, fuentes: [...(g.fuentes || []), ...(cita ? deSrv({ ...srv, apuntes: null }) : [])] };
         }
       }
-      if (!out && (it === 'clase_que_es' || it === 'clase_resumen' || it === 'clase_buscar' || srv.concepto)) out = clase(srv, texto);
+      if (!out && (it === 'clase_que_es' || it === 'clase_resumen' || it === 'clase_buscar' || srv.concepto || srv.apuntes)) { out = clase(srv, texto); if (out) fuentes = deSrv(srv); }
       if (!out && it === 'clase_repaso') { const r = repaso(); out = r.texto; accion = r.accion || null; }
       if (!out && it === 'tiempo' && via === 'habitacion') { out = ''; accion = 'tiempo'; }
       if (out == null && RESP[it] && !(it === 'general') && !dudoso) out = RESP[it](texto, srv);
@@ -500,7 +551,7 @@
           const g = await general(suelto ? `Háblame de ${texto}` : texto, prev);
           if (g.vacio) return { quien: 'lumi', texto: '', silencio: true, intent: 'ruido' };
           E.n[g.modo] = (E.n[g.modo] || 0) + 1; E.tema = { intent: 'general', t: Date.now() }; salvar();
-          return { quien: 'lumi', texto: g.texto, modo: g.modo, modelo: g.modelo, intent: 'general', conf: srv.conf, restantes: g.restantes };
+          return { quien: 'lumi', texto: g.texto, modo: g.modo, modelo: g.modelo, intent: 'general', conf: srv.conf, restantes: g.restantes, fuentes: g.fuentes };
         }
         const alt = (srv.alt || []).map((x) => x[0]).find((k) => ETIQUETA[k]);
         out = dudoso && alt ? `Mmm… ¿me preguntas ${ETIQUETA[alt]}? Si es eso, dímelo de otra forma y te contesto. 🙂`
@@ -509,7 +560,7 @@
       }
       if (!E.tema || !['clase_que_es'].includes(it)) E.tema = { intent: it, t: Date.now() };
       E.n.local += 1; salvar();
-      return { quien: 'lumi', texto: out, modo: 'local', intent: it, conf: srv.conf, accion, concepto: srv.concepto ? srv.concepto.term : null };
+      return { quien: 'lumi', texto: out, modo: 'local', intent: it, conf: srv.conf, accion, fuentes, concepto: srv.concepto ? srv.concepto.term : null };
     };
     D.clasificaLocal = (t, a = 'lumi') => clasificaLocal(t, a, ejemplos);
     D.presupuesto = () => pedir('/assistant/lumi/presupuesto', null, 3000);

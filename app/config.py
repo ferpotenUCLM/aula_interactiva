@@ -182,3 +182,15 @@ _VISION_RULES = (
 )
 for _flavor in FLAVORS.values():
     _flavor["vision_prompt"] = _VISION_RULES + _flavor["vision_prompt"]
+
+
+class Luego:
+    """Una biblioteca pesada que se carga la primera vez que se usa, y no al arrancar (spec 061). `lumi_escudo.precalentar`
+    las va trayendo en segundo plano: abrir la app ya no espera por ellas."""
+
+    def __init__(self, nombre: str):
+        self.__dict__["_nombre"] = nombre
+
+    def __getattr__(self, k: str):
+        import importlib
+        return getattr(importlib.import_module(self._nombre), k)

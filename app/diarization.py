@@ -7,6 +7,7 @@ import io
 import json
 import uuid
 from datetime import datetime
+from importlib.util import find_spec
 from pathlib import Path
 from typing import Optional
 
@@ -18,6 +19,7 @@ from .config import (
     SETTINGS_FILE,
     DEFAULT_THRESHOLD,
     DIAR_MARGIN,
+    Luego,
 )
 
 # ---------------------------------------------------------------------------
@@ -27,10 +29,8 @@ DIAR_OK = False
 _np = None
 try:
     import numpy as _np
-    from scipy.fftpack import dct as _dct
-    from scipy.io import wavfile as _wavfile
-    from scipy import signal as _sig
-    DIAR_OK = True
+    DIAR_OK = find_spec("scipy") is not None
+    _fft, _wavfile, _sig = Luego("scipy.fftpack"), Luego("scipy.io.wavfile"), Luego("scipy.signal")          # spec 061: 7 s menos al arrancar
 except Exception:  # pragma: no cover - se informa en /health
     pass
 
@@ -118,7 +118,7 @@ def _voiceprint_from_wav(wav_bytes: bytes) -> Optional[list[float]]:
         fb[m - 1, lo] = (lo - a) / max(b - a, 1)
         fb[m - 1, hi] = (c - hi) / max(c - b, 1)
     mel_e = power @ fb.T
-    mfcc = _dct(_np.log(mel_e + 1e-10), type=2, axis=1, norm="ortho")[:, :N_MFCC]
+    mfcc = _fft.dct(_np.log(mel_e + 1e-10), type=2, axis=1, norm="ortho")[:, :N_MFCC]
     # c1..c12 (sin c0), media temporal, centrado por dimension y L2.
     feat = mfcc.mean(0)[1:]
     feat = feat - feat.mean()

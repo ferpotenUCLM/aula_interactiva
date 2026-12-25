@@ -10,7 +10,6 @@ import re
 from datetime import datetime
 from typing import Optional
 
-import edge_tts
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse, Response, StreamingResponse
 from starlette.concurrency import run_in_threadpool
@@ -23,6 +22,7 @@ from .config import (
     FLAVORS,
     DEFAULT_THRESHOLD,
     LOG_DIR,
+    Luego,
 )
 from .diarization import DIAR_OK, FEAT_VERSION, store
 from .models import FusionRequest, SessionLogRequest, SettingsRequest, TTSRequest
@@ -31,6 +31,7 @@ from .html_template import HTML
 from .lumi_vad import clean_transcript, has_speech
 
 router = APIRouter()
+edge_tts = Luego("edge_tts")
 
 # Limite de subida por archivo (audio/imagen). Evita agotar la memoria.
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024

@@ -106,6 +106,31 @@ todos todas otro otra otros otras mismo misma mucho mucha muchos muchas poco nad
 hasta desde segun sino solo luego asi bien vale claro hola gracias favor siguiente anterior ejemplo momento
 parte veces tipo forma manera tiempo vez creo parece ademas aunque entre sobre tras durante nuestro nuestra
 imagen muestra persona usuario sesion clase modo ayuda probar prueba pruebo funciona funcionando""".split())
+# Lo que se guarda de la pizarra no es solo lo que pone en ella: el lector local antepone «Texto de la pizarra (leído en tu
+# ordenador…):» y las descripciones automáticas cuentan cómo se ve («texto en color blanco», «parte superior izquierda»).
+# Eso no lo ha dicho ni escrito nadie: no cuenta como tema (spec 053). En lo hablado, «texto» sigue contando.
+_BOARD_PREFIX = re.compile(r"^\s*texto de (?:la|el) \w+ \(le[ií]do [^)]*\):\s*", re.I)
+_BOARD_FAIL = re.compile(r"^\s*sin conexi[oó]n: no se ha podido describir la imagen", re.I)
+# muletillas al hablar: no son temas (solo afecta a las listas de temas, no a la búsqueda)
+_TOPIC_STOP = set(_TOPIC_STOP) | set("""nosotros nosotras vosotros ustedes menos siempre nunca acabar acaba acabo gente entonces ademas
+quizas incluso todavia aunque mientras verdad mejor""".split())
+_BOARD_STOP = set("""texto pantalla captura color fondo blanco blanca negro negra azul rojo roja verde amarillo amarilla gris
+superior inferior izquierda izquierdo derecha derecho centro central esquina visible legible superpuesto superpuesta ubicacion
+ubicaciones boton icono barra ventana panel interfaz letra elemento contenido contiene incluye aparece aparecen observa
+observan describe descripcion presenta presentan ilustracion fotografia imagenes titulo vista video canal miniatura principal
+debajo encima detalle plano oscuro oscura pequeno visualizaciones suscriptores suscribirse compartir objeto hombre mujer""".split())
+
+
+def limpia_pizarra(text: str) -> str:
+    """El contenido de una captura de pizarra o pantalla, sin la etiqueta que le pone la app."""
+    return "" if _BOARD_FAIL.match(text or "") else _BOARD_PREFIX.sub("", text or "")
+
+
+def es_descripcion(n: str) -> bool:
+    """¿Es una palabra (ya normalizada) de describir la imagen, no de lo que enseña?"""
+    return n in _BOARD_STOP or (n.endswith("s") and n[:-1] in _BOARD_STOP)
+
+
 _OVERVIEW = re.compile(r"(resum|de que (trata|hab)|que paso|ultima sesion|cuent)")     # panorama general
 _WEAK_OVERVIEW = re.compile(r"que (se dijo|dijeron)")                                  # panorama solo si no hay tema concreto
 
@@ -212,8 +237,15 @@ def _rank_sem(query: str, docs: list[dict], k: int = 20) -> list[dict]:
     return [docs[i] for i, s in (r or []) if s >= SEM_MIN and s >= best - 0.04]
 
 
-def _hybrid(query: str, docs: list[dict], fts: list[dict], k: int = 6) -> list[dict]:
-    return _fuse([_rank(query, docs, 20), _rank_ngram(query, docs, 20), fts, _rank_sem(query, docs, 20)], k)
+def _hybrid(query: str, docs: list[dict], fts: list[dict], k: int = 6, ix=None) -> list[dict]:
+    """Con índice (spec 053) no se recalcula nada por pregunta; sin él, o si falla, como siempre."""
+    try:
+        from app.lumi_evidencia import indice
+        ix = ix or indice("suelto", docs)
+        pal, ngr = ix.palabras(query, 20), ix.ngramas(query, 20)
+    except Exception:
+        pal, ngr = _rank(query, docs, 20), _rank_ngram(query, docs, 20)
+    return _fuse([pal, ngr, fts, _rank_sem(query, docs, 20)], k)
 
 
 def _split(raw: str) -> tuple[str, str]:
@@ -261,7 +293,8 @@ def _docs(entries: list[Entry]) -> list[dict]:
     A = _a()
     st = _store()
     _sync_logs(st)
-    docs = st.recent(3000)
+    from app.lumi_evidencia import MAX_DOCS
+    docs = st.recent(MAX_DOCS)
     seen = {d["text"] for d in docs if d["src"] == "archive"}
     for e in entries:
         text = A._clean(e.text)
@@ -390,8 +423,46 @@ def _local_answer(hits: list[dict], overview: bool) -> str:
     if hits:
         h = hits[0]
         quien = "La pizarra" if h["who"] == "pizarra" else (h["who"] or "Alguien")
-        return f"Encontré {len(hits)} fragmentos relacionados. El más cercano: {quien} dijo: {h['text']}"
+        cuantos = "1 fragmento relacionado. Es este" if len(hits) == 1 else f"{len(hits)} fragmentos relacionados. El más cercano"
+        return f"Encontré {cuantos}: {quien} dijo: {h['text']}"
     return "No encuentro nada sobre eso en las sesiones guardadas."
+
+
+def _insuficiente(cerca: list[dict]) -> str:
+    """Hay algo parecido, pero no contesta a la pregunta: se dice así (spec 053)."""
+    h = cerca[0]
+    quien = "la pizarra" if h["who"] == "pizarra" else (h["who"] or "alguien")
+    return f"No tengo pruebas de eso en tus clases. Lo que más se parece, aunque no lo responde, es de {quien}: «{h['text'][:200]}»"
+
+
+_SEGUIMIENTO = re.compile(r"^(y|e|pero|entonces|por que|porque|como|eso|ese|esa|mas|que mas|sigue|explicalo|repitelo)\b")
+
+
+def _apuntes(q: str) -> tuple[list[dict], Optional[dict]]:
+    """Lo que dicen los apuntes de la biblioteca y, si no cuadra con la clase, el aviso. Nunca va a la nube."""
+    try:
+        from app import lumi_biblioteca as L
+        j = L.buscar(q, 3)
+        if j["nivel"] != "respaldada":
+            return [], None
+        return [L.cita(d, q) for d in j["hits"]], L.contraste_de(q, j["hits"])
+    except Exception:
+        return [], None
+
+
+def _con_apuntes(r: dict, ap: list[dict], con: Optional[dict], hay_clase: bool) -> dict:
+    if ap:
+        a = ap[0]
+        if con:                                      # el aviso ya trae las dos citas: no se repiten
+            from app.lumi_biblioteca import frase_contraste
+            r["contraste"] = con
+        dice = f"en tus apuntes ({a['donde']}) pone: «{a['frase']}»"
+        r["answer"] = f"{r['answer']} {frase_contraste(con)}" if con else f"{r['answer']} Y {dice}" if hay_clase else f"En tus clases no lo encuentro, pero {dice}"
+        r["sources"] = r["sources"][:3 if hay_clase else 0]
+        n = max([s["n"] for s in r["sources"]], default=0)
+        r["sources"] += [{"n": n + i, "ts": "", "who": "📄 " + x["donde"], "text": x["frase"][:200], "src": "apuntes"}
+                         for i, x in enumerate(ap[:2], 1)]
+    return r
 
 
 def _src(n: int, d: dict) -> dict:
@@ -403,11 +474,27 @@ async def ask(body: AskIn) -> dict:
     _M["ask"] += 1
     docs = _docs(body.entries)
     nq = _norm(body.question)
-    hits = _hybrid(body.question, docs, _store().fts_search(_tok(body.question), 20), 6)
+    from app.lumi_evidencia import buscar
+    q = body.question
+    ev = buscar(q, docs, _store().fts_search(_tok(q), 20), 6)
+    if ev["nivel"] != "respaldada" and _SEGUIMIENTO.match(nq.strip(" ¿¡")) and len(_tok(q)) <= 3:
+        antes = [t.text for t in body.history if t.role == "user" and t.text.strip() != q.strip()]
+        if antes:                                    # «¿y por qué?»: se busca junto con lo que preguntaste antes
+            q2 = f"{antes[-1]} {q}"
+            ev2 = buscar(q2, docs, _store().fts_search(_tok(q2), 20), 6)
+            if ev2["nivel"] == "respaldada":
+                q, ev = q2, ev2
+    hits = ev["hits"]
     overview = bool(_OVERVIEW.search(nq)) or (bool(_WEAK_OVERVIEW.search(nq)) and not hits)
-    ctx = docs[-25:] if overview else hits
+    _M[f"evidencia_{ev['nivel']}"] += 1
+    ap, con = ([], None) if overview else _apuntes(q)
+    ctx = docs[-25:] if overview else (hits + ev["cerca"])[:6] if hits else []
     if not ctx:                                      # sin evidencia: no se llama al modelo
-        return {"answer": _local_answer([], overview), "sources": [], "mode": "local", "degraded": False}
+        cerca = [] if overview else ev["cerca"]
+        r = {"answer": _insuficiente(cerca) if cerca else _local_answer([], overview),
+             "sources": [_src(i, d) for i, d in enumerate(cerca[:2], 1)], "mode": "local", "degraded": False,
+             "evidence": ev["nivel"]}
+        return _con_apuntes(r, ap, con, False)
 
     degraded = False
     if body.cloud:
@@ -423,15 +510,15 @@ async def ask(body: AskIn) -> dict:
             answer = re.sub(r"\s*\[\d+\]", "", raw).strip()
             if answer:
                 _M["ask_llm"] += 1
-                return {"answer": answer, "sources": [_src(n, ctx[n - 1]) for n in cited[:5]],
-                        "mode": "llm", "degraded": False}
+                return _con_apuntes({"answer": answer, "sources": [_src(n, ctx[n - 1]) for n in cited[:5]],
+                                     "mode": "llm", "degraded": False, "evidence": ev["nivel"]}, ap, con, True)
         except LLMUnavailable:
             pass
         degraded = True
     _M["ask_local"] += 1
-    return {"answer": _local_answer(hits, overview),
-            "sources": [_src(i, d) for i, d in enumerate((ctx[-3:] if overview else hits[:3]), 1)],
-            "mode": "local", "degraded": degraded}
+    return _con_apuntes({"answer": _local_answer(hits, overview),
+                         "sources": [_src(i, d) for i, d in enumerate((ctx[-3:] if overview else hits[:3]), 1)],
+                         "mode": "local", "degraded": degraded, "evidence": ev["nivel"]}, ap, con, True)
 
 
 # ── /generate ───────────────────────────────────────────────────────────────
@@ -580,9 +667,10 @@ def compute_topics(docs: list[dict], limit: int = 12) -> list[dict]:
     first: dict = {}
     last: dict = {}
     for d in docs:
-        for w in re.findall(r"[a-záéíóúüñ0-9]{4,}", d["text"].lower()):
+        board = d.get("who") == "pizarra"
+        for w in re.findall(r"[a-záéíóúüñ0-9]{4,}", (limpia_pizarra(d["text"]) if board else d["text"]).lower()):
             n = _norm(w)
-            if n in _TOPIC_STOP or n.isdigit():
+            if n in _TOPIC_STOP or n.isdigit() or (board and es_descripcion(n)):
                 continue
             n = n[:-1] if len(n) > 4 and n.endswith("s") else n
             cnt[n] += 1

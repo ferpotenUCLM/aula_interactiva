@@ -98,7 +98,7 @@ def build() -> dict:
     comm = M.louvain(n, dict(edges)) if n else []
     degree = [len(a) for a in adj]
     top = max(pr) if pr else 1
-    out_nodes = [{"id": i, "term": nd["term"], "topic": nd["topic"], "group": comm[i] if degree[i] else -1,
+    out_nodes = [{"id": i, "term": nd["term"], "topic": nd["topic"], "definition": nd["definition"], "group": comm[i] if degree[i] else -1,
                   "centrality": round(pr[i] / top, 3) if top else 0, "degree": degree[i]} for i, nd in enumerate(nodes)]
     groups = defaultdict(list)
     for nd in out_nodes:

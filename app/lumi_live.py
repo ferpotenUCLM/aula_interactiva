@@ -215,6 +215,7 @@ def _sse(ev: dict) -> str:
 
 @router.get("/stream")
 async def stream(request: Request, pin: Optional[str] = Query(None), after: int = Query(0, ge=0),
+                 mid: Optional[str] = Query(None, max_length=16),
                  last_event_id: Optional[str] = Header(None)):
     _auth(pin, request)
     try:                                                   # spec 042: el navegador dice por dónde iba al reconectar
@@ -224,6 +225,8 @@ async def stream(request: Request, pin: Optional[str] = Query(None), after: int 
 
     async def gen():
         q: asyncio.Queue = asyncio.Queue(maxsize=200)
+        from app import lumi_movil                         # spec 056: a este móvil se le puede presentar a otros
+        lumi_movil.apuntar(mid if isinstance(mid, str) else None, q)
         _subs.add(q)                                       # primero me apunto, luego repaso: no se cuela nada
         visto = desde
         try:
@@ -247,6 +250,7 @@ async def stream(request: Request, pin: Optional[str] = Query(None), after: int 
                     yield "event: ping\ndata: {}\n\n"
         finally:
             _subs.discard(q)
+            lumi_movil.quitar(mid if isinstance(mid, str) else None, q)
 
     return StreamingResponse(gen(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
@@ -267,7 +271,7 @@ header h1{font-size:1rem;margin:0;flex:1 1 12rem}
 button{font:inherit;font-size:1rem;min-height:2.75rem;min-width:2.75rem;border:2px solid var(--ac);background:transparent;color:var(--fg);border-radius:.6rem;cursor:pointer}
 button:focus-visible{outline:4px solid #ffd43b;outline-offset:2px}
 main{padding:1rem;max-width:44rem;margin:0 auto}
-p{margin:.2rem 0 .9rem}.who{color:var(--mu);font-size:.8em;display:block}
+p{margin:.2rem 0 .9rem}p.prov{border-left:4px dashed var(--ac);padding-left:.6rem}p.prov small{color:var(--mu)}.who{color:var(--mu);font-size:.8em;display:block}
 #st{font-size:.85rem;color:var(--mu)}
 #pinf{display:none;max-width:22rem;margin:2.5rem auto;padding:1.2rem;border:2px solid var(--ac);border-radius:1rem;text-align:center}
 #pinf.on{display:block}#pinf input{font:inherit;font-size:2rem;letter-spacing:.4em;text-align:center;width:9rem;padding:.3rem;
@@ -310,9 +314,13 @@ function bajar(){scrollTo(0,document.documentElement.scrollHeight);nuevas=0;nv.h
 addEventListener('scroll',()=>{if(abajo()){nuevas=0;nv.hidden=true}},{passive:true});
 nv.onclick=bajar;
 function nuevaClase(ep){if(epoch&&ep&&ep!==epoch){log.replaceChildren();last=0;ahora.hidden=true}if(ep)epoch=ep}
-function add(e){if(!e||e.type||!(e.id>last))return;last=e.id;const seguir=abajo();const p=document.createElement('p');
+function add(e,prov){if(!e||e.type||!(e.id>last))return;
+ // spec 056: lo que cuenta un compañero se ve, pero «sin confirmar», y no mueve `last`: el servidor lo repetirá y mandará lo suyo
+ const M=window.AulaMalla;if(prov){if(log.querySelector('[data-id="'+e.id+'"]'))return}else{last=e.id;if(M)M.nuevo(e,epoch);
+  log.querySelectorAll('.prov').forEach(x=>{if(+x.dataset.id<=e.id)x.remove()})}
+ const seguir=abajo();const p=document.createElement('p');p.dataset.id=e.id;if(prov)p.className='prov';
  if(e.who){const w=document.createElement('span');w.className='who';w.textContent=e.who;p.append(w)}
- p.append(document.createTextNode(e.text));log.append(p);
+ p.append(document.createTextNode(e.text));if(prov){const s=document.createElement('small');s.textContent=' 🤝 de un compañero, sin confirmar';p.append(s)}log.append(p);
  fraseT=Date.now();document.getElementById('aq').textContent=e.who?e.who+':':'';document.getElementById('at').textContent=e.text;ahora.hidden=false;
  if(seguir)bajar();else{nuevas++;nv.textContent='⬇ '+nuevas+(nuevas===1?' nueva':' nuevas');nv.hidden=false}}
 function vivo(){okT=Date.now();if(estado!=='vivo'){estado='vivo';pinta()}}
@@ -332,6 +340,11 @@ function fallo(e){const n=e&&e.message;
  if(n==='429'){cerrar();estado='pin';st.textContent='Demasiados intentos';askPin('Demasiados intentos. Espera unos minutos.');return}
  if(n==='404'){cerrar();estado='espera';pinta();luego(5000);return}
  estado='reconectando';pinta()}
+// spec 059: el holograma del profesor está apagado; solo se baja y se ve si el alumno lo activa en «Mi perfil»
+const holoQ=()=>{try{return localStorage.getItem('aula.holo')==='1'}catch(e){return false}};
+const trae=s=>new Promise((ok,mal)=>{const x=document.createElement('script');x.src=s;x.onload=ok;x.onerror=mal;document.head.append(x)});
+async function holo(){if(!holoQ())return;try{const r=await fetch('/assistant/live/holo/estado?pin='+enc(pin),{cache:'no-store'});if(!r.ok||!(await r.json()).on)return;
+ if(!window.LumiRostro)await trae('/lab/rostro.js');if(!window.LumiHolo)await trae('/lab/holo.js');if(holoQ())await LumiHolo.mira(pin)}catch(x){}}
 async function conectar(){
  if(conectando)return;cerrar();
  if(!pin){askPin();st.textContent='Falta el PIN';return}
@@ -340,12 +353,14 @@ async function conectar(){
  conectando=false;despierto();
  window.AulaAlumno&&AulaAlumno.connected(pin);
  if(modo==='poll'){sondeo=setInterval(()=>{alDia().catch(fallo)},2000);return}
- es=new EventSource('/assistant/live/stream?pin='+enc(pin)+'&after='+last);
+ es=new EventSource('/assistant/live/stream?pin='+enc(pin)+'&after='+last+(window.AulaMalla?'&mid='+AulaMalla.mid:''));
  es.onopen=vivo;
- es.addEventListener('ping',vivo);
- es.addEventListener('hola',ev=>{vivo();try{const d=JSON.parse(ev.data);if(d.epoch&&epoch&&d.epoch!==epoch){nuevaClase(d.epoch);conectar()}}catch(x){}});
+ es.addEventListener('ping',vivo);holo();
+ es.addEventListener('hola',ev=>{vivo();window.AulaMalla&&AulaMalla.entrar(pin);try{const d=JSON.parse(ev.data);if(d.epoch&&epoch&&d.epoch!==epoch){nuevaClase(d.epoch);conectar()}}catch(x){}});
  es.onmessage=ev=>{vivo();errores=[];const e=JSON.parse(ev.data);
   if(e.type==='end'){cerrar();estado='fin';pinta();luego(5000);return}
+  if(e.type==='malla'){window.AulaMalla&&AulaMalla.senal(e);return}
+  if(e.type==='holo'){if(e.on)holo();else window.LumiHolo&&LumiHolo.calla();return}
   if(e.type){window.AulaAlumno&&AulaAlumno.event(e);return}add(e)};
  es.onerror=()=>{const t=Date.now();errores=errores.filter(x=>t-x<60000);errores.push(t);estado='reconectando';pinta();
   if(errores.length>=2){modo='poll';conectar();return}             // la red o el túnel no dejan: plan B
@@ -359,8 +374,9 @@ function volver(){if(document.visibilityState!=='visible'||!pin||estado==='pin')
  alDia().catch(fallo);if(modo==='sse'&&(!es||es.readyState===2))conectar()}
 document.addEventListener('visibilitychange',volver);addEventListener('pageshow',volver);addEventListener('online',()=>conectar());addEventListener('focus',volver);
 async function despierto(){try{if('wakeLock' in navigator&&document.visibilityState==='visible'&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){wake=null}}
-conectar();
-</script><script src="/alumno-aula.js"></script></body></html>"""
+window.AulaVivo={holo:{on:holoQ,pon:v=>{try{localStorage.setItem('aula.holo',v?'1':'0')}catch(e){}if(v)holo();else window.LumiHolo&&LumiHolo.calla()}},prov:e=>add(e,true),sordo:()=>estado==='reconectando'||(estado==='vivo'&&Date.now()-okT>20000),epoca:()=>epoch,pin:()=>pin};
+addEventListener('DOMContentLoaded',conectar);
+</script><script src="/alumno-malla.js"></script><script src="/alumno-aula.js"></script></body></html>"""
 
 
 @router.get("", response_class=HTMLResponse)

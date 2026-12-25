@@ -149,6 +149,12 @@
       check('dictate', '🎤 Responder por voz cuando se pueda (dictado)'),
       ...seg('Tiempo en quiz y exámenes', 'time', [[1, 'Normal'], [1.5, '+50 %'], [2, 'Doble']]),
       el('p', { class: 'aa-muted', text: 'Con más tiempo no pierdes puntos en el quiz: la rapidez se mide sobre tu propio tiempo.' }));
+    // spec 059: apagado de fábrica. Es de este móvil, no viaja con el perfil
+    const H = window.AulaVivo && window.AulaVivo.holo;
+    if (H) {
+      const i = el('input', { type: 'checkbox' }); i.checked = H.on(); i.onchange = () => { H.pon(i.checked); if (i.checked) toast('Lo verás cuando el profesor lo encienda.'); };
+      body.append(el('label', { class: 'aa-opt' }, i, '🪞 Ver el avatar del profesor cuando lo encienda'));
+    }
     const link = el('button', { type: 'button' }, '🔗 Copiar mi perfil para el Archivo');
     link.onclick = async () => {
       const base = (st && st.archive_url) || '';

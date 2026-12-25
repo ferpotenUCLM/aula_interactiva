@@ -4,6 +4,7 @@
  * aquí se corta (fetch, XMLHttpRequest, WebSocket y EventSource hacia fuera no existen). Las imágenes no se guardan nunca.
  * Spec 037: también «segmento» (tu silueta, una máscara pequeñita) y «objetos» (qué cosas hay en tu cuarto, cada pocos fotogramas).
  * Mensajes: ← {t:'init', tareas:[mano|pose|cara|gestos|segmento|objetos]} → {t:'listo', tareas, delegado} | {t:'error', msg}
+ *             (spec 060: con `fotos: true` cada imagen se mira por separado, sin suavizar con la anterior, y la silueta sale a tamaño completo)
  *           ← {t:'frame', bmp, ts}  → {t:'res', ts, ms, manos, pose, cara, gesto, mascara?, objetos?} */
 const ORIGEN = self.location.origin;
 const fetch0 = self.fetch.bind(self);
@@ -18,12 +19,12 @@ try { self.WebSocket = undefined; self.EventSource = undefined; } catch (e) { /*
 const BASE = '/juegos/mp/';
 let V = null, fileset = null, Fabrica = null;   // Fabrica: el cargador WASM (MediaPipe lo borra tras crear cada tarea)
 const T = {};                  // tareas creadas: mano, pose, cara, gestos
-let delegado = 'GPU', ultimoTs = 0;
+let delegado = 'GPU', ultimoTs = 0, MALLA = false, FOTOS = false;   // MALLA (spec 059): los 478 puntos y las 52 expresiones, solo si se piden
 
 async function crear(clase, modelo, extra) {
   // en un hilo de tipo módulo el cargador solo se ejecuta una vez (el navegador guarda el import) y MediaPipe deja
   // self.ModuleFactory vacío tras cada tarea: sin esto, la 2.ª tarea falla con «ModuleFactory not set»
-  const intenta = (d) => { if (Fabrica && !self.ModuleFactory) self.ModuleFactory = Fabrica; return clase.createFromOptions(fileset, Object.assign({ baseOptions: { modelAssetPath: BASE + modelo, delegate: d }, runningMode: 'VIDEO' }, extra)); };
+  const intenta = (d) => { if (Fabrica && !self.ModuleFactory) self.ModuleFactory = Fabrica; return clase.createFromOptions(fileset, Object.assign({ baseOptions: { modelAssetPath: BASE + modelo, delegate: d }, runningMode: FOTOS ? 'IMAGE' : 'VIDEO' }, extra)); };
   try { return await intenta(delegado); } catch (e) {
     if (delegado !== 'GPU') throw e;
     delegado = 'CPU';           // sin WebGL2 en el hilo: el procesador también vale (algo más lento)
@@ -114,6 +115,7 @@ function mascaraPequena(r) {
   for (let y = 0; y < MH; y++) { const sy = Math.min(h - 1, Math.floor((y + 0.5) * h / MH)) * w; for (let x = 0; x < MW; x++) out[y * MW + x] = Math.round(src[sy + Math.min(w - 1, Math.floor((x + 0.5) * w / MW))] * 255); }
   return out;
 }
+function mascaraEntera(r) { const m = r && r.confidenceMasks && r.confidenceMasks[0]; if (!m) return null; return { w: m.width, h: m.height, d: Uint8Array.from(m.getAsFloat32Array(), (x) => Math.round(x * 255)) }; }
 function procesa(bmp, ts) {
   const out = { t: 'res', ts, manos: [], pose: null, cara: null, gesto: [] };
   nFrame++;
@@ -136,20 +138,21 @@ function procesa(bmp, ts) {
   const turnos = Object.keys(T).length >= 3, toca = (k) => !turnos || (k === 'cara' ? nFrame % 2 === 0 : nFrame % 2 === 1);
   if (T.cara) {
     if (toca('cara')) {
-      const r = T.cara.detectForVideo(bmp, ts); caraAnt = null;
+      const r = FOTOS ? T.cara.detect(bmp) : T.cara.detectForVideo(bmp, ts); caraAnt = null;
       if (r.faceLandmarks && r.faceLandmarks[0]) {
         const lm = r.faceLandmarks[0], b = {};
-        ((r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories) || []).forEach((c) => { if (CARA_GESTOS.includes(c.categoryName)) b[c.categoryName] = c.score; });
+        ((r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories) || []).forEach((c) => { if (MALLA || CARA_GESTOS.includes(c.categoryName)) b[c.categoryName] = c.score; });
         caraAnt = { p: plano(CARA_PUNTOS.map((i) => lm[i])), b };
+        if (MALLA) caraAnt.m = plano(lm);
       }
       mide('cara');
     }
-    if (caraAnt) out.cara = { p: caraAnt.p.slice(), b: caraAnt.b };
+    if (caraAnt) { out.cara = { p: caraAnt.p.slice(), b: caraAnt.b }; if (caraAnt.m) out.cara.m = caraAnt.m.slice(); }
   }
   if (T.segmento) {
     if (toca('segmento')) {
-      const r = T.segmento.segmentForVideo(bmp, ts);
-      try { mascaraAnt = mascaraPequena(r); } finally { try { r.close(); } catch (e) { /* */ } }
+      const r = FOTOS ? T.segmento.segment(bmp) : T.segmento.segmentForVideo(bmp, ts);
+      try { mascaraAnt = mascaraPequena(r); if (FOTOS) out.silueta = mascaraEntera(r); } finally { try { r.close(); } catch (e) { /* */ } }
       mide('segmento');
     }
     if (mascaraAnt) out.mascara = { w: MW, h: MH, d: mascaraAnt.slice() };
@@ -168,7 +171,11 @@ function procesa(bmp, ts) {
 self.onmessage = async (e) => {
   const m = e.data || {};
   if (m.t === 'init') {
-    try { const tareas = await init(m.tareas || ['mano']); self.postMessage({ t: 'listo', tareas, delegado }); }
+    try {
+      MALLA = !!m.malla; FOTOS = !!m.fotos; const tareas = await init(m.tareas || ['mano']), l = { t: 'listo', tareas, delegado };
+      if (MALLA) l.aristas = V.FaceLandmarker.FACE_LANDMARKS_TESSELATION.map((c) => [c.start, c.end]);
+      self.postMessage(l);
+    }
     catch (err) { self.postMessage({ t: 'error', msg: String((err && err.message) || err) }); }
     return;
   }

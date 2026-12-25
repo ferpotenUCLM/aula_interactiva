@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tu cara, viva — Aula Inclusiva</title>
+<link rel="icon" href="/aula-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/lab/lab.css">
+<style>#escena{position:relative;border-radius:.8rem;overflow:hidden;background:radial-gradient(circle at 50% 35%,#33405f,#0c101c 75%)}#cv{width:100%;height:min(64vh,34rem);display:block}#ver{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}#guia{position:absolute;left:0;right:0;bottom:0;padding:.8rem 1rem;background:rgba(8,10,20,.78);color:#fff;font-size:1.25rem;font-weight:600;text-align:center}#guia small{display:block;font-weight:400;font-size:.95rem;min-height:1.4rem}#barra{height:.5rem;background:#ffffff33;border-radius:1rem;margin-top:.4rem;overflow:hidden}#barra i{display:block;height:100%;width:0;background:#7ee2a0}.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1.2rem;align-items:start}.op{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}#capas{display:grid;gap:.6rem}label.ch{display:flex;gap:.6rem;align-items:flex-start;padding:.3rem 0}label.ch input{min-height:1.4rem;width:1.4rem;flex:none}input[type=color]{padding:.2rem;width:3.5rem}.qr svg{width:min(100%,15rem);height:auto;display:block;border-radius:.6rem}.fotos{columns:2;padding:0;list-style:none;margin:.6rem 0}.fotos li{break-inside:avoid;padding:.12rem 0}.fotos small{display:block;opacity:.85}.pares{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.7rem}.pares figure{margin:0}.pares img{border-radius:.5rem;margin-right:.3rem;height:auto}code{overflow-wrap:anywhere}#avisoc{position:absolute;left:.8rem;top:.8rem;z-index:2}</style></head>
+<body><a class="skip" href="#main">Saltar al contenido</a>
+<header><h1>🪞 El espejo de la casita</h1><a href="/laboratorio">Volver al laboratorio</a><button type="button" data-mando hidden>🪄 Sin manos</button></header>
+<main id="main">
+  <p class="sub">El espejo guarda reflejos. El tuyo despierta cuando te mira bien: te sigue con los ojos, habla con la voz de Lumi y aprende tus gestos. Michi dice que hay alguien detrás del cristal.</p>
+  <div class="dos">
+    <section aria-label="Tu reflejo"><div id="escena"><span id="avisoc" class="camara" hidden>● Cámara encendida</span><canvas id="cv" role="img" aria-label="Tu avatar"></canvas><canvas id="ver" hidden aria-hidden="true"></canvas><div id="guia" hidden aria-live="polite"><span id="gt"></span><small id="gs"></small><div id="barra"><i></i></div></div></div>
+      <div class="row" id="vivo" style="margin-top:.7rem" hidden><button id="habla" class="pri">Que hable</button><button id="imita" aria-pressed="false">📷 Que me imite</button><button id="vent" aria-pressed="false">🪟 Ventana 3D</button><button id="holo" aria-pressed="false">📡 Holograma en los móviles</button></div>
+      <div class="row" id="durante" style="margin-top:.7rem" hidden><button id="salta">Saltar este paso</button><button id="para">Dejarlo</button></div>
+      <p id="msg" role="status" aria-live="polite"></p><p id="med" class="meta"></p></section>
+    <div style="display:grid;gap:1rem">
+      <section class="caja" id="nuevo"><h2>Escanear tu cara</h2><p class="sub">Quítate las gafas si puedes; luego te las pongo yo. Con la luz de frente y el pelo fuera de la cara sale mejor.</p>
+        <label class="ch"><input type="checkbox" id="ok1"><span>Es mi cara, tengo 18 años o más y quiero crear mi avatar con ella.</span></label>
+        <div class="row"><button id="mil" class="pri" disabled>✨ Mil miradas</button><span class="meta">Lo más fiel que da esta cámara. Dos minutos de posturas y otro para montarla.</span></div>
+        <div class="row"><button id="conmovil" disabled>📱 Con fotos del móvil: el más real</button><span class="meta">Unas 15 fotos guiadas, 5 minutos.</span></div>
+        <div class="row"><button id="scan" disabled>📷 Escaneo rápido</button><span class="meta">30 segundos, con menos detalle.</span></div>
+        <label class="row" style="min-width:0"><span class="meta">O con una foto tuya:</span><input type="file" id="foto" accept="image/*" style="min-width:0;max-width:100%" disabled></label>
+        <details><summary>¿Qué es «mil miradas»?</summary><p>Michi lo aprendió con una estrella que temblaba. Una mirada sola le salía borrosa; mil miradas juntas, no. Los astrónomos hacen lo mismo con sus fotos.</p><p>La cámara de un ordenador ve poco, pero mira muchas veces por segundo, y tu cabeza nunca está quieta del todo. Ese temblor hace que cada imagen traiga un detalle distinto. En cada postura junto unas 24, descarto las movidas y las sumo en una sola foto. No me invento nada: todo lo que sale estaba en alguna de ellas.</p></details>
+        <p class="meta">Se guarda cifrada en este navegador y no pasa a internet. Con una foto, compruebo antes que eres tú. ¿Prefieres un dibujo, o eres menor? <a href="/avatar">Avatar dibujado</a>.</p></section>
+      <section class="caja" id="movil" aria-label="Escaneo con el móvil" hidden></section>
+      <section class="caja" id="pers" hidden><h2>Capas</h2><div id="capas"></div><div class="row" style="margin-top:.8rem"><button id="otra">Volver a escanear</button><button id="borra">Borrar mi cara</button></div></section>
+      <section class="caja" id="parec" hidden><p id="par"></p><div id="juego"></div><label class="ch" id="guardap"><input type="checkbox" id="okp"><span>Guardar estas fotos para jugar otro día, cifradas en este navegador. Si no, se olvidan al cerrar la página.</span></label></section>
+    </div></div>
+</main>
+<script src="/lab/avatar.js"></script><script src="/lab/espejo.js"></script><script src="/lab/rostro.js"></script><script src="/lab/boveda.js"></script><script src="/lab/escaneo.js"></script><script src="/lab/holo.js"></script><script src="/lab/espejito.js"></script><script src="/lab/control.js"></script></body></html>

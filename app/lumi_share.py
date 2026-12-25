@@ -43,11 +43,18 @@ PUBLIC_PATHS = {"/assistant/live", "/assistant/live/backlog", "/assistant/live/s
                 "/alumno.webmanifest", "/alumno-sw.js", "/aula-icon.svg", "/favicon.ico",
                 "/alumno-ble", "/alumno-aula.js", "/alumno-aula.css",
                 # spec 010: participación del alumno (todas piden el PIN de la emisión)
-                "/assistant/live/aula", "/assistant/live/exam", "/assistant/live/missed"}
+                "/assistant/live/aula", "/assistant/live/exam", "/assistant/live/missed",
+                "/alumno-malla.js", "/assistant/live/buscador",            # specs 056 y 057 (el buscador pide el PIN)
+                # spec 059: el holograma del profesor, si lo enciende (todo menos el programa pide el PIN)
+                "/lab/rostro.js", "/lab/holo.js", "/assistant/live/holo/estado", "/assistant/live/holo/cara", "/assistant/live/holo/flujo",
+                # spec 060: las fotos del escaneo desde el móvil (piden la clave de un solo uso del QR)
+                "/escaner", "/lab/escaner-movil.js", "/assistant/lab/escaner/pasos"}
 # spec 010: lo que el alumno ENVÍA (quiz, dudas, preguntas, exámenes). Todas piden el PIN de la emisión.
 PUBLIC_POST = {"/assistant/live/aula/join", "/assistant/live/aula/answer", "/assistant/live/signal",
                "/assistant/live/ask", "/assistant/live/exam/check", "/assistant/live/exam/submit",
-               "/assistant/live/poll/vote", "/assistant/live/learn"}                       # spec 011: encuestas
+               "/assistant/live/poll/vote", "/assistant/live/learn",                       # spec 011: encuestas
+               "/assistant/live/malla/entrar", "/assistant/live/malla/senal", "/assistant/live/buscar",
+               "/assistant/lab/escaner/hola", "/assistant/lab/escaner/sube"}               # spec 060: el móvil que escanea (con la clave del QR)
 HOTSPOT_PREFIX = "192.168.137."          # dirección fija de la zona con cobertura de Windows
 
 

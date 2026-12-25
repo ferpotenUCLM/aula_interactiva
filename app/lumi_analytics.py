@@ -220,7 +220,9 @@ def _analyze(docs: list[dict], max_sessions: int = 0) -> dict:
             vocab.update(B._norm(w) for w in ws)
         for d in ds:                                   # los temas también miran la pizarra
             if d["who"] == "pizarra":
-                for n, w in _content_words(d["text"]):
+                for n, w in _content_words(B.limpia_pizarra(d["text"])):
+                    if B.es_descripcion(n):            # «texto en color blanco»: cómo se ve, no de qué va
+                        continue
                     surface[n][w] += 1
                     topic_s[n][sid] += 1
         for n, c in tf.items():

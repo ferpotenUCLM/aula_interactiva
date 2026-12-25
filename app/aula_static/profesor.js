@@ -282,6 +282,7 @@
     const qs = (S && S.questions) || [];
     p.append(h('h3', { text: `Preguntas anónimas (${qs.filter((q) => q.status !== 'answered').length} pendientes)` }));
     if (!qs.length) { p.append(h('p', { class: 'hint', text: 'Los alumnos pueden enviarlas con «✋ Preguntar» desde sus subtítulos.' })); return; }
+    p.append(h('p', { class: 'hint' }, h('a', { href: '/animo', target: '_blank', rel: 'noopener' }, '🧭 Ver por temas qué cuesta y qué gusta')));   // spec 060
     const list = h('div', { class: 'au-list' });
     // spec 013: las preguntas que dicen lo mismo con otras palabras van juntas («3 personas preguntan esto»)
     const groups = new Map();

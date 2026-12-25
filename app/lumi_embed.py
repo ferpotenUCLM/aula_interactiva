@@ -25,6 +25,8 @@ MAX_TOKENS = 256
 _LOCK = threading.Lock()
 _M: dict = {}
 _READY: set = set()
+_MEM: dict = {}              # spec 053: los fragmentos ya calculados, en memoria (float16: ~0,8 KB cada uno)
+_MEM_MAX = 20000
 
 
 def model_dir() -> Path:
@@ -112,14 +114,14 @@ def embed(texts: Iterable[str], kind: str = "query", cache: bool = True, max_new
     if not texts:
         return np.zeros((0, DIM), np.float32)
     keys = [_key(t) for t in texts]
-    found: dict = {}
-    if cache:
+    found: dict = {k: _MEM[k] for k in set(keys) if k in _MEM} if cache else {}
+    if cache and len(found) < len(set(keys)):
         with _tx() as c:
             k = str(c.execute("PRAGMA database_list").fetchone()[2])
             if k not in _READY:
                 c.execute("CREATE TABLE IF NOT EXISTS emb_cache(k TEXT PRIMARY KEY, v BLOB NOT NULL)")
                 _READY.add(k)
-            uniq = list(dict.fromkeys(keys))
+            uniq = [k for k in dict.fromkeys(keys) if k not in found]
             for i in range(0, len(uniq), 500):
                 part = uniq[i:i + 500]
                 for r in c.execute(f"SELECT k, v FROM emb_cache WHERE k IN ({','.join('?' * len(part))})", part):
@@ -135,6 +137,10 @@ def embed(texts: Iterable[str], kind: str = "query", cache: bool = True, max_new
             with _tx() as c:
                 c.executemany("INSERT OR REPLACE INTO emb_cache(k, v) VALUES(?, ?)",
                               [(k, v.astype(np.float16).tobytes()) for k, v in new.items()])
+    if cache and kind == "passage":
+        if len(_MEM) > _MEM_MAX:
+            _MEM.clear()
+        _MEM.update((k, v if v.dtype == np.float16 else v.astype(np.float16)) for k, v in found.items() if k not in _MEM)
     zero = np.zeros(DIM, np.float32)
     return np.vstack([found.get(k, zero) for k in keys])
 

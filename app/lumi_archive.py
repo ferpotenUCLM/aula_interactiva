@@ -41,6 +41,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
+from app.lumi_brain import _norm, es_descripcion, limpia_pizarra
 from app.lumi_share import in_wsl, local_only
 
 router = APIRouter(prefix="/archive", tags=["archive"])
@@ -316,8 +317,8 @@ def build_data(sessions: Optional[list[str]] = None, anonymize: bool = True, tra
         classes.append({
             "id": f"c{len(ids) - n + 1}", "label": _label(st, sid), "minutes": round(minutes, 1) if minutes else None,
             "interventions": len(speech),
-            "topics": [an.text(t) for t in topics_of(texts + [d["text"] for d in ds if d["who"] == "pizarra"], 10)
-                       if t.lower() not in an._low and t.lower() not in {n.lower() for n in words}][:6],
+            "topics": [an.text(t) for t in topics_of(texts + [limpia_pizarra(d["text"]) for d in ds if d["who"] == "pizarra"], 10)
+                       if not es_descripcion(_norm(t)) and t.lower() not in an._low and t.lower() not in {n.lower() for n in words}][:6],
             "summary": [an.text(s) for s in summarize(texts)],
             "concepts": [{"term": an.text(k["term"]), "definition": an.text(k["definition"]), "topic": k["topic"]} for k in cc],
             "board": board,

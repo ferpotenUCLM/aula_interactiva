@@ -10,6 +10,7 @@ Modelos clásicos y pequeños, 100 % locales (spec 012 · fase A). Sin descargas
 """
 from __future__ import annotations
 
+import functools
 import math
 import re
 import unicodedata
@@ -17,6 +18,7 @@ from collections import Counter, defaultdict
 from typing import Iterable, Optional
 
 
+@functools.lru_cache(maxsize=30000)                     # spec 061: la Crónica pide las mismas frases decenas de miles de veces
 def _norm(t: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", str(t).lower()) if unicodedata.category(c) != "Mn")
 

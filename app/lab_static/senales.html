@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Señales — Aula Inclusiva</title>
+<link rel="icon" href="/aula-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/lab/lab.css">
+<style>#forma{width:100%;height:15rem;display:block;background:var(--s0);border-radius:.6rem}#oye{font-size:1.5rem;font-weight:700;min-height:2.3rem}</style></head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header><h1>✋ Señales: gestos y sonido con forma</h1><a href="/laboratorio">Volver al laboratorio</a><button type="button" data-mando hidden>🪄 Sin manos</button></header>
+<main id="main">
+  <section class="caja" aria-labelledby="ha"><h2 id="ha">Gestos en clase</h2>
+    <p class="sub">Levanta la mano abierta un segundo ante la cámara y contará como una pregunta en el Aula, sin decir quién. El pulgar arriba o abajo sirve para saber si se entiende. Michi también levanta la pata, pero a él no se le cuenta.</p>
+    <div class="row"><button id="camara" class="pri" aria-pressed="false">📷 Encender la cámara</button><button id="cero">Poner a cero</button><span id="avisoc" class="camara" hidden>● Cámara encendida</span><span id="ve" class="meta"></span></div>
+    <p id="msg" role="status" aria-live="polite"></p>
+    <div class="rejilla"><div><div class="num" id="nmano">0</div>✋ Manos levantadas</div><div><div class="num" id="nsi">0</div>👍 Lo entiendo</div><div><div class="num" id="nno">0</div>👎 No lo entiendo</div></div>
+    <p class="meta">Reconoce hasta dos manos a la vez y de cerca (unos dos metros). No identifica a nadie.</p></section>
+  <section class="caja" aria-labelledby="hb"><h2 id="hb">El sonido, con forma</h2>
+    <p class="sub">Para quien no oye: el tamaño es el volumen; la altura y el color, el tono; y los pinchos, el ruido. Una voz es redonda y una palmada, una estrella.</p>
+    <div class="row"><button id="micro" class="pri" aria-pressed="false">🎤 Encender el micrófono</button><span id="avisom" class="camara" hidden>● Micrófono encendido</span><span id="msgs" role="status"></span></div>
+    <canvas id="forma" role="img" aria-label="Dibujo del sonido. Debajo se dice en palabras."></canvas>
+    <p id="oye" aria-live="off"></p><p><b id="quien"></b> <span id="dice"></span></p>
+    <p class="meta">Quién habla y qué dice sale de la clase abierta en otra pestaña de este navegador.</p></section>
+</main>
+<script src="/lab/espejo.js"></script><script src="/lab/sonido.js"></script><script src="/lab/senales.js"></script><script src="/lab/control.js"></script></body></html>

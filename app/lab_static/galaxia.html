@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galaxia del curso — Aula Inclusiva</title>
+<link rel="icon" href="/aula-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/lab/lab.css">
+<style>#marco{position:relative;overflow:hidden;border-radius:.8rem;background:#080a1a}#cielo{width:100%;height:min(70vh,34rem);display:block;touch-action:none;cursor:grab}#rotulos span{position:absolute;left:0;top:0;color:#eef2ff;font-size:.85rem;pointer-events:none;white-space:nowrap;text-shadow:0 0 4px #000,0 0 2px #000}#zoom{position:absolute;right:.6rem;top:.6rem;display:flex;gap:.4rem}#zoom button{min-width:2.75rem}#fv{margin-top:.4rem}#lista{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center;font-weight:600}</style></head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header><h1>🌌 El cielo desde el tejado</h1><a href="/laboratorio">Volver al laboratorio</a><button type="button" data-mando hidden>🪄 Sin manos</button></header>
+<main id="main">
+  <p class="sub">Lumi y Michi suben al tejado a ver tu curso: cada concepto es una estrella y cada tema, una constelación. Brillan más las que sostienen a las demás.</p>
+  <div id="marco"><canvas id="cielo" tabindex="0" role="application" aria-label="Cielo de conceptos. Flechas para girar, más y menos para acercar. Los conceptos también están en la lista de abajo."></canvas><div id="rotulos" aria-hidden="true"></div><svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"><polyline id="raya" fill="none" stroke="#ffd479" stroke-width="4" stroke-linecap="round"/></svg>
+    <div id="zoom"><button id="vara" aria-pressed="false">🪄 Varita</button><button id="sinU" hidden>Quitar mis uniones</button><button id="menos" aria-label="Alejar">−</button><button id="mas" aria-label="Acercar">+</button></div></div>
+  <section id="ficha" class="caja" hidden aria-labelledby="fn"><div class="row"><h2 id="fn" tabindex="-1" style="flex:1"></h2><button id="unir">Unir con otra</button><button id="cierra">Cerrar</button></div><p id="fd"></p><p id="ft" class="meta"></p><p id="fs"></p><div id="fv" class="row"></div></section>
+  <p id="info" class="meta" role="status"></p>
+  <details class="caja"><summary>Ver todos los conceptos en una lista</summary><div id="lista"></div></details>
+</main>
+<script src="/lab/rastreo.js"></script><script src="/lab/galaxia.js"></script><script src="/lab/control.js"></script></body></html>

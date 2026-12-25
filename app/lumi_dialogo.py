@@ -258,7 +258,8 @@ def fragmentos(texto: str, k: int = 4) -> list[dict]:
     try:
         from app import lumi_brain as B
         docs = B._docs([])
-        hits = B._hybrid(texto, docs, B._store().fts_search(B._tok(texto), 20), k)
+        from app.lumi_evidencia import buscar
+        hits = buscar(texto, docs, B._store().fts_search(B._tok(texto), 20), k)["hits"]    # spec 053: solo lo que de verdad responde
     except Exception:
         return []
     return [{"text": d["text"][:300], "who": d.get("who") or "", "ts": str(d.get("ts", ""))[:16],
@@ -305,7 +306,7 @@ class EntenderIn(BaseModel):
 def entender(body: EntenderIn) -> dict:
     t0 = time.perf_counter()
     r = clasificar(body.texto, body.a)
-    out = {**r, "concepto": None, "fragmentos": [], "frase": None, "resumen": None}
+    out = {**r, "concepto": None, "fragmentos": [], "frase": None, "resumen": None, "apuntes": None, "contraste": None}
     if body.a == "lumi":
         con = buscar_concepto(body.texto, _conceptos())
         if con and r["intent"] not in CLASE and (r["conf"] < 0.75 or r["intent"] in ("general", "por_que", "ayuda")):
@@ -321,6 +322,24 @@ def entender(body: EntenderIn) -> dict:
             fr = fragmentos(body.texto if not con else f"{con['term']} {body.texto}")
             out["fragmentos"] = fr
             out["frase"] = mejor_frase(body.texto, fr, con["term"] if con else "")
+        # spec 053: si no está claro qué pregunta, primero se mira si lo responde algo tuyo (clase o apuntes)
+        from app.lumi_evidencia import clave_pregunta
+        duda = r["conf"] < 0.42 and not r.get("regla") and not con and out["intent"] not in CLASE and len(clave_pregunta(body.texto)) >= 2
+        if duda:
+            fr = fragmentos(body.texto)
+            frase = mejor_frase(body.texto, fr)
+            if frase:
+                out.update(fragmentos=fr, frase=frase, intent="clase_que_es")
+        if duda or con or out["intent"] in ("clase_que_es", "clase_buscar", "general", "por_que"):
+            from app import lumi_brain as B
+            ap, choca = B._apuntes(body.texto)
+            if ap:
+                out["apuntes"] = ap[0]
+                if choca:
+                    from app.lumi_biblioteca import frase_contraste
+                    out["contraste"] = frase_contraste(choca)
+                if duda or out["intent"] in ("general", "por_que"):
+                    out["intent"] = "clase_que_es"
     out["ms"] = round((time.perf_counter() - t0) * 1000)
     return out
 

@@ -865,6 +865,21 @@ def _count_subs(set_id: int) -> int:
         return c.execute("SELECT COUNT(*) FROM aula_submissions WHERE set_id=?", (set_id,)).fetchone()[0]
 
 
+@router.post("/mano")
+def mano_levantada(request: Request) -> dict:
+    """Spec 057: alguien ha levantado la mano ante la cámara del aula. Cuenta como una pregunta, sin decir quién."""
+    local_only(request)
+    now = time.monotonic()
+    with _LOCK:
+        if now - _S["asked"].get("camara", -99) < 8:
+            return {"ok": True, "repetida": True}
+        _S["asked"]["camara"] = now
+        _S["qseq"] += 1
+        _S["questions"].append({"id": _S["qseq"], "sid": "camara", "text": "✋ Alguien ha levantado la mano ante la cámara",
+                                "status": "open", "ts": _now(), "group": _S["qseq"]})
+    return {"ok": True}
+
+
 @router.post("/questions/{qid}")
 def question_status(qid: int, body: QStatusIn, request: Request) -> dict:
     local_only(request)
@@ -1186,6 +1201,11 @@ def teacher_static(name: str, request: Request):
 @page_router.get("/alumno-aula.js")
 def student_js():
     return FileResponse(STATIC / "alumno.js", media_type=_TYPES[".js"], headers={"Cache-Control": "no-cache"})
+
+
+@page_router.get("/alumno-malla.js")
+def student_mesh_js():
+    return FileResponse(STATIC / "malla.js", media_type="application/javascript", headers={"Cache-Control": "no-cache"})
 
 
 @page_router.get("/alumno-aula.css")
