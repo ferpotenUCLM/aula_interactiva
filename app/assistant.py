@@ -464,6 +464,8 @@ from app.lumi_escaner import router as _escaner_router  # noqa: E402  (spec 060:
 router.include_router(_escaner_router)
 from app.lumi_animo import router as _animo_router  # noqa: E402  (spec 060: el ánimo de la clase, por lo que se escribe)
 router.include_router(_animo_router)
+from app.lumi_semblante import router as _semblante_router  # noqa: E402  (spec 063: tu diario de expresiones, si quieres llevarlo)
+router.include_router(_semblante_router)
 from app.lumi_personas import router as _personas_router  # noqa: E402  (spec 024: personas y memoria de Lumi)
 router.include_router(_personas_router)
 from app.lumi_bienvenida import router as _hola_router  # noqa: E402  (spec 020: bienvenida y chat)

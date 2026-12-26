@@ -309,6 +309,7 @@
     if (document.getElementById('lv-saber-css')) return;
     const st = document.createElement('style'); st.id = 'lv-saber-css'; st.textContent = CSS; document.head.append(st);
   }
+  LV.cssSaber = css;   // las tarjetas de lumi_memoria.js usan esta misma base
   const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
   const boton = (txt, cls) => { const b = el('button', txt, cls); b.type = 'button'; return b; };
   /** Base común: cerrar (con Esc), estado y resultado. */

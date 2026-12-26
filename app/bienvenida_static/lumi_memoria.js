@@ -44,6 +44,7 @@
 @keyframes lv-blanco{to{filter:brightness(4) saturate(0);opacity:0}}`);
   LV.cartaLibre = (root, { titulo = '', parrafos = [], lista = [], pie = [], campo = null, botones = [], aria = 'Lumi te pregunta' } = {}) => {
     const el = (t, txt, cls) => { const e = document.createElement(t); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
+    if (LV.cssSaber) LV.cssSaber();
     const box = el('div', null, 'lv-saber lv-carta'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', aria);
     const ctl = { hecho: false, res: null, ultAct: Date.now(), cerrar: () => { box.remove(); ctl.hecho = true; } };
     if (titulo) box.append(el('h4', titulo));

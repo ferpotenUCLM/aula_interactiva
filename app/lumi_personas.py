@@ -229,7 +229,17 @@ def olvidar(pid: str) -> dict:
         _buscar(d, pid)
         d["personas"] = [p for p in d["personas"] if p["id"] != pid]
         _guardar(d)
+    _borra_semblante(pid)
     return {"olvidado": pid}
+
+
+def _borra_semblante(pid: str | None = None) -> None:
+    """Spec 063: olvidar a alguien también borra su diario de expresiones."""
+    try:
+        from app.lumi_semblante import borra
+        borra(pid)
+    except Exception:            # sin base de datos no hay diario que borrar
+        pass
 
 
 # ── rutas: memoria (copia de seguridad y empezar de cero) ──────────────────
@@ -267,6 +277,7 @@ def borrar_memoria() -> dict:
                 borrados.append(f.name)
             except FileNotFoundError:
                 pass
+    _borra_semblante()
     return {"borrado": True, "ficheros": borrados}
 
 

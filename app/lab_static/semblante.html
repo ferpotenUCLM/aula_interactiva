@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tu semblante — Aula Inclusiva</title>
+<link rel="icon" href="/aula-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/lab/lab.css">
+<style>
+:root{--e1:#257de0;--e2:#f47230;--e3:#00b894;--e4:#f2a600;--e5:#ee7fac;--rej:#e3e6ea}
+@media (prefers-color-scheme:dark){:root{--e1:#338ced;--e2:#e76624;--e3:#00a888;--e4:#d28e05;--e5:#e24d8b;--rej:#2c2f34}}
+.graf{position:relative}.graf svg{display:block;width:100%;height:auto;touch-action:pan-y}.graf text{fill:var(--t2);font-size:12px}
+.leyenda{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;list-style:none;margin:.5rem 0 0;padding:0}.leyenda i{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;margin-right:.4rem;vertical-align:-.05rem}.leyenda b{font-variant-numeric:tabular-nums}
+.ojo{position:absolute;pointer-events:none;background:var(--s1);border:1px solid var(--line);border-radius:.5rem;padding:.4rem .6rem;font-size:.9rem;box-shadow:0 4px 14px #0003;min-width:11rem}
+#cambios{margin:.4rem 0 0;padding-left:1.2rem}#cambios li{margin:.2rem 0}.dice{margin:.4rem 0;padding-left:1.2rem}.dice li{margin:.35rem 0}
+.mia{font-weight:700}.cero{color:var(--t2)}
+</style></head>
+<body><a class="skip" href="#main">Saltar al contenido</a>
+<header><h1>🪟 Tu semblante</h1><a href="/laboratorio">Volver al laboratorio</a><a href="/panel">Panel de control</a><button type="button" data-mando hidden>🪄 Sin manos</button></header>
+<main id="main">
+  <section aria-labelledby="ha"><h2 id="ha">Lumi te lee la cara, si tú quieres</h2>
+    <p class="sub">Lumi colgó un espejo junto a la ventana. Michi se miró, bostezó, y Lumi le bajó la luz. Funcionó tan bien que ahora se ofrece a hacerlo contigo: si frunces el ceño, otra explicación; si se te cierran los ojos, un descanso; si sonríes, nada, que siga.</p>
+    <div class="row"><button type="button" class="pri" id="dale">Encender</button><button type="button" id="permisos">Cambiar mis permisos</button></div>
+    <p id="msg" role="status"></p>
+    <div id="vivo" hidden><div class="caja graf" id="g1"><p class="meta">Cuánto apuesta Lumi por cada idea</p></div>
+      <h3>Lo que ha ido cambiando</h3><ol id="cambios"><li class="cero">Nada todavía.</li></ol></div></section>
+  <section aria-labelledby="hb"><h2 id="hb">Tu diario</h2><p class="sub" id="dsub"></p><div id="diario"></div></section>
+  <section aria-labelledby="hc"><h2 id="hc">Lo que marcaste</h2><ul id="marcas" class="dice"></ul></section>
+  <section aria-labelledby="hd"><h2 id="hd">Cómo decide</h2><p class="sub">Sin cajas negras: cada cosa que ve suma o resta puntos a cada idea. En negrita, lo que ha cambiado por tus correcciones.</p>
+    <div class="tabla" tabindex="0" role="region" aria-label="Puntos de cada señal"><table><thead id="pcab"></thead><tbody id="pcue"></tbody></table></div></section>
+  <section aria-labelledby="he"><h2 id="he">Lo que no hace</h2><ul class="sub">
+    <li>No sabe lo que sientes. Una cara no es un termómetro: el ceño fruncido acompaña a la duda y también a la concentración. Por eso te pregunta.</li>
+    <li>No guarda ni envía imágenes. Si quieres llevar un diario, son cinco números por minuto en este ordenador, y se borran solos a los 120 días.</li>
+    <li>No sirve para evaluar, ni para vigilar, ni para que nadie mire lo tuyo. Los datos de grupo solo existen con cinco personas o más, sin nombres.</li>
+    <li>En los centros educativos de la Unión Europea no interpreta nada, porque allí está prohibido deducir emociones con la cámara (Reglamento de IA, art. 5.1.f). En Paraguay, la Ley 7593/2025 de protección de datos pide permiso claro y más cuidado con los menores: por eso se pregunta antes.</li></ul></section>
+</main><script src="/lab/control.js"></script><script src="/lab/semblante.js"></script><script src="/lab/acompana.js"></script><script src="/lab/semblanza.js"></script></body></html>

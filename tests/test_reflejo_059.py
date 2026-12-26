@@ -129,7 +129,8 @@ def test_la_foto_tiene_que_ser_tuya(c, monkeypatch):
 def test_la_cara_se_guarda_cifrada_y_solo_en_el_navegador():
     t = (LAB / "boveda.js").read_text(encoding="utf-8")
     assert "AES-GCM" in t and "generateKey({ name: 'AES-GCM', length: 256 }, false" in t
-    assert not re.search(r"emocion|emotion|enfad|triste[zs]a", " ".join(f.read_text(encoding="utf-8") for f in LAB.glob("*.js")), re.I)
+    # leer expresiones solo se hace en la spec 063: apagado de fábrica, con permiso y con sus propias pruebas (test_semblante_063)
+    assert not re.search(r"emocion|emotion|enfad|triste[zs]a", " ".join(f.read_text(encoding="utf-8") for f in LAB.glob("*.js") if f.name not in ("semblante.js", "acompana.js", "semblanza.js")), re.I)
     assert "tengo 18 años o más" in (LAB / "rostro.html").read_text(encoding="utf-8")
 
 
