@@ -91,10 +91,10 @@ footer a{color:#fff}
       <h1>Aula Inclusiva PRO</h1>
       <p class="lead">Una aplicación web que escucha la clase, lee la pizarra y reconoce quién habla, y lo convierte en subtítulos, resúmenes adaptados y material de estudio. La nube es lo primero; el ordenador del profesor es el respaldo cuando la nube falla.</p>
       <div class="nums" aria-label="El proyecto en cifras">
-        <div><b>54</b><span>módulos Python</span></div>
-        <div><b>88</b><span>scripts del navegador</span></div>
-        <div><b>247</b><span>rutas HTTP</span></div>
-        <div><b>493</b><span>pruebas automáticas</span></div>
+        <div><b>56</b><span>módulos Python</span></div>
+        <div><b>131</b><span>scripts del navegador</span></div>
+        <div><b>257</b><span>rutas HTTP</span></div>
+        <div><b>540</b><span>pruebas automáticas</span></div>
       </div>
     </div>
     <figure style="margin:0">
@@ -138,6 +138,7 @@ footer a{color:#fff}
     <li><a href="#respaldo">Respaldo y cupo</a></li>
     <li><a href="#modulos">Módulos</a></li>
     <li><a href="#lumi">Lumi</a></li>
+    <li><a href="#casita">Casita 3D</a></li>
     <li><a href="#seguridad">Seguridad</a></li>
     <li><a href="#rendimiento">Rendimiento</a></li>
     <li><a href="#accesibilidad">Accesibilidad</a></li>
@@ -198,8 +199,8 @@ footer a{color:#fff}
    <figcaption>Las flechas continuas son el camino normal; las discontinuas, el respaldo. El servidor es el único que habla con la nube: el navegador nunca ve la clave de Groq.</figcaption>
   </figure>
   <div class="cols">
-   <div class="card"><h3>Sin frameworks en el navegador</h3><p>88 scripts en JavaScript «vanilla». Los del panel se agrupan al servir en un único paquete comprimido (<code>/paquete.js</code>) y los del laboratorio se piden solo al usarlos. Si el paquete fallara, se cargan sueltos.</p></div>
-   <div class="card"><h3>Un servidor modular</h3><p>Un router padre <code>/assistant</code> con 33 subgrupos (<code>APIRouter</code>) y un router para cada página sobre una app FastAPI. Cada parte tiene su módulo y su carpeta de estáticos <code>app/*_static/</code>.</p></div>
+   <div class="card"><h3>Sin frameworks en el navegador</h3><p>131 scripts en JavaScript «vanilla». Los del panel se agrupan al servir en un único paquete comprimido (<code>/paquete.js</code>); los del laboratorio y los de la casita en 3D se piden solo al entrar. Si el paquete fallara, se cargan sueltos.</p></div>
+   <div class="card"><h3>Un servidor modular</h3><p>Un router padre <code>/assistant</code> con 34 subgrupos (<code>APIRouter</code>) y un router para cada página sobre una app FastAPI. Cada parte tiene su módulo y su carpeta de estáticos <code>app/*_static/</code>.</p></div>
    <div class="card"><h3>Datos solo en local</h3><p>Clases, voces, memorias, cachés y modelos en <code>aula_data/</code> (JSON, SQLite y ficheros). Nunca se sube al repositorio.</p></div>
   </div>
  </div>
@@ -277,7 +278,7 @@ footer a{color:#fff}
 <section id="modulos" class="band" aria-labelledby="h-mod">
  <div class="in">
   <h2 id="h-mod">Módulos del servidor</h2>
-  <p>El panel y la transcripción cuelgan de la raíz; el resto de la API, de un router padre <code>/assistant</code> con 33 subgrupos, y cada página (Estudio, Analytics, Crónica, juegos…) tiene su propio router. Esta es la vista de conjunto; el detalle de cada ruta está en la documentación automática de FastAPI (<code>/docs</code>) cuando la app está en marcha.</p>
+  <p>El panel y la transcripción cuelgan de la raíz; el resto de la API, de un router padre <code>/assistant</code> con 34 subgrupos, y cada página (Estudio, Analytics, Crónica, juegos…) tiene su propio router. Esta es la vista de conjunto; el detalle de cada ruta está en la documentación automática de FastAPI (<code>/docs</code>) cuando la app está en marcha.</p>
   <div class="scroll">
   <table class="stack">
    <thead><tr><th scope="col">Prefijo</th><th scope="col">Módulo</th><th scope="col">Responsabilidad</th></tr></thead>
@@ -321,6 +322,23 @@ footer a{color:#fff}
   </ol>
   <p>Los juegos de la casa (doble toque en un objeto) usan MediaPipe en un Web Worker para manos, cara y cuerpo, y siempre se pueden jugar también con el dedo, el ratón o el teclado. El detector mide la luz y realza la imagen con poca luz o a contraluz. La cámara no guarda imágenes y nunca se enciende sin un aviso visible.</p>
   <p class="note">Su cerebro completo (necesidades, IA de utilidad, hábitos, creencias, sueños, idioma, diálogo) está en <a href="wiki-lumi.html">Lumi, diseccionada</a>, y el de su gato en <a href="wiki-michi.html">Michi, diseccionado</a>.</p>
+ </div>
+</section>
+
+<section id="casita" class="band" aria-labelledby="h-cas">
+ <div class="in">
+  <h2 id="h-cas">La casita en 3D y el panel de control</h2>
+  <p>La misma Lumi, con los mismos guiones y la misma memoria, tiene otro cuerpo: una habitación en tres dimensiones con luz de verdad y aspecto de cuadro (<code>/mundo</code>). La web de siempre no cambia; en <code>/lanzador</code> se elige por qué puerta entrar.</p>
+  <figure><img src="img/casita.webp" width="1440" height="810" loading="lazy" style="width:100%;height:auto;border-radius:16px;display:block" alt="La habitación en 3D por la tarde, con Lumi de pie en la alfombra y Michi sentado a su lado."></figure>
+  <div class="cols">
+   <div class="card"><h3>Motor propio</h3><p>WebGL2 sin librerías y sin nada descargado: formas, texturas y cuerpos salen de cuentas al entrar. Sombras, luz que rebota, rayos de sol y pinceladas.</p></div>
+   <div class="card"><h3>Se adapta sola</h3><p>Mide lo que tarda la gráfica y ajusta la calidad. En un portátil sin tarjeta aparte: 60 imágenes por segundo, y 33 con la batería casi agotada y el ahorro de Windows.</p></div>
+   <div class="card"><h3>Vida, no decorado</h3><p>Nueve recetas paso a paso, diez juegos con su historia, más de 40 sucesos animados, jardín, tormentas y cuentos. Todo tiene también botón y tecla.</p></div>
+   <div class="card"><h3>Panel de control</h3><p>Cámara, ojos, semblante, gráficos, letra y voz en un solo sitio (<code>/panel</code>), también hablando.</p></div>
+   <div class="card"><h3>Mirada fina</h3><p>Señalar con los ojos con el borde del iris, la postura de la cabeza y la luz del momento. Con una persona simulada, de 1 a 2 cm de error con luz normal.</p></div>
+   <div class="card"><h3>Semblante, con permiso</h3><p>Lumi nota si algo no cuadra o si alguien está cansado, y pregunta. Apagado de fábrica; no guarda imágenes; en centros educativos de la Unión Europea no interpreta nada.</p></div>
+  </div>
+  <p class="note">Las páginas completas: <a href="https://github.com/ferpotenUCLM/aula_interactiva/blob/main/docs/wiki/13-casita-3d.md">La casita en 3D</a> y <a href="https://github.com/ferpotenUCLM/aula_interactiva/blob/main/docs/wiki/14-panel-y-semblante.md">Panel, mirada fina y semblante</a>.</p>
  </div>
 </section>
 
@@ -405,7 +423,7 @@ footer a{color:#fff}
 <section id="pruebas" class="band" aria-labelledby="h-pru">
  <div class="in">
   <h2 id="h-pru">Pruebas y calidad</h2>
-  <p>493 pruebas con pytest: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales, rendimiento, laboratorio, avatar y la vida de Lumi (con simulaciones de varios días que comparan el comportamiento con y sin el paquete de scripts). En una copia limpia del repositorio, sin datos ni clave, se saltan las que necesitan modelos descargados.</p>
+  <p>540 pruebas con pytest: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales, rendimiento, laboratorio, avatar, mirada, casita en 3D y la vida de Lumi (con simulaciones de varios días que comparan el comportamiento con y sin el paquete de scripts). En una copia limpia del repositorio, sin datos ni clave, se saltan las que necesitan modelos descargados.</p>
   <pre><code>python -m pytest tests -q</code></pre>
  </div>
 </section>
@@ -443,6 +461,8 @@ footer a{color:#fff}
    <div class="card"><h3>Navegador</h3><p>Micrófono, cámara y captura de pestañas necesitan Chrome o Edge.</p></div>
    <div class="card"><h3>Cerebros locales</h3><p>Piden de 1 a 5 GB de disco y unos 8 GB de RAM; en un portátil sin GPU responden más despacio que la nube.</p></div>
    <div class="card"><h3>Avatar y «mil miradas»</h3><p>Medidos con una cara sintética y una cámara simulada. Falta probarlos con personas, cámaras y móviles de verdad.</p></div>
+   <div class="card"><h3>Mirada y semblante</h3><p>Medidos con personas simuladas. Una cara no dice lo que alguien siente: puede equivocarse, y por eso pregunta.</p></div>
+   <div class="card"><h3>Casita en 3D</h3><p>Necesita un ordenador con WebGL2. Medida en un solo portátil.</p></div>
    <div class="card"><h3>Validación real</h3><p>Falta probarla en clases reales y con usuarios con discapacidad.</p></div>
   </div>
  </div>

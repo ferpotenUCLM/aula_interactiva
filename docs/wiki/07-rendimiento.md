@@ -59,6 +59,22 @@ Se repite con un solo comando. Abre su propio servidor sobre una **copia tempora
 .venv/bin/python scripts/bench_app.py
 ```
 
+## La casita en 3D, medida (spec 065)
+
+En el mismo portátil, a 1280×720, con el servidor y la vida de Lumi en marcha:
+
+| Situación | Imágenes por segundo |
+|---|---:|
+| Calidad media y calidad alta | 60 |
+| Batería al 16 % con el ahorro de energía de Windows | 33 |
+
+La tarjeta tarda de 10 a 15 ms por imagen. Dos arreglos que se notaron:
+
+- El reloj del escritorio de Lumi se repintaba cada minuto de la casa y costaba de 40 a 66 ms, un tirón visible. Ahora cuesta de 3 a 5 ms: el lienzo se prepara para leerse a menudo y solo se repinta lo que cambia.
+- Se dejó de dibujar lo que no se ve: de 622 000 a 416 000 triángulos en la vista general, con la imagen idéntica punto a punto.
+
+El resto, en [La casita en 3D](13-casita-3d.md#que-vaya-fluido).
+
 ## Las capas de voz, medidas (spec 050)
 
 Audio de 5,9 s, mediana de 3 vueltas tras cargar el modelo, en la CPU:

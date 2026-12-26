@@ -52,6 +52,12 @@ h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 10px}
 .cifra{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;text-align:center}
 .cifra b{display:block;font-size:34px;color:var(--warn);line-height:1.1}
 .cifra span{color:var(--muted);font-size:15px}
+.fotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+@media (max-width:640px){.fotos{grid-template-columns:minmax(0,1fr)}}
+.fotos img{width:100%;height:auto;display:block;border-radius:var(--r);border:1px solid var(--border)}
+.fotos figcaption{text-align:left}
+.grande{margin-top:0}
+.grande img{width:100%;height:auto;display:block;border-radius:var(--r);border:1px solid var(--border)}
 .pasos{counter-reset:p;list-style:none;padding:0;display:grid;gap:12px}
 .pasos li{counter-increment:p;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px 16px 70px;position:relative}
 .pasos li::before{content:counter(p);position:absolute;left:18px;top:14px;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#06101f;font-weight:800;display:grid;place-items:center}
@@ -73,6 +79,7 @@ footer{padding:34px 0 50px;color:var(--muted);font-size:15px;border-top:1px soli
    <ul>
     <li><a href="#que-hace">Qué hace</a></li>
     <li><a href="#como-se-ve">Cómo se ve</a></li>
+    <li><a href="#casita">Casita 3D</a></li>
     <li><a href="#probar">Probar</a></li>
     <li><a href="#tecnica">Técnica</a></li>
     <li><a href="#wikis">Wikis</a></li>
@@ -126,6 +133,22 @@ footer{padding:34px 0 50px;color:var(--muted);font-size:15px;border-top:1px soli
   </div>
  </section>
 
+ <section id="casita">
+  <div class="envol">
+   <h2>La casita en 3D</h2>
+   <p class="intro">La misma Lumi y el mismo Michi, en una habitación con luz de verdad y aspecto de cuadro. Es otra puerta a la misma casa: la web de siempre no cambia, y cada persona elige por cuál entra.</p>
+   <figure class="grande"><img src="img/casita.webp" width="1440" height="810" alt="La habitación en 3D por la tarde: Lumi de pie sobre una alfombra redonda de colores, Michi sentado a su lado, un arpa, un escritorio, un telescopio, un caballete y unos cubos que dicen Michi y Lumi." loading="lazy"><figcaption>Todo está dibujado con cuentas: ni un modelo ni una foto descargados.</figcaption></figure>
+   <div class="fotos">
+    <figure><img src="img/casita-horno.webp" width="1120" height="630" alt="Lumi agachado y Michi a su lado, los dos mirando el horno encendido." loading="lazy"><figcaption><strong>Cocina de verdad.</strong> Nueve recetas paso a paso: sopa paraguaya, chipa, vorí vorí…</figcaption></figure>
+    <figure><img src="img/casita-jardin.webp" width="1120" height="630" alt="La casa vista desde el jardín, con un lapacho rosa en flor, una valla blanca y un estanque." loading="lazy"><figcaption><strong>Jardín.</strong> El lapacho, el estanque y el tiempo que haga: sol, lluvia o tormenta.</figcaption></figure>
+    <figure><img src="img/casita-juego.webp" width="1120" height="630" alt="Una torre de cubos con letras que llega al tejado, de noche, y un cubo que baja en paracaídas junto a la luna." loading="lazy"><figcaption><strong>Diez juegos con historia.</strong> Aquí, la torre que quería ver la luna.</figcaption></figure>
+    <figure><img src="img/casita-arpa.webp" width="1120" height="630" alt="Lumi toca el arpa de noche, junto a la recreativa y la cama." loading="lazy"><figcaption><strong>Las cosas contestan.</strong> Las cuerdas suenan, las telas se mueven, la pelota rueda.</figcaption></figure>
+   </div>
+   <h3 style="margin-top:30px">Cuatro puertas</h3>
+   <figure class="grande"><img src="img/lanzador.webp" width="1440" height="810" alt="El lanzador: «¿Cómo entramos hoy?» y cuatro tarjetas: la web de siempre, modo fácil, hipergráficos y panel de control." loading="lazy"><figcaption>En <code>/lanzador</code> se elige cómo entrar. Con un portátil sin tarjeta gráfica, la casita va a 60 imágenes por segundo, y a 33 con la batería casi agotada. <a href="https://github.com/ferpotenUCLM/aula_interactiva/blob/main/docs/wiki/13-casita-3d.md">Cómo está hecha</a>.</figcaption></figure>
+  </div>
+ </section>
+
  <section id="probar">
   <div class="envol">
    <h2>Pruébala tú</h2>
@@ -145,7 +168,7 @@ footer{padding:34px 0 50px;color:var(--muted);font-size:15px;border-top:1px soli
    <h2>Por dentro</h2>
    <p class="intro">Un servidor FastAPI en el propio PC; la IA gratuita de Groq como primera opción y modelos locales solo si falla. Los datos nunca salen del ordenador salvo lo imprescindible para transcribir.</p>
    <div class="cifras">
-    <div class="cifra"><b>493</b><span>pruebas automáticas que pasan</span></div>
+    <div class="cifra"><b>540</b><span>pruebas automáticas que pasan</span></div>
     <div class="cifra"><b>1,4 s</b><span>en abrir (antes 4 s)</span></div>
     <div class="cifra"><b>10 s</b><span>por ciclo de subtítulos</span></div>
     <div class="cifra"><b>0 €</b><span>solo servicios gratuitos</span></div>
@@ -157,10 +180,10 @@ footer{padding:34px 0 50px;color:var(--muted);font-size:15px;border-top:1px soli
     <thead><tr><th scope="col">Pieza</th><th scope="col">Tecnología</th></tr></thead>
     <tbody>
      <tr><td>Servidor</td><td>Python 3.12, FastAPI, uvicorn, SSE</td></tr>
-     <tr><td>Interfaz</td><td>HTML, CSS y JavaScript sin frameworks · MediaPipe · Web Bluetooth</td></tr>
+     <tr><td>Interfaz</td><td>HTML, CSS y JavaScript sin frameworks · MediaPipe · Web Bluetooth · motor 3D propio en WebGL2</td></tr>
      <tr><td>IA en la nube</td><td>Groq: Whisper (voz), modelos de visión y de texto abiertos · Edge TTS</td></tr>
      <tr><td>Sin internet</td><td>Vosk + faster-whisper (Whisper repite lo que Vosk duda), Piper, RapidOCR, CAM++ en ONNX Runtime (quién habla), Ollama / llama.cpp</td></tr>
-     <tr><td>Calidad</td><td>pytest (493 pruebas) · Playwright</td></tr>
+     <tr><td>Calidad</td><td>pytest (540 pruebas) · Playwright</td></tr>
     </tbody>
    </table>
   </div>
@@ -177,7 +200,10 @@ footer{padding:34px 0 50px;color:var(--muted);font-size:15px;border-top:1px soli
    </div>
    <h3 style="margin-top:30px">Lo último</h3>
    <ul>
-    <li><strong>Tu cara, viva</strong>: se escanea con la cámara o con el móvil y se vuelve un avatar 3D que habla con la voz de Lumi y te imita. Con «mil miradas», la app funde 24 imágenes de cada postura en una más nítida, como hacen los telescopios. <a href="wiki/12-avatar-y-laboratorio.md">Cómo funciona y cuánto mejora</a>.</li>
+    <li><strong>La casita en 3D</strong>: Lumi y Michi con cuerpo, cocina, juegos, jardín y un motor de dibujo propio que se adapta a cada ordenador. <a href="#casita">Verla</a>.</li>
+    <li><strong>Panel de control y mirada fina</strong>: cámara, ojos, letra y gráficos en un solo sitio, y un puntero con los ojos que aguanta que muevas la cabeza o cambie la luz. <a href="https://github.com/ferpotenUCLM/aula_interactiva/blob/main/docs/wiki/14-panel-y-semblante.md">Cuánto mejora</a>.</li>
+    <li><strong>Lumi nota si algo no cuadra</strong>: si quieres, lee tu cara y ofrece otra explicación o un descanso. Apagado de fábrica, sin guardar imágenes y sin interpretar nada donde la ley lo prohíbe.</li>
+    <li><strong>Tu cara, viva</strong>: se escanea con la cámara o con el móvil y se vuelve un avatar 3D que habla con la voz de Lumi y te imita. Con «mil miradas», la app funde 24 imágenes de cada postura en una más nítida, como hacen los telescopios. <a href="https://github.com/ferpotenUCLM/aula_interactiva/blob/main/docs/wiki/12-avatar-y-laboratorio.md">Cómo funciona y cuánto mejora</a>.</li>
     <li><strong>Sin manos</strong>: puntero con la nariz, el dedo o los ojos, teclado con palabras de clase y lectura que ilumina el renglón.</li>
     <li><strong>Respuestas con prueba</strong>: Lumi cita la frase de clase, tus apuntes o Wikipedia, y dice cuándo no lo sabe.</li>
     <li><strong>Más rápida</strong>: la Crónica del curso pasa de 9 segundos a menos de una décima, y la app arranca en la tercera parte de tiempo.</li>

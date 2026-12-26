@@ -16,6 +16,8 @@ Estás dentro de un **GitHub Codespace**: un ordenador en la nube con todo prepa
 | Resumen | **Detener** → elige un modo → **Fusionar sesión**. Prueba «para personas sordas» y «esencial». |
 | Accesibilidad | Botones **Contraste**, **A+**, **Iconos grandes** y **Modo fácil**. |
 | Estudio y juegos | Pestaña **Estudio**. |
+| La casita en 3D | Añade `/lanzador` a la dirección y elige **Hipergráficos**. Pide «haz chipa», toca el arpa o sal al jardín. La dibuja tu ordenador, no el Codespace. |
+| Panel de control | En el mismo lanzador. Ahí se encienden (o no) los ojos, la cámara y los gráficos. |
 
 ## Sobre la clave de Groq
 

@@ -19,12 +19,14 @@ personalidad propia que vive en su casita (con su gato Michi), conversa por voz 
 
 Hecha con Python (FastAPI) en el servidor y HTML, CSS y JavaScript sin frameworks en el navegador.
 
+<p align="center"><img src="docs/img/casita.webp" alt="La casita de Lumi y Michi en 3D: Lumi de pie en la alfombra, Michi sentado a su lado y la habitación iluminada por la tarde" width="820"></p>
+
 ## Vídeo de demostración
 
 ▶️ **[Ver el vídeo de demostración](ENLACE_AL_VIDEO)**
 
-📘 **[Wiki técnica](docs/wiki/README.md)**: 12 páginas con diagramas que se leen aquí mismo en GitHub (arquitectura, flujo de
-la clase, respaldo sin internet, módulos, seguridad, rendimiento, accesibilidad y despliegue). Versión visual en una sola página: [`docs/wiki.html`](docs/wiki.html).
+📘 **[Wiki técnica](docs/wiki/README.md)**: 14 páginas con diagramas que se leen aquí mismo en GitHub (arquitectura, flujo de
+la clase, respaldo sin internet, módulos, seguridad, rendimiento, accesibilidad, despliegue y la casita en 3D). Versión visual en una sola página: [`docs/wiki.html`](docs/wiki.html).
 
 ## Qué hace
 
@@ -35,6 +37,14 @@ la clase, respaldo sin internet, módulos, seguridad, rendimiento, accesibilidad
   (Markdown, JSON, TXT o impreso). Cinco modos: formal, cercano, para personas ciegas, para personas sordas y esencial.
 - **Lumi**: asistente que habla y escucha, responde dudas de la clase y preguntas generales, tiene memoria,
   sentimientos y rutina propia. Su gato Michi tiene su propia historia, que se descubre poco a poco.
+- **Cuatro puertas** (`/lanzador`): la web de siempre, el modo fácil, los hipergráficos o el panel de control. En Windows, con doble clic en
+  `scripts\abrir_lumi.cmd`.
+- **La casita en 3D** (`/mundo`): la misma Lumi y el mismo Michi en una habitación con luz de verdad y aspecto de cuadro. Las cosas se tocan,
+  se lanzan y contestan; hay nueve recetas paso a paso, diez juegos con su historia, jardín, tormentas, cuentos y más de 40 sucesos animados.
+  Motor propio en WebGL2, sin librerías ni nada descargado. Entre 33 y 60 imágenes por segundo en un portátil sin tarjeta gráfica.
+- **Panel de control** (`/panel`): cámara, ojos, semblante, gráficos, letra y voz en un solo sitio, también hablando.
+- **Que Lumi note si algo no cuadra** (`/semblante`): si quieres, y solo si quieres, lee tu cara y ofrece otra explicación o un descanso. Pregunta,
+  explica en qué se basa y se deja corregir. Ninguna imagen se guarda ni sale del ordenador.
 - **Laboratorio** (`/laboratorio`): tu avatar dibujado por código (16 KB) que mueve la boca con la voz de Lumi, los conceptos del
   curso como una galaxia en WebGL, gestos ante la cámara (la mano levantada cuenta como pregunta), el sonido con forma para quien
   no oye y un panel con lo que gasta la app medido en vivo.
@@ -49,7 +59,7 @@ la clase, respaldo sin internet, módulos, seguridad, rendimiento, accesibilidad
   cualquiera de ellas, como hacen los telescopios. Sin redes que inventen piel: todo sale de tus imágenes.
 - **La veleta de la clase** (`/animo`): por lo que se escribe en las preguntas anónimas, qué temas cuestan y cuáles gustan, y qué propone
   Lumi. No usa cámara ni voz, no dice quién y no guarda nada. Acierta unas tres de cada cuatro frases, por eso las enseña siempre.
-- **Sin manos**: puntero con la nariz, el dedo o los ojos (9 puntos de calibración y el error medido), botones imán, teclado con
+- **Sin manos**: puntero con la nariz, el dedo o los ojos (9 puntos de calibración, el error medido y aviso si cambia la luz), botones imán, teclado con
   palabras de clase (`/teclado`), lectura que ilumina el renglón y varita que explica palabras (`/lectura`).
 - **Enséñale tú** (`/reflejo`): le explicas un concepto y te dice qué ha entendido, qué falta y qué no cuadra con la clase. Olvida si no
   repasas. «Mente visible» enseña qué encuentra cada fuente y por qué gana una.
@@ -110,7 +120,8 @@ cp env.ejemplo .env             # y escribe tu GROQ_API_KEY dentro de .env
 ./iniciar.sh                    # usa siempre el .venv de esta carpeta
 ```
 
-Abre <http://localhost:8000> en Chrome o Edge. La primera vez la app crea la carpeta `aula_data/`, donde guarda las
+Abre <http://localhost:8000> en Chrome o Edge, o <http://localhost:8000/lanzador> para elegir cómo entrar. Si en Windows el servidor corre
+en WSL, `scripts\abrir_lumi.cmd` lo arranca y abre el lanzador en su propia ventana (con `-Acceso` deja un icono en el escritorio). La primera vez la app crea la carpeta `aula_data/`, donde guarda las
 clases, las voces inscritas y los modelos descargados (nunca se sube al repositorio).
 
 ## Configuración
@@ -185,7 +196,8 @@ botones para acelerar el tiempo o lanzar eventos.
 - Desde otro dispositivo solo se ven los subtítulos; el panel completo, solo desde el propio equipo.
 - Las órdenes que llegan desde otra web abierta en el navegador se rechazan; hay límite de tamaño de subida,
   cabeceras de protección y un registro de errores (`aula_data/errores.log`).
-- La cámara de la sala de juegos no guarda nada y nunca se enciende sin un aviso visible.
+- La cámara no guarda nada y nunca se enciende sin un aviso visible. Leer la cara está apagado de fábrica, lo enciende cada persona para sí misma y,
+  en centros educativos de la Unión Europea, no interpreta emociones porque la ley lo prohíbe ([detalles](docs/wiki/14-panel-y-semblante.md)).
 
 ## Pruebas
 
@@ -193,7 +205,7 @@ botones para acelerar el tiempo o lanzar eventos.
 python -m pytest tests -q
 ```
 
-Más de 490 pruebas automáticas: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales, avatar y la vida de Lumi.
+540 pruebas automáticas: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales, avatar, mirada, casita en 3D y la vida de Lumi.
 
 ## Estructura
 
@@ -205,7 +217,7 @@ env.ejemplo                plantilla de configuración (.env)
 app/                       servidor: rutas, IA, archivo de clases, Lumi, seguridad…
 app/*_static/              páginas, scripts, estilos, imágenes y sonidos de cada parte
 tests/                     pruebas automáticas (pytest)
-scripts/                   utilidades: red local, emisor Bluetooth y medidas de velocidad
+scripts/                   utilidades: abrir Lumi en Windows, red local, emisor Bluetooth y medidas de velocidad
 docs/                      web del proyecto (index.html), wiki técnica (wiki/ y wiki.html), guía de la demo
 .devcontainer/             configuración de GitHub Codespaces (instala y arranca la app sola)
 ```
@@ -216,6 +228,8 @@ docs/                      web del proyecto (index.html), wiki técnica (wiki/ y
   voces muy distintas y buen micrófono. La sensibilidad se ajusta en el panel Personas.
 - Necesita Chrome o Edge para el micrófono, la cámara y la captura de pestañas.
 - Los cerebros locales necesitan de 1 a 5 GB de disco y unos 8 GB de RAM.
+- La casita en 3D está pensada para un ordenador con WebGL2; en el móvil conviene la web de siempre.
+- La mirada, la lectura de la cara y el avatar se han medido con personas simuladas: falta probarlos con personas de verdad.
 
 ## Créditos y licencias
 

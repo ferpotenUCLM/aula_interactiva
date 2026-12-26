@@ -23,6 +23,10 @@ stateDiagram-v2
 
 Los juegos de la casa (doble toque en un objeto) usan **MediaPipe en un Web Worker** para manos, cara y cuerpo, y siempre se pueden jugar también con el dedo, el ratón o el teclado. La cámara **no guarda imágenes** y nunca se enciende sin un aviso visible.
 
+## En tres dimensiones
+
+La misma Lumi vive también en la [casita en 3D](13-casita-3d.md): son los mismos guiones y la misma memoria, con otro cuerpo. Lo que aprende en un sitio lo sabe en el otro.
+
 Para ir a fondo: [Lumi, diseccionada](../wiki-lumi.html) y [Michi, diseccionado](../wiki-michi.html).
 
 ---

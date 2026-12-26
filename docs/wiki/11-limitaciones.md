@@ -9,6 +9,9 @@
 | Avatar con fotos | Medido con una cara sintética, no con personas. El pelo suelto, las gafas y la barba se reconstruyen peor | Probarlo con caras reales y varios móviles |
 | Mil miradas | Medido con una cámara simulada y una cara sintética. Una cámara muy mala o con poca luz dará menos | Probarlo con varias cámaras y personas |
 | Escaneo con el móvil | Las fotos van sin cifrar por la red local (no salen a internet) | Hacerlo en casa, no en una wifi pública |
+| Señalar con los ojos | Medido con una persona simulada, no con personas | Probarlo con varias personas, gafas y cámaras |
+| Lectura de la cara | 89 de 90 casos simulados. Una cara no dice lo que alguien siente: puede equivocarse | Probarlo con personas que quieran y corregir los pesos |
+| Casita en 3D | Necesita un ordenador con WebGL2. Medida en un solo portátil; con el ahorro de batería de Windows baja a unas 33 imágenes por segundo | Medirla en otros equipos |
 | Ánimo de la clase | Acierta 37 de 50 frases inventadas que no había visto; con una clase real puede ser menos | Medirlo con preguntas de una clase de verdad |
 | Validación real | Falta probarla en clases reales y con usuarios con discapacidad | Prueba con SUS y UEQ (plan en el portafolio) |
 

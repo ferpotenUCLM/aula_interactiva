@@ -4,7 +4,7 @@
 
 Diseño de Sistemas Interactivos · Curso 2026‑27 · UCLM
 
-| 54 | 88 | 247 | 493 |
+| 56 | 131 | 257 | 540 |
 |:--:|:--:|:--:|:--:|
 | módulos Python | scripts del navegador | rutas HTTP | pruebas automáticas |
 
@@ -24,6 +24,8 @@ Diseño de Sistemas Interactivos · Curso 2026‑27 · UCLM
 | 10 | [Despliegue](10-despliegue.md) | Instalarla en el aula o en Codespaces |
 | 11 | [Limitaciones](11-limitaciones.md) | Lo que aún no hace bien y siguientes pasos |
 | 12 | [Laboratorio y avatar](12-avatar-y-laboratorio.md) | Tu cara en 3D, «mil miradas», sin manos y la veleta de la clase |
+| 13 | [La casita en 3D](13-casita-3d.md) | El modo hipergráficos: motor propio, cocina, juegos y físicas |
+| 14 | [Panel y semblante](14-panel-y-semblante.md) | El panel de control, señalar con los ojos y leer la cara con permiso |
 
 También hay una versión visual de esta wiki en una sola página: [`docs/wiki.html`](../wiki.html) (ábrela con el navegador).
 

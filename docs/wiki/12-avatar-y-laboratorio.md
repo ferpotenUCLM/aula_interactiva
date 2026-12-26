@@ -58,7 +58,7 @@ Con una sola foto, la mediana del error de la malla es de 2,9 mm. Con buena luz 
 
 ## Sin manos
 
-El puntero se mueve con la nariz, el dedo o los ojos. Los ojos se calibran con nueve puntos y la app enseña el error que ha medido. Ver la página de [accesibilidad](08-accesibilidad.md).
+El puntero se mueve con la nariz, el dedo o los ojos. Los ojos se calibran con nueve puntos y la app enseña el error que ha medido. Cómo acierta más que antes, en [Panel, mirada fina y semblante](14-panel-y-semblante.md); lo demás, en [accesibilidad](08-accesibilidad.md).
 
 ## La veleta y «Enséñale tú»
 
@@ -67,4 +67,4 @@ El puntero se mueve con la nariz, el dedo o los ojos. Los ojos se calibran con n
 
 ---
 
-[← Anterior](11-limitaciones.md) · [Inicio](README.md)
+[← Anterior](11-limitaciones.md) · [Inicio](README.md) · [Siguiente →](13-casita-3d.md)

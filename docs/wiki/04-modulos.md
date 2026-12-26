@@ -1,6 +1,6 @@
 # Módulos del servidor
 
-El panel y la transcripción cuelgan de la raíz; el resto de la API, de un router padre `/assistant` con 33 subgrupos, y cada página (Estudio, Analytics, Crónica, juegos…) tiene su propio router. El detalle de cada ruta está en la documentación automática de FastAPI (`/docs`) cuando la app está en marcha.
+El panel y la transcripción cuelgan de la raíz; el resto de la API, de un router padre `/assistant` con 34 subgrupos, y cada página (Estudio, Analytics, Crónica, juegos…) tiene su propio router. El detalle de cada ruta está en la documentación automática de FastAPI (`/docs`) cuando la app está en marcha.
 
 | Prefijo | Módulo | Responsabilidad |
 |---|---|---|
@@ -22,6 +22,9 @@ El panel y la transcripción cuelgan de la raíz; el resto de la API, de un rout
 | `/assistant/lab/escaner` | `lumi_escaner.py`, `lumi_cara3d.py` | Escanear la cara con las fotos del móvil: clave de un solo uso, fotos solo en memoria y montaje en un proceso aparte |
 | `/assistant/lab/escaner/rafaga` | `lumi_miradas.py` | «Mil miradas»: funde 24 imágenes de cada postura en una con más detalle, en un proceso aparte |
 | `/assistant/lab/animo` | `lumi_animo.py`, `lumi_animo_frases.py` | El ánimo de la clase por temas, solo con lo que se escribe (nunca caras ni voces) |
+| `/assistant/semblante` | `lumi_semblante.py` | El diario de la lectura de la cara: solo números, solo si se pide, y de un grupo solo con cinco personas o más |
+| `/lanzador`, `/mundo` | `lumi_mundo.py` | Las cuatro puertas y la casita en 3D. Sirve solo una lista cerrada de archivos |
+| `/panel`, `/semblante`, `/mirada` | `lumi_lab.py` | El panel de control, la página del semblante y calibrar los ojos jugando |
 | `/assistant/live/holo` | `lumi_holo.py` | Holograma del profesor: la cara una vez y luego once números por postura; solo en memoria |
 | `/assistant/biblioteca` | `lumi_biblioteca.py` | Apuntes propios con cita exacta y avisos de lo que no cuadra con la clase (solo en el equipo) |
 | `/assistant/jerga` | `lumi_jerga.py` | Detector de palabras difíciles (frecuencias del español) |

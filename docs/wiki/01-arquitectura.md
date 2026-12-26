@@ -23,8 +23,9 @@ Las flechas continuas son el camino normal; las discontinuas, el respaldo. **El 
 
 ## Decisiones
 
-- **Sin frameworks en el navegador.** 61 scripts en JavaScript «vanilla», agrupados al servir en un único paquete comprimido (`/paquete.js`). Si el paquete fallara, se cargan sueltos.
-- **Un servidor modular.** Un router padre `/assistant` con 26 subgrupos (`APIRouter`) y 11 routers de páginas sobre una app FastAPI. Cada parte tiene su módulo y su carpeta de estáticos `app/*_static/`.
+- **Sin frameworks en el navegador.** 131 scripts en JavaScript «vanilla». Los del panel se agrupan al servir en un único paquete comprimido (`/paquete.js`); los del laboratorio y los de la casita en 3D se piden solo al entrar. Si el paquete fallara, se cargan sueltos.
+- **Un servidor modular.** Un router padre `/assistant` con 34 subgrupos (`APIRouter`) y un router para cada página sobre una app FastAPI. Cada parte tiene su módulo y su carpeta de estáticos `app/*_static/`.
+- **Varias puertas, una sola casa.** La web, el modo fácil, la casita en 3D (`/mundo`) y el panel (`/panel`) usan el mismo servidor, los mismos datos y la misma Lumi. El lanzador (`/lanzador`) deja elegir.
 - **Datos solo en local.** Clases, voces, memorias, cachés y modelos en `aula_data/` (JSON, SQLite y ficheros). Nunca se sube al repositorio.
 
 ---
