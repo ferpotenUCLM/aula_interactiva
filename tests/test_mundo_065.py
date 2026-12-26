@@ -189,6 +189,7 @@ def test_pintura_en_vez_de_sangre_solo_aqui():
 
 
 def test_limpio():
+    assert JS["motor.js"].count("this.foco = ") == 1                       # el desenfoque lo pone quien coge un objeto (manos.js): el motor no puede pisarlo
     for f, t in JS.items():
         assert "console.log(" not in t and "debugger" not in t and "TODO" not in t and "\r" not in t, f
         assert not re.search(r"\bvoid [A-Za-z_]\w*;", t), f
