@@ -89,7 +89,7 @@ class Cristal {
 }
 
 /* qué huesos son cada color de Lumi */
-const PARTES = { azul: /^(torso|capucha)$/, brazoD: /^(hombro|codo|mano|dedos)D$/, brazoI: /^(hombro|codo|mano|dedos)I$/, piernas: /^(raiz|pelvis|pierna.|rodilla.|pie.)$/, pelo: /^(flequillo|antena|nuca|patilla.)$/, cabeza: /^(cuello|cabeza|ceja.|gafas)$/, ojos: /^(ojo|alto|bajo).$/ };
+const PARTES = { azul: /^(torso|capucha)$/, brazoD: /^(hombro|codo|mano|dedosb?|indiceb?|pulgar)D$/, brazoI: /^(hombro|codo|mano|dedosb?|indiceb?|pulgar)I$/, piernas: /^(raiz|pelvis|pierna.|rodilla.|pie.)$/, pelo: /^(flequillo|antena|nuca|patilla.)$/, cabeza: /^(cuello|cabeza|ceja.|gafas|moflete.)$/, ojos: /^(ojo|alto|bajo).$/ };
 const TINTE = { azul: [AZUL, AZUL2, NIEVE], brazoD: [AZUL, PIEL], brazoI: [AZUL, PIEL], piernas: [PANT, '#55669f', '#e4573d'], pelo: [NIEVE, '#dfe6ff'], cabeza: [PIEL, ROSA], ojos: ['#54c2f2', '#1d3d8c'] };
 /* cuándo se va cada color (segundos desde que empieza) y cuánto tarda */
 const TIEMPOS = { azul: [1.2, 3.0], brazoD: [3.2, 1.8], brazoI: [4.4, 1.8], piernas: [5.6, 2.2], pelo: [7.2, 1.7], cabeza: [7.9, 1.8], ojos: [9.6, 1.1] }, FIN_COLOR = 10.9, SE_VA = 12.6, FIN = 16.6;

@@ -5,12 +5,14 @@ import { Manos } from './manos.js';
 import { Sonidos } from './sonidos.js';
 import { Vida } from './vida.js';
 import { Juegos } from './juegos.js';
+import { Jardin } from './jardin.js';
 
 const $ = (s) => document.querySelector(s), q = new URLSearchParams(location.search), YA = q.get('ya') === '1';
 const CUENTO = [
   'Dicen que la primera lección que escribió Lumi pesaba tanto que partió la isla del suelo… y la casa echó a volar.',
   'Michi llegó después. O antes. Depende de a quién le preguntes.',
-  'Desde entonces flota sobre las nubes, con el lapacho siempre en flor y la luz de la ventana encendida.',
+  'Desde entonces flota sobre las nubes, con el jardín puesto en hora y la luz de la ventana encendida.',
+  'Un colibrí trajo en el pico una semilla de calendario. Por eso aquí arriba también hay invierno, y el lapacho lo aprovecha para florecer.',
   'Cada cosa de esta casa sabe hacer algo. Tócalas.',
   'Si oyes un arpa de madrugada, no es el viento. Tampoco es Lumi.',
 ];
@@ -25,6 +27,7 @@ const abre = async () => {
   const mal = vale(); if (mal) { noPuede(mal); return; } const w = new Mundo($('#lienzo')); window.casita = w; w.alPerder = () => noPuede('La tarjeta gráfica se ha cansado y ha soltado el dibujo. Recarga la página para volver a entrar.'); w.alFallar = () => noPuede('Algo se ha torcido al dibujar la casita. Recarga la página para volver a intentarlo.');
   await w.monta((x, t) => avanza(x * 0.93, t)); w.son = new Sonidos(w); w.ui = new Interfaz(w, $('#ui')); w.juegos = new Juegos(w); w.vida = new Vida(w); w.manos = new Manos(w);
   try { await w.vida.despierta((x) => avanza(0.93 + 0.07 * x, 'Despertando a Lumi y a Michi…')); } catch (e) { console.error('[casita]', e); w.ui.aviso('Lumi está medio dormida: la casa funciona, pero hoy no habla.', 6); }
+  try { w.jardin = new Jardin(w); } catch (e) { console.error('[jardín]', e); }
   const ajusta = () => w.ajusta(); addEventListener('storage', (e) => { if (e.key === 'lumi.graficos') ajusta(); }); addEventListener('lumi:graficos', ajusta); document.addEventListener('visibilitychange', () => { const E = w.vida.E; if (E && E.reloj) E.reloj.pausar(document.hidden, 'oculta'); });
   avanza(1, 'Todo listo.'); clearInterval(tC); $('#ui').inert = true; w.arranca(); if (YA) { entra(w, false); return; }
   const b = $('#c-bot'); b.hidden = false; $('#c-entra').onclick = () => entra(w, true); $('#c-callado').onclick = () => { w.vida.sonar(false); w.son.volumen(w.son.vol || 0.8, false); entra(w, false); }; $('#c-entra').focus();

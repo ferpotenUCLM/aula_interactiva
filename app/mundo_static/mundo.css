@@ -74,6 +74,19 @@ kbd{font:600 .78rem/1 var(--letra);border:1.5px solid currentColor;border-radius
 .rej{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.55rem}
 .tar{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.05rem .6rem;min-height:58px;padding:.55rem .7rem;text-align:left;background:#fff;border:2px solid var(--tinta);border-radius:13px 16px 12px 17px;font-weight:600!important;cursor:pointer;line-height:1.2}
 .tar i{font-style:normal;font-size:1.55rem;grid-row:span 2}
+.campo{list-style:none;margin:.4rem 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.6rem}
+.campo li{display:grid;grid-template-columns:96px 1fr;gap:.1rem .65rem;align-content:start;padding:.5rem;background:#fff;border:2px solid var(--tinta);border-radius:13px 16px 12px 17px}
+.campo img,.campo li>i{width:96px;height:72px;grid-row:span 2;border-radius:9px;object-fit:cover;background:#dff0f4;display:grid;place-items:center;font-style:normal;font-size:1.9rem}
+.campo b{line-height:1.15;align-self:end}
+.campo small{font-size:.8rem;color:#574c70;line-height:1.25}
+.campo p{grid-column:1/-1;margin:.25rem 0 0;font-size:.86rem;line-height:1.35}
+.cromos{list-style:none;margin:.4rem 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:.4rem}
+.cromos li{aspect-ratio:4/3;border:2px solid var(--tinta);border-radius:9px 11px 8px 12px;overflow:hidden;background:#dff0f4;display:grid;place-items:center}
+.cromos img{width:100%;height:100%;object-fit:cover;display:block}
+.cromos i{font-style:normal;font-size:1.4rem}
+.cromos .no{background:#f3eefb;border-style:dashed;color:#574c70}
+.campo .no{background:#f3eefb;border-style:dashed}
+.campo .no p{color:#574c70}
 .tar small{font-weight:400;font-size:.82rem;color:#574c70;grid-column:2}
 .tar kbd{position:absolute;right:.45rem;bottom:.4rem}
 .tar:has(kbd){padding-right:2.1rem}
@@ -101,7 +114,7 @@ dl{margin:0;display:grid;gap:.45rem}
 #charla{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(690px,calc(100% - 24px));display:grid;grid-template-columns:minmax(0,1fr);gap:.45rem;pointer-events:none}
 #charla .fila{display:flex;gap:7px;align-items:center;background:var(--papel);border:2.5px solid var(--tinta);border-radius:19px 23px 18px 24px;padding:6px;box-shadow:var(--sombra);pointer-events:auto}
 #frase{flex:1;min-width:0;min-height:44px;border:0;background:none;padding:0 .5rem;outline-offset:-2px!important}
-#frase::placeholder{color:#6a5f80;opacity:1}
+#frase::placeholder{color:#6a5f80;opacity:1}#frase{text-overflow:ellipsis}
 #b-mic.vivo{background:var(--coral);color:#fff}
 #chips{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center;transition:opacity .3s}
 #chips.ya,.con-hoja #chips,.de-cerca #chips{display:none}
@@ -220,3 +233,20 @@ body.con-ojal #barra,body.con-ojal #ficha{opacity:0;pointer-events:none}body.con
 @keyframes g-pum{0%{transform:scale(1.13)}100%{transform:scale(1)}}
 @media(max-width:700px){#gesto{bottom:calc(8px + env(safe-area-inset-bottom))}#gesto svg{width:104px;height:104px}#gesto p{font-size:.95rem}.jugando #receta{top:calc(150px + env(safe-area-inset-top));bottom:auto}}
 @media(forced-colors:active){#gesto p{border-color:CanvasText}}
+
+/* ── el jardín dinámico ── */
+.ban .cre{grid-column:1/-1;display:block;height:9px;margin-top:.35rem;border:1.5px solid var(--tinta);border-radius:6px;background:#f3ead6;overflow:hidden}
+.ban .cre u{display:block;height:100%;background:linear-gradient(90deg,#9ccc5a,#5fae4a)}
+.ban.ya{background:#fff3bf}.ban.ya .cre u{background:#ffb52e}
+.tar.fuera{background:#f6f1e6}
+.ratos,.diario{list-style:none;margin:0;padding:0;display:grid;gap:.3rem}
+.ratos li{display:flex;gap:.55rem;align-items:baseline}.ratos i{font-style:normal}.ratos .no{color:#6d6385}
+.diario li{border-left:3px solid #9ccc5a;padding:.1rem 0 .1rem .6rem;line-height:1.35}
+.diario b{margin-right:.35rem}
+.esta{margin-top:1.2rem!important}
+
+/* «Toca para oír a Lumi» (sale si el navegador aún no deja sonar nada): debajo de la barra, sin tapar sus botones */
+.casita #lumi-hola .lh-tap{top:calc(66px + env(safe-area-inset-top));right:12px}
+@media(max-width:740px){.casita #lumi-hola .lh-tap{top:calc(116px + env(safe-area-inset-top))}}
+@media(max-width:430px){.casita #lumi-hola .lh-tap{top:calc(168px + env(safe-area-inset-top))}}
+@media(max-width:350px){.casita #lumi-hola .lh-tap{top:calc(218px + env(safe-area-inset-top))}}

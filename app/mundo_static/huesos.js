@@ -12,15 +12,19 @@ export class Huesos {
   /** e: tamaño propio de cada hueso, que heredan los que cuelgan de él. */
   /** Tres huesos seguidos que persiguen un punto. polo: hacia dónde se dobla la articulación en reposo. */
   cadena(a, b, c, polo) { const A = this.h[a], B = this.h[b], C = this.h[c], e = res(B.p, A.p), f = res(C.p, B.p); A.ik = { B, C, l1: Math.hypot(...e), l2: Math.hypot(...f), r1: ginv(mirando(e, polo)), r2: ginv(mirando(f, polo)), meta: [...C.p], polo: [...polo], estira: 1 }; return A.ik; }
-  calcula() {
-    const K = this.k; for (const b of this.L) {
-      if (b.pa < 0) { b.we = b.e; b.wq = gporg(this.q, b.q); b.wp = sum(this.p, gira(this.q, por(sum(b.p, b.d), K))); continue; } const P = this.L[b.pa]; b.we = P.we * b.e; b.wp = sum(P.wp, gira(P.wq, por(sum(res(b.p, P.p), b.d), K * P.we))); if (b.fijo) { b.wq = b.fijo; continue; }
-      if (b.ik) { const i = b.ik, l1 = i.l1 * K, l2 = i.l2 * K, v = res(i.meta, b.wp), D = Math.hypot(...v) || 1e-5, d = lim(D, Math.abs(l1 - l2) + 0.004, (l1 + l2) * 0.9995), u = por(v, 1 / D), a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)); let w = res(i.polo, por(u, pun(i.polo, u))); if (Math.hypot(...w) < 1e-4) w = [0, 0, 1]; w = uni(w); const E = sum(b.wp, sum(por(u, a), por(w, h))), F = mas(b.wp, u, d); b.wq = guni(gporg(mirando(res(E, b.wp), w), i.r1)); i.B.fijo = guni(gporg(mirando(res(F, E), w), i.r2)); continue; }
-      b.wq = gporg(P.wq, b.q);
-    }
-  }
+  calcula() { for (const b of this.L) this.pone(b); }
+  /** Coloca un hueso a partir de su padre, que ya tiene que estar puesto. */
+  pone(b) { const K = this.k; if (b.pa < 0) { b.we = b.e; b.wq = gporg(this.q, b.q); b.wp = sum(this.p, gira(this.q, por(sum(b.p, b.d), K))); return; } const P = this.L[b.pa]; b.we = P.we * b.e; b.wp = sum(P.wp, gira(P.wq, por(sum(res(b.p, P.p), b.d), K * P.we))); if (b.fijo) b.wq = b.fijo; else if (b.ik) this.dobla(b); else b.wq = gporg(P.wq, b.q); }
+  /** Dobla una cadena de tres para que la punta llegue a su meta. */
+  dobla(b) { const K = this.k, i = b.ik, l1 = i.l1 * K, l2 = i.l2 * K, v = res(i.meta, b.wp), D = Math.hypot(...v) || 1e-5, d = lim(D, Math.abs(l1 - l2) + 0.004, (l1 + l2) * 0.9995), u = por(v, 1 / D), a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)); let w = res(i.polo, por(u, pun(i.polo, u))); if (Math.hypot(...w) < 1e-4) w = [0, 0, 1]; w = uni(w); const E = sum(b.wp, sum(por(u, a), por(w, h))), F = mas(b.wp, u, d); b.wq = guni(gporg(mirando(res(E, b.wp), w), i.r1)); i.B.fijo = guni(gporg(mirando(res(F, E), w), i.r2)); }
+  /** Pone solo los huesos que van de la raíz a este: sirve para saber dónde está el hombro antes de resolver el brazo. */
+  sube(n) { const C = []; for (let x = this.h[n]; x; x = this.L[x.pa]) C.push(x); for (let i = C.length - 1; i >= 0; i--) this.pone(C[i]); }
   /** Un empujón a todo el cuerpo ya puesto (tumbarse, dar una voltereta, encogerse, flotar). ex: { c: punto que no se mueve, q: giro, s: tamaño, d: cuánto se desplaza }. */
   fuera(p) { const E = this.ex; return E ? sum(sum(E.c, E.d), gira(E.q, por(res(p, E.c), E.s))) : p; }
+  /** Lo contrario: un punto del mundo, visto antes del empujón. */
+  dentro(p) { const E = this.ex; return E ? sum(E.c, por(gira(ginv(E.q), res(res(p, E.c), E.d)), 1 / E.s)) : p; }
+  /** Y una dirección. */
+  dentroV(v) { const E = this.ex; return E ? gira(ginv(E.q), v) : v; }
   /** Punto del cuerpo (en reposo) llevado al mundo por un hueso. */
   punto(n, v) { const b = this.h[n]; return sum(b.wp, gira(b.wq, por(res(v, b.p), this.k * b.we))); }
   /** Escribe las matrices desde el objeto «de». sq: estira (>1) o aplasta (<1) todo el cuerpo a lo alto. */

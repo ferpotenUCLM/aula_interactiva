@@ -1,16 +1,19 @@
 /* Spec 065 · El lanzador: cuatro puertas a la misma casa. Aquí no se carga el motor: solo se mira si este ordenador puede con él. */
+import { cualToca } from './almanaque.js';
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], B = document.body;
 const lee = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch (e) { return { ...d }; } }, pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacén se elige cada vez */ } };
 const KG = 'lumi.graficos', KL = 'lumi.lanzador', G = { cal: 'auto', pint: 0.55, fps: 60, quieto: false }, L = lee(KL, { ultima: '', directo: false }), q = new URLSearchParams(location.search);
 const h = q.has('hora') ? +q.get('hora') : new Date().getHours(), noche = h < 7 || h >= 19, quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !!lee(KG, G).quieto, P = $$('.puerta'), puerta = (k) => P.find((p) => p.dataset.k === k);
 B.classList.toggle('noche', noche);
-const isla = $('#isla'); isla.onload = () => isla.classList.add('ya'); isla.src = noche ? '/mundo/casita-noche.webp' : '/mundo/casita.webp'; if (isla.complete) isla.classList.add('ya');
+/* la portada sale en la estación que toca, o en la que se haya elegido en el jardín */
+const est = q.has('estacion') ? q.get('estacion') : cualToca(lee('lumi.jardin', { modo: 'auto' }).modo), EST = ['primavera', 'verano', 'otono'].includes(est) ? est : 'invierno';
+const isla = $('#isla'); isla.onload = () => isla.classList.add('ya'); isla.src = `/mundo/casita${EST === 'invierno' ? '' : '-' + EST}${noche ? '-noche' : ''}.webp`; if (isla.complete) isla.classList.add('ya');
 if (noche) $('#cuento').textContent = 'De noche la isla da media vuelta, y por eso la casa tiene cuatro puertas. Entra por la que quieras: dejan la luz encendida.';
 
 /* ── ¿puede este ordenador? ── */
 const mira = () => {
   let g = null; try { g = document.createElement('canvas').getContext('webgl2'); } catch (e) { /* no hay */ }
-  if (!g) return [0, 'Este navegador no sabe dibujar en tres dimensiones. La web de siempre tiene todo lo demás.'];
+  if (!g) return [0, window.WebGL2RenderingContext ? 'Ahora mismo este navegador no deja dibujar en 3D. Suele arreglarse cerrándolo del todo y volviéndolo a abrir, o encendiendo la aceleración gráfica en su configuración, en «Sistema». Mientras tanto, la web de siempre tiene todo lo demás.' : 'Este navegador no sabe dibujar en tres dimensiones. La web de siempre tiene todo lo demás.'];
   const f = g.getExtension('EXT_color_buffer_float'), i = g.getExtension('WEBGL_debug_renderer_info'), n = String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER) || '').replace(/\((R|TM|C)\)/gi, ''), x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
   if (!f) return [0, 'La tarjeta gráfica no llega para la casita en 3D. La web de siempre tiene todo lo demás.'];
   if (/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n)) return [1, 'Este ordenador dibuja sin tarjeta gráfica: la casita puede ir a tirones. Prueba el dibujo ligero.'];
@@ -18,7 +21,9 @@ const mira = () => {
   const m = n.match(/ANGLE \([^,]+,\s*(.+?)(?:\s*\(0x|\s+Direct3D|\s+OpenGL|\s+Vulkan|,|\))/), t = (m ? m[1] : n).replace(/\s+/g, ' ').trim();
   return [2, `Este ordenador puede con la casita en 3D${t && t.length < 48 && !/webkit|mozilla/i.test(t) ? ` (${t})` : ''}. En automático, el dibujo se ajusta solo para ir fluido.`];
 };
-const [puede, dice] = mira(); $('#puede').textContent = dice; if (!puede) { puerta('hiper').classList.add('floja'); $('#t-hiper').textContent = 'La casita en 3D. Este ordenador no puede dibujarla.'; }
+/* se mira al abrir y, si no pudo ser, cada vez que se vuelve a esta página o se pide: a veces la tarjeta gráfica solo estaba reiniciándose */
+const LEMA = $('#t-hiper').textContent; let puede = 0; const comprueba = () => { let dice; [puede, dice] = mira(); $('#puede').textContent = dice; $('#otra').hidden = !!puede; puerta('hiper').classList.toggle('floja', !puede); $('#t-hiper').textContent = puede ? LEMA : 'La casita en 3D. Ahora mismo este navegador no puede dibujarla.'; }; comprueba();
+$('#otra').onclick = comprueba; document.addEventListener('visibilitychange', () => { if (!document.hidden && !puede) comprueba(); });
 
 /* ── ajustes ── */
 const pinta = () => { const c = lee(KG, G).cal; for (const r of $$('#cal input')) r.checked = r.value === c; }; pinta(); addEventListener('storage', (e) => { if (e.key === KG) pinta(); });
@@ -43,11 +48,13 @@ let tc = 0; const para = () => { clearInterval(tc); tc = 0; $('#cuenta').hidden 
 let ins = null; addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ins = e; $('#instala').hidden = false; }); addEventListener('appinstalled', () => { $('#instala').hidden = true; });
 $('#instala').onclick = async () => { if (!ins) return; ins.prompt(); await ins.userChoice; ins = null; $('#instala').hidden = true; };
 
-/* ── el aire: pétalos que se sueltan del lapacho, humo de la chimenea y, de noche, luciérnagas ── */
-const cv = $('#aire'), x = cv.getContext('2d'), capa = $('#capa'), ROSA = noche ? ['#c99bf0', '#a779dd', '#e3c2ff'] : ['#f7b3d0', '#ef8fba', '#ffd6e6', '#e878a8'], az = Math.random;
+/* ── el aire: pétalos u hojas que se sueltan de los árboles, humo de la chimenea y, de noche, luciérnagas ── */
+const cv = $('#aire'), x = cv.getContext('2d'), capa = $('#capa'), az = Math.random;
+/* lo que cae y de qué árbol, según la época: [de día, de noche, dónde está la copa en la foto] */
+const CAE = { invierno: [['#f7b3d0', '#ef8fba', '#ffd6e6', '#e878a8'], ['#c99bf0', '#a779dd', '#e3c2ff'], [0.481, 0.238, 0.042, 0.072]], primavera: [['#ffc93c', '#f7b3d0', '#ffdf7a', '#ffd6e6'], ['#dcb14c', '#c99bf0', '#f0d480'], [0.466, 0.212, 0.055, 0.075]], verano: [['#ff5a2c', '#ff8a3a', '#e23d1c', '#ffb36a'], ['#c8502c', '#e0783a', '#a83a22'], [0.604, 0.356, 0.062, 0.045]], otono: [['#f0b030', '#d98a2a', '#ffd060', '#b9702a'], ['#b98a2c', '#8f6a24', '#c9a24a'], [0.481, 0.250, 0.045, 0.068]] }[EST], ROSA = CAE[noche ? 1 : 0], COPA = CAE[2];
 let W = 0, H = 0, K = 1, X0 = 0, D = 1; const enFoto = (a, b) => [X0 + a * 1600 * K, b * 900 * K];
 const mide = () => { D = Math.min(devicePixelRatio || 1, 1.5); W = capa.clientWidth; H = capa.clientHeight; cv.width = W * D; cv.height = H * D; K = Math.max(W / 1600, H / 900); const m = innerWidth < 1000; X0 = (W - 1600 * K) * (m ? 0.78 : 1); };
-const copa = (p) => { const a = az() * 6.283, r = Math.sqrt(az()), [u, v] = enFoto(0.482 + Math.cos(a) * r * 0.042, 0.232 + Math.sin(a) * r * 0.072); p.x = u; p.y = v; p.z = 0.7 + az() * 0.9; p.t = 0; p.v = 9 + az() * 13; p.g = az() * 6.28; p.w = 0.8 + az() * 1.7; p.c = ROSA[Math.floor(az() * ROSA.length)]; p.e = az() * 3; return p; };
+const copa = (p) => { const a = az() * 6.283, r = Math.sqrt(az()), [u, v] = enFoto(COPA[0] + Math.cos(a) * r * COPA[2], COPA[1] + Math.sin(a) * r * COPA[3]); p.x = u; p.y = v; p.z = 0.7 + az() * 0.9; p.t = 0; p.v = 9 + az() * 13; p.g = az() * 6.28; p.w = 0.8 + az() * 1.7; p.c = ROSA[Math.floor(az() * ROSA.length)]; p.e = az() * 3; return p; };
 const PE = Array.from({ length: innerWidth < 700 ? 14 : 34 }, (_, i) => ({ i })), HU = Array.from({ length: 7 }, (_, i) => ({ t: i / 7 })), LU = noche ? Array.from({ length: 16 }, () => ({ a: az() * 6.28, r: az(), f: az() * 6.28, b: az() })) : [];
 const petalo = (p, s) => { x.save(); x.translate(p.x, p.y); x.rotate(p.g); x.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(p.g * 1.7))); x.fillStyle = p.c; x.globalAlpha = Math.min(1, p.t * 1.4) * 0.92; x.beginPath(); x.moveTo(0, -s); x.quadraticCurveTo(s * 0.95, -s * 0.35, 0, s); x.quadraticCurveTo(-s * 0.95, -s * 0.35, 0, -s); x.fill(); x.restore(); };
 const dibuja = (dt, t) => {

@@ -2,6 +2,8 @@
  * Cada grupo se fabrica la primera vez que hace falta (así la casa abre rápido) y los huecos se comparten entre grupos que nunca salen a la vez. */
 import { TAU, lim, mez, sum, por, euler, giro, gira, gporg, m34, dado, fbm, col, mezv, entre } from './mates.js';
 import * as F from './formas.js';
+import { Cuerpo } from './sdf.js';
+import { zapatilla } from './lumi.js';
 
 const U1 = [0, 0, 0, 1];
 
@@ -22,10 +24,8 @@ const az = dado(77), P2 = (x, y) => [x, y];
 
 /* ── lo que cambia en la casa ── */
 const CASA = {
-  /* la manta por encima de quien duerme: sigue el bulto del cuerpo y cae por los lados */
-  manta: ['casa', 1, (q) => { const n = 34, m = 40, R = ['#e4573d', '#ffd43b', '#2f8f86', '#f58ab5', '#4b6bfb', '#f3e3c3'].map(col), g = F.dobla(F.plano(1.30, 1.55, { nx: n, nz: m }), ([x, , z]) => { const a = Math.abs(x), b = Math.exp(-((a / 0.23) ** 2.6)), pies = lim((z + 0.775) / 0.35), h = 0.10 + 0.155 * b * mez(1.15, 0.72, lim((z + 0.7) / 1.4)) + 0.05 * Math.exp(-(((z - 0.62) / 0.13) ** 2)) * b, ar = 0.012 * Math.sin(x * 17 + z * 6) * (1 - b * 0.6) + 0.010 * fbm(x * 5, 0, z * 5, 3); return [x * mez(1, 0.985, b), h * mez(0.85, 1, pies) + ar - 0.07 * lim((a - 0.42) / 0.23) ** 2, z]; }); q(0)(g, [0, 0, 0], 'lunar', (p) => { const i = Math.floor((p[0] + 3) / 0.217) + Math.floor((p[2] + 3) / 0.222) * 5; return R[((i * 7) % R.length + R.length) % R.length]; }, { doble: true, uv: 1 }); q(0)(F.tubo(Array.from({ length: 27 }, (_, i) => { const x = mez(-0.62, 0.62, i / 26), b = Math.exp(-((Math.abs(x) / 0.23) ** 2.6)); return [x, 0.105 + 0.175 * b - 0.05 * lim((Math.abs(x) - 0.42) / 0.23) ** 2, -0.765]; }), 0.024, { n: 8 }), [0, 0, 0], 'tela', '#fff3dc'); }],
-  /* la cama sin hacer: un revoltijo de colcha */
-  revuelta: ['casa', 1, (q) => { const R = ['#e4573d', '#ffd43b', '#2f8f86', '#f58ab5', '#4b6bfb'].map(col); q(0)(F.dobla(F.plano(1.42, 1.25, { nx: 40, nz: 36 }), ([x, , z]) => { const f = fbm(x * 2.6 + 3, 1, z * 2.6, 4), b = Math.max(0, 1 - Math.hypot(x / 0.72, z / 0.62) ** 4); return [x * (0.94 + 0.1 * f) + 0.10 * Math.sin(z * 5), 0.035 + b * (0.10 + 0.17 * Math.abs(Math.sin(x * 4.2 + z * 3.1 + f * 4)) * (0.6 + f)), z * (0.92 + 0.1 * f)]; }), [0, 0, 0], 'lunar', (p) => R[((Math.floor((p[0] + 3) / 0.24) * 3 + Math.floor((p[2] + 3) / 0.24) * 5) % 5 + 5) % 5], { doble: true, uv: 1 }); }, { de: 0 }],
+  /* las zapatillas de Lumi, cuando se las quita para meterse en la cama */
+  zapatillas: ['casa', 2, (q) => { const g = zapatilla(new Cuerpo(), 0, 0).malla(0.0088, [-0.07, -0.012, -0.09], [0.07, 0.15, 0.15], { sombra: [0.02, 0.4] }); for (let i = 0; i < 2; i++) q(i)(g, [0, 0, 0], 'goma', (_, k) => g.c[k], { ao: (_, __, k) => g.a[k] }); }],
   polvo: ['casa', 5, (q) => { for (let i = 0; i < 5; i++) { const Q = q(i); for (let k = 0; k < 7; k++) { const a = az() * TAU, r = 0.05 + az() * 0.07; Q(F.tubo(Array.from({ length: 9 }, (_, j) => { const t = j / 8 * TAU * 1.2 + a; return [Math.cos(t) * r * (1 - j * 0.05), 0.02 + 0.03 * Math.abs(Math.sin(t * 1.7 + k)), Math.sin(t) * r]; }), 0.004 + az() * 0.004, { n: 5 }), [0, 0, 0], 'tela', '#9a9187'); } Q(F.esfera(0.05, { n: 12, m: 8, ap: [1.3, 0.6, 1] }), [0, 0.02, 0], 'pelaje', '#a79d92'); } }, { de: 2 }],
   caca: ['casa', 1, (q) => { const c = q(0); [[0.050, 0.022, 0.026], [0.036, 0.052, 0.021], [0.021, 0.078, 0.016]].forEach(([r, y, g]) => c(F.tubo(F.circulo(r, 20).map(([x, z]) => [x, y, z]), g, { cerrado: true, n: 12 }), [0, 0, 0], 'goma', '#8a5a34')); c(F.torno([[0, 0.078], [0.020, 0.080], [0.012, 0.106], [0, 0.128]], { n: 14 }), [0, 0, 0], 'goma', '#8a5a34'); c(F.esfera(0.05, { n: 14, m: 9, ap: [1, 0.4, 1] }), [0, 0.02, 0], 'goma', '#7a4d2b'); for (const l of [-1, 1]) { c(F.esfera(0.012, { n: 12, m: 8 }), [0.018 * l, 0.066, 0.046], 'mate', '#ffffff'); c(F.esfera(0.0055, { n: 9, m: 6 }), [0.018 * l, 0.067, 0.0565], 'mate', '#241a14'); } c(F.tubo([[-0.014, 0.046, 0.066], [0, 0.041, 0.069], [0.014, 0.046, 0.066]], 0.0025, { n: 5 }), [0, 0, 0], 'mate', '#4a2c16'); }, { de: 7 }],
   /* el pienso del cuenco: sube y baja con lo que quede */

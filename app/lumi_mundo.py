@@ -20,7 +20,7 @@ STATIC = Path(__file__).resolve().parent / "mundo_static"
 page_router = APIRouter(include_in_schema=False)
 TIPOS = {".js": "application/javascript", ".css": "text/css", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".webp": "image/webp", ".png": "image/png"}
 ESTATICOS = {"mates.js", "partida.js", "partidas.js", "recreo.js", "cielo.js", "fogon.js", "formas.js", "sdf.js", "texturas.js", "motor.js", "luces.js", "fisica.js", "casa.js", "muebles.js", "lumi.js", "michi.js", "huesos.js", "mundo.js", "inicio.js",
-             "manos.js", "vida.js", "interfaz.js", "sonidos.js", "juegos.js", "utileria.js", "figuras.js", "sucesos.js", "libera.js", "pintura.js", "tiempo.js", "entradas.js", "andanzas.js", "cocina.js", "despensa.js", "taller.js", "empatia.js", "cuentos.js", "mundo.css", "lanzador.js", "casita.webmanifest", "casita.svg", "casita.webp", "casita-noche.webp", "puertas.webp", "casita-192.png", "casita-512.png"}
+             "manos.js", "vida.js", "interfaz.js", "sonidos.js", "juegos.js", "utileria.js", "figuras.js", "sucesos.js", "libera.js", "pintura.js", "tiempo.js", "entradas.js", "andanzas.js", "cocina.js", "despensa.js", "taller.js", "estaciones.js", "almanaque.js", "soga.js", "brazos.js", "cama.js", "huerta.js", "silvestres.js", "bichos.js", "criadero.js", "fauna.js", "jardin.js", "empatia.js", "cuentos.js", "mundo.css", "lanzador.js", "casita.webmanifest", "casita.svg", "casita.webp", "casita-noche.webp", "casita-primavera.webp", "casita-primavera-noche.webp", "casita-verano.webp", "casita-verano-noche.webp", "casita-otono.webp", "casita-otono-noche.webp", "puertas.webp", "casita-192.png", "casita-512.png"}
 
 
 def _pagina(nombre: str) -> FileResponse:
