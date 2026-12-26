@@ -1,4 +1,4 @@
-/* Estilo común de las wikis a fondo (diarización, Lumi, Michi). Mismos colores y letra que wiki.html. */
+/* Estilo común de las wikis a fondo (diarización, Lumi, Michi, la web e hipergráficos). Mismos colores y letra que wiki.html. */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#12142e);--ink:light-dark(#1b1d33,#eceefc);--soft:light-dark(#4d5170,#b9bde0);
 --band:light-dark(#eef0fb,#1b1e42);--line:light-dark(#c9cdee,#3a3f7a);
@@ -78,7 +78,8 @@ th{font-size:15px;color:var(--soft)}
 code{background:var(--band);padding:1px 6px;border-radius:6px;font-size:.92em}
 section:nth-of-type(odd) .nivel code{background:var(--bg)}
 pre{background:var(--noche);color:#eef;padding:14px 16px;border-radius:12px;font-size:14.5px;line-height:1.5;overflow-x:auto;max-width:100%}
-pre code{background:none;padding:0;font-size:inherit}
+pre code,section .nivel pre code{background:none;padding:0;font-size:inherit}
+kbd{display:inline-block;min-width:1.7em;text-align:center;padding:1px 7px;border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;background:var(--bg);font:inherit;font-size:.9em}
 .formula{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:19px;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;overflow-x:auto;white-space:nowrap}
 .note{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:16px;margin:14px 0}
 .note.aviso{border-color:var(--sol)}
@@ -105,5 +106,41 @@ details.mas>summary{cursor:pointer;font-weight:700}
 .boton.sec{background:transparent;color:var(--indigo);border:2px solid var(--indigo)}
 footer{background:var(--noche);color:#cfd3ff;font-size:15px}
 footer a{color:#fff}
+/* Visor de capas: con JavaScript se ve una cada vez; sin él, todas seguidas en una rejilla */
+ol.capas{list-style:none;padding:0;margin:18px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+ol.capas li{max-width:none}
+ol.capas figure{margin:0}
+ol.capas img,.foto img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:var(--noche)}
+.visor.on ol.capas{display:block;margin-top:12px}
+.visor.on ol.capas li{display:none}
+.visor.on ol.capas li.esta{display:block}
+.visor.on ol.capas img{aspect-ratio:16/9;object-fit:contain}
+.visor figcaption{font-size:16.5px;color:var(--ink);min-height:5.2em}
+.visor .mandos{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:0;padding:0;margin:0}
+.visor .mandos legend{font-weight:700;padding:0;margin-bottom:8px}
+.visor .mandos label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:15px;cursor:pointer}
+.visor .mandos input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.visor .mandos label:has(input:checked){background:var(--indigo);border-color:var(--indigo);color:var(--bg);font-weight:700}
+.visor .mandos label:has(input:focus-visible){outline:3px solid var(--sol);outline-offset:3px}
+.visor .pasa{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--indigo);background:transparent;color:var(--indigo);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+
+/* Antes y después: la segunda imagen se destapa con el mando */
+.compara{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:0}
+.compara img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
+.compara.on{display:block;position:relative;--x:50%;touch-action:pan-y;cursor:ew-resize}
+.compara.on img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--x))}
+.compara.on::after{content:"";position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:var(--sol);pointer-events:none}
+.compara .pie{position:absolute;bottom:10px;padding:3px 12px;border-radius:999px;background:rgba(18,20,46,.82);color:#fff;font-size:14px;font-weight:700;pointer-events:none;z-index:1}
+.compara .pie.a{left:10px}.compara .pie.b{right:10px}
+.mando{display:grid;gap:4px;margin-top:10px;font-size:15px;color:var(--soft)}
+.mando input{width:100%;height:44px;margin:0;accent-color:var(--indigo);cursor:ew-resize}
+
+/* Tabla con barras: el número manda; la barra acompaña */
+table.barras td.v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.barras td.b{width:38%;min-width:110px}
+table.barras td.b i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--indigo);width:calc(var(--v)*1%);min-width:2px}
+.foto{margin:18px 0}
+.pares{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;align-items:start}
+
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media print{.barra,.skip{display:none}.nivel{break-inside:avoid}body.hasta-1 .n2,body.hasta-1 .n3,body.hasta-1 .n4,body.hasta-2 .n3,body.hasta-2 .n4,body.hasta-3 .n4{display:block}}

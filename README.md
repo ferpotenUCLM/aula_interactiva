@@ -25,8 +25,12 @@ Hecha con Python (FastAPI) en el servidor y HTML, CSS y JavaScript sin framework
 
 ▶️ **[Ver el vídeo de demostración](ENLACE_AL_VIDEO)**
 
-📘 **[Wiki técnica](docs/wiki/README.md)**: 14 páginas con diagramas que se leen aquí mismo en GitHub (arquitectura, flujo de
+📘 **[Wiki técnica](docs/wiki/README.md)**: 15 páginas con diagramas que se leen aquí mismo en GitHub (arquitectura, flujo de
 la clase, respaldo sin internet, módulos, seguridad, rendimiento, accesibilidad, despliegue y la casita en 3D). Versión visual en una sola página: [`docs/wiki.html`](docs/wiki.html).
+
+🔎 **Cinco wikis a fondo**, de «desde cero» a «las tripas»: [diarización](https://ferpotenuclm.github.io/aula_interactiva/wiki-diarizacion.html) ·
+[Lumi](https://ferpotenuclm.github.io/aula_interactiva/wiki-lumi.html) · [Michi](https://ferpotenuclm.github.io/aula_interactiva/wiki-michi.html) ·
+[la web](https://ferpotenuclm.github.io/aula_interactiva/wiki-web.html) · [hipergráficos](https://ferpotenuclm.github.io/aula_interactiva/wiki-hipergraficos.html).
 
 ## Qué hace
 

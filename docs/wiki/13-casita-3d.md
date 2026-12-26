@@ -6,6 +6,8 @@
 
 La web de siempre sigue igual. Esto es **otra puerta a la misma casa**, para quien tenga un ordenador que pueda con ella: la habitación de Lumi y Michi en tres dimensiones, con luz de verdad y aspecto de cuadro pintado. Funciona sin internet y no descarga nada de fuera.
 
+> Cómo está hecho el motor, pieza a pieza: [Hipergráficos, diseccionados](https://ferpotenuclm.github.io/aula_interactiva/wiki-hipergraficos.html).
+
 ## Cómo se entra
 
 ![El lanzador, con sus cuatro puertas](../img/lanzador.webp)

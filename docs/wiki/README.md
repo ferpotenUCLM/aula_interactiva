@@ -26,14 +26,19 @@ Diseño de Sistemas Interactivos · Curso 2026‑27 · UCLM
 | 12 | [Laboratorio y avatar](12-avatar-y-laboratorio.md) | Tu cara en 3D, «mil miradas», sin manos y la veleta de la clase |
 | 13 | [La casita en 3D](13-casita-3d.md) | El modo hipergráficos: motor propio, cocina, juegos y físicas |
 | 14 | [Panel y semblante](14-panel-y-semblante.md) | El panel de control, señalar con los ojos y leer la cara con permiso |
+| 15 | [La web por dentro](15-la-web.md) | La parte que corre en el navegador: páginas, viaje de una frase y guardado |
 
 También hay una versión visual de esta wiki en una sola página: [`docs/wiki.html`](../wiki.html) (ábrela con el navegador).
 
-Y tres wikis a fondo, de nivel «desde cero» a «las tripas», con un selector de profundidad:
+Y cinco wikis a fondo, de nivel «desde cero» a «las tripas», con un selector de profundidad:
 
 - [Diarización](../wiki-diarizacion.html): quién habla, sin inscribir a nadie.
 - [Lumi, diseccionada](../wiki-lumi.html): su vida y su cerebro, fórmula a fórmula.
 - [Michi, diseccionado](../wiki-michi.html): el gato que no es un gato.
+- [La web, diseccionada](../wiki-web.html): la parte que se ve, desde el micrófono hasta el móvil del alumno.
+- [Hipergráficos, diseccionados](../wiki-hipergraficos.html): el motor de la casita en 3D, fotograma a fotograma.
+
+Se leen mejor publicadas: [ferpotenuclm.github.io/aula_interactiva](https://ferpotenuclm.github.io/aula_interactiva/#wikis).
 
 ---
 

@@ -20,3 +20,51 @@
     poner(v);
   }));
 })();
+
+/* Visor de capas y comparador «antes y después». Sin JavaScript, las imágenes se ven todas seguidas. */
+(function () {
+  'use strict';
+  const crea = (t, a, ...h) => { const e = document.createElement(t); for (const k in a) { if (k === 'text') e.textContent = a[k]; else if (k.startsWith('on')) e.addEventListener(k.slice(2), a[k]); else e.setAttribute(k, a[k]); } e.append(...h); return e; };
+  const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll('.visor').forEach((v, n) => {
+    const capas = [...v.querySelectorAll('ol.capas > li')];
+    if (capas.length < 2) return;
+    let k = 0, reloj = 0;
+    const grupo = 'capa-' + n;
+    const para = () => { clearInterval(reloj); reloj = 0; monta.textContent = '▶ Montarla paso a paso'; };
+    const ve = (i, foco) => {
+      k = (i + capas.length) % capas.length;
+      capas.forEach((c, j) => c.classList.toggle('esta', j === k));
+      const r = mandos.querySelectorAll('input')[k];
+      r.checked = true;
+      if (foco) r.focus();
+      /* la siguiente se va trayendo para que no parpadee */
+      const sig = capas[(k + 1) % capas.length].querySelector('img');
+      if (sig) sig.loading = 'eager';
+    };
+    const monta = crea('button', { type: 'button', class: 'pasa', text: '▶ Montarla paso a paso', onclick: () => {
+      if (reloj) { para(); return; }
+      ve(0); monta.textContent = '⏸ Parar';
+      reloj = setInterval(() => { if (k + 1 >= capas.length) para(); else ve(k + 1); }, 2200);
+    } });
+    const mandos = crea('fieldset', { class: 'mandos' }, crea('legend', { text: v.dataset.titulo || 'Capa' }), ...capas.map((c, i) => crea('label', {}, crea('input', { type: 'radio', name: grupo, value: String(i), onchange: () => { para(); ve(i); } }), c.dataset.n || String(i + 1))));
+    if (!quieto()) mandos.append(monta);
+    v.prepend(mandos);
+    v.classList.add('on');
+    ve(v.dataset.empieza ? +v.dataset.empieza : 0);
+  });
+
+  document.querySelectorAll('.compara').forEach((c) => {
+    if (c.querySelectorAll('img').length !== 2) return;
+    const pon = (x) => c.style.setProperty('--x', x + '%');
+    const r = crea('input', { type: 'range', min: '0', max: '100', value: '50', step: '1', 'aria-label': 'Mueve la frontera entre «' + c.dataset.a + '» y «' + c.dataset.b + '»', oninput: () => pon(r.value) });
+    c.append(crea('span', { class: 'pie a', text: c.dataset.a, 'aria-hidden': 'true' }), crea('span', { class: 'pie b', text: c.dataset.b, 'aria-hidden': 'true' }));
+    c.after(crea('label', { class: 'mando' }, 'Mueve la frontera: a la izquierda, «' + c.dataset.a + '»; a la derecha, «' + c.dataset.b + '».', r));
+    c.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !e.buttons) return; const b = c.getBoundingClientRect(); r.value = String(Math.round((e.clientX - b.left) / b.width * 100)); pon(r.value); });
+    c.addEventListener('pointerdown', (e) => { const b = c.getBoundingClientRect(); r.value = String(Math.round((e.clientX - b.left) / b.width * 100)); pon(r.value); });
+    c.querySelectorAll('img').forEach((i) => { i.draggable = false; });
+    c.classList.add('on');
+    pon(50);
+  });
+})();

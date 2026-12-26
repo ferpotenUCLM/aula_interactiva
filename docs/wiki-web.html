@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiki · La web, diseccionada: la parte que se ve, por dentro</title>
+<meta name="description" content="Cómo está hecha la web de Aula Inclusiva PRO por el lado del navegador: la pantalla de clase, el viaje de una frase hasta el móvil del alumno, las órdenes de voz, el modo fácil, la habitación de Lumi, los juegos y qué se guarda en cada sitio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wikis.css">
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="hero band">
+ <div class="in">
+  <p class="migas"><a href="index.html">Aula Inclusiva PRO</a> · <a href="wiki.html">Wiki técnica</a> · La web · <a href="wiki-hipergraficos.html">Hipergráficos</a></p>
+  <span class="tag">Wiki a fondo · La web</span>
+  <h1>La web, diseccionada</h1>
+  <p class="lead">Es la app de siempre: la que se abre en el navegador y sirve para dar la clase. Aquí se cuenta la parte que se ve y se toca. Qué hay en cada pantalla, qué camino hace una frase desde la boca de quien explica hasta el móvil de quien no oye, y dónde se queda guardada cada cosa.</p>
+  <div class="nums" aria-label="La web en cifras">
+   <div><b>93</b><span>guiones propios, unas 28.000 líneas</span></div>
+   <div><b>0</b><span>librerías para la interfaz</span></div>
+   <div><b>71</b><span>órdenes de voz, en 12 grupos</span></div>
+   <div><b>42</b><span>juegos, con cámara o sin ella</span></div>
+   <div><b>459 KB</b><span>todos los guiones de la página principal, comprimidos</span></div>
+  </div>
+ </div>
+</header>
+
+<div class="barra">
+ <div class="in">
+  <nav aria-label="Índice de la página">
+   <ul>
+    <li><a href="#que">Qué es</a></li>
+    <li><a href="#sitio">El mapa del sitio</a></li>
+    <li><a href="#clase">La clase</a></li>
+    <li><a href="#frase">El viaje de una frase</a></li>
+    <li><a href="#pizarra">La pizarra</a></li>
+    <li><a href="#movil">El móvil</a></li>
+    <li><a href="#aspecto">Modos y temas</a></li>
+    <li><a href="#voz">Órdenes de voz</a></li>
+    <li><a href="#facil">Modo fácil</a></li>
+    <li><a href="#habitacion">La habitación</a></li>
+    <li><a href="#juegos">Los juegos</a></li>
+    <li><a href="#estudio">Estudio y crónica</a></li>
+    <li><a href="#camara">Con cámara</a></li>
+    <li><a href="#cargar">Abrir rápido</a></li>
+    <li><a href="#sinred">Sin conexión</a></li>
+    <li><a href="#guarda">Qué se guarda</a></li>
+    <li><a href="#segura">Seguridad</a></li>
+    <li><a href="#acceso">Para todos</a></li>
+    <li><a href="#ampliar">Ampliarla</a></li>
+    <li><a href="#pruebas">Pruebas</a></li>
+    <li><a href="#limites">Límites</a></li>
+    <li><a href="#glosario">Glosario</a></li>
+   </ul>
+  </nav>
+  <fieldset class="prof">
+   <legend>Leer hasta:</legend>
+   <label><input type="radio" name="prof" value="1"> 1 · Desde cero</label>
+   <label><input type="radio" name="prof" value="2"> 2 · Cómo funciona</label>
+   <label><input type="radio" name="prof" value="3"> 3 · Técnico</label>
+   <label><input type="radio" name="prof" value="4" checked> 4 · Las tripas</label>
+  </fieldset>
+  <p id="aviso-nivel" class="oculto-nivel" aria-live="polite"></p>
+ </div>
+</div>
+
+<main id="contenido">
+
+<section id="que" class="band" aria-labelledby="h-que">
+ <div class="in">
+  <h2 id="h-que">Qué es la web</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Una página web normal es un papel: la abres y la lees. Esta es más bien un <b>aula con interruptores</b>. Escucha la clase, la escribe, dice quién habla, manda los subtítulos a los móviles y, al terminar, deja un resumen y material para estudiar.</p>
+   <p>No se instala nada en los móviles ni en los demás ordenadores. Solo hace falta el ordenador de quien da la clase, con Chrome o Edge.</p>
+   <p>Y es también la casa de <b>Lumi</b>, un asistente que vive a su aire en una habitación, y de <b>Michi</b>, su gato.</p>
+  </div>
+  <figure class="foto"><img src="img/web-clase.webp" width="1120" height="858" loading="lazy" alt="La pantalla de clase con frases de ejemplo: cuatro fragmentos con el nombre de quien habla y la confianza, uno de la pizarra y, debajo, el resumen."><figcaption>Una clase de ejemplo. Cada fragmento dice quién habló y con cuánta seguridad se ha reconocido la voz.</figcaption></figure>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>La app tiene dos mitades. Una es el <b>servidor</b>, un programa en Python que corre en el mismo ordenador: guarda las clases y habla con los servicios de voz y de resumen. La otra es la <b>web</b>: lo que ves, lo que tocas, el micrófono y la cámara. Esta página trata solo de la segunda mitad. La primera está en la <a href="wiki.html">wiki técnica</a>.</p>
+   <p>Lo delicado se queda en el navegador siempre que se puede. La cara, la mirada y los gestos se calculan en este ordenador y no salen a internet.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>HTML, CSS y JavaScript escritos a mano, sin React, sin jQuery y sin paso de compilación: lo que hay en el repositorio es lo que ejecuta el navegador. La única biblioteca de terceros en el navegador es <b>MediaPipe</b>, que reconoce manos, cuerpo y cara, y solo se carga si enciendes la cámara.</p>
+   <p>¿Por qué sin armazón? La app creció por piezas pequeñas que se añaden encima sin tocar lo anterior. Un guion suelto que se engancha a la página encaja mejor con eso que una aplicación que hay que reconstruir entera.</p>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <div class="tabla"><table>
+    <thead><tr><th>Carpeta</th><th>Guiones</th><th>Líneas</th><th>Qué hay dentro</th></tr></thead>
+    <tbody>
+     <tr><td><code>bienvenida_static</code></td><td>32</td><td>13.932</td><td>La vida de Lumi y de Michi: el dibujo, las ganas, la memoria y el diálogo.</td></tr>
+     <tr><td><code>juegos_static</code></td><td>15</td><td>5.376</td><td>La sala de juegos, los retos y los juegos de la otra hora.</td></tr>
+     <tr><td><code>assistant_static</code></td><td>4</td><td>3.299</td><td>El asistente de la esquina, las órdenes de voz, el modo fácil y «¿quién eres?».</td></tr>
+     <tr><td><code>lab_static</code></td><td>30</td><td>2.421</td><td>Todo lo que usa la cámara, el avatar y el panel de control.</td></tr>
+     <tr><td><code>aula_static</code></td><td>3</td><td>1.528</td><td>Aula Quiz, exámenes, dudas y la malla entre móviles.</td></tr>
+     <tr><td><code>study_static</code></td><td>3</td><td>1.022</td><td>La zona de estudio con su jardín.</td></tr>
+     <tr><td><code>cronica · biblioteca · archive · offline</code></td><td>6</td><td>800</td><td>La crónica del curso, los apuntes, el archivo para llevar y la voz sin internet.</td></tr>
+     <tr><td><code>html_template.py</code></td><td>—</td><td>2.246</td><td>La pantalla de clase entera: estilos, marcado y su guion.</td></tr>
+    </tbody>
+   </table></div>
+   <p>La casita en 3D tiene otros 38 módulos y su propia página: <a href="wiki-hipergraficos.html">Hipergráficos, diseccionados</a>.</p>
+  </div>
+ </div>
+</section>
+
+<section id="sitio" class="band" aria-labelledby="h-sit">
+ <div class="in">
+  <h2 id="h-sit">El mapa del sitio</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Hay cuatro puertas y se elige al entrar: <b>la web de siempre</b>, el <b>modo fácil</b>, la <b>casita en 3D</b> y el <b>panel de control</b>. Detrás de todas está la misma casa: las mismas clases, la misma Lumi y los mismos ajustes.</p>
+  </div>
+  <figure>
+   <div class="scroll">
+   <svg class="dia" viewBox="0 0 1040 470" role="img" aria-labelledby="t-sit d-sit">
+    <title id="t-sit">Las páginas de la web y cómo se llega a cada una</title>
+    <desc id="d-sit">Desde el lanzador se elige entre la web, el modo fácil, la casita en 3D y el panel. Desde la web se llega a estudio, crónica, biblioteca, analytics y laboratorio. El laboratorio abre las páginas con cámara. Los alumnos entran por otra puerta: la página de subtítulos con un PIN.</desc>
+    <g fill="var(--bg)" stroke-width="3"><rect x="400" y="16" width="240" height="56" rx="14" stroke="var(--sol)"/>
+     <rect x="20" y="128" width="230" height="64" rx="14" stroke="var(--indigo)"/><rect x="275" y="128" width="230" height="64" rx="14" stroke="var(--indigo)"/><rect x="530" y="128" width="230" height="64" rx="14" stroke="var(--indigo)"/><rect x="785" y="128" width="235" height="64" rx="14" stroke="var(--indigo)"/></g>
+    <g fill="var(--bg)" stroke="var(--line)" stroke-width="2"><rect x="20" y="250" width="485" height="100" rx="14"/><rect x="530" y="250" width="490" height="100" rx="14"/></g>
+    <rect x="20" y="390" width="1000" height="62" rx="14" fill="var(--bg)" stroke="var(--menta)" stroke-width="3" stroke-dasharray="8 6"/>
+    <g font-size="17" font-weight="700" text-anchor="middle"><text x="520" y="50">/lanzador</text><text x="135" y="156">/ · la clase</text><text x="390" y="156">/ · modo fácil</text><text x="645" y="156">/mundo · 3D</text><text x="902" y="156">/panel</text></g>
+    <g font-size="13.5" text-anchor="middle"><text x="135" y="178">con la habitación de Lumi</text><text x="390" y="178">una cosa cada vez</text><text x="645" y="178">hipergráficos</text><text x="902" y="178">todos los mandos</text></g>
+    <g font-size="15" font-weight="700"><text x="40" y="278">Con lo que se dijo en clase</text><text x="550" y="278">El sótano: páginas con cámara y pruebas</text><text x="40" y="416">Puerta de los alumnos, con un PIN de cuatro cifras</text></g>
+    <g font-size="14"><text x="40" y="306">/estudio · /cronica · /biblioteca · /analytics</text><text x="40" y="330">/sets/…/print (tarjetas para imprimir)</text><text x="550" y="306">/laboratorio · /avatar · /rostro · /escaner · /mirada · /lectura</text><text x="550" y="330">/teclado · /reflejo · /senales · /galaxia · /animo · /semblante</text><text x="40" y="440">/assistant/live (subtítulos, quiz, dudas) · /alumno-ble (por Bluetooth, sin wifi)</text></g>
+    <g stroke="var(--indigo)" stroke-width="3" fill="none"><path d="M520 72v28M135 128v-28h767v28M390 100v28M645 100v28"/><path d="M135 192v52M902 192v52"/></g>
+    <g fill="var(--indigo)"><path d="M126 240l9 13 9-13zM893 240l9 13 9-13z"/></g>
+   </svg>
+   </div>
+   <figcaption>Los alumnos nunca pasan por la pantalla del profesor: su página es otra, mucho más pequeña.</figcaption>
+  </figure>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Cada página es un fichero HTML completo que sirve su propia ruta, no una sola aplicación con pantallas dentro. Si la crónica falla, la clase sigue. Se pasa de una a otra con enlaces normales, y el botón «atrás» funciona.</p>
+  </div>
+ </div>
+</section>
+
+<section id="clase" class="band" aria-labelledby="h-cla">
+ <div class="in">
+  <h2 id="h-cla">La pantalla de clase</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Está dividida en cuatro cuadros numerados, en el orden en que se usan:</p>
+   <ol class="steps">
+    <li><div><b>Sesión.</b> Empezar, parar, y elegir qué se escucha: el micrófono, un vídeo del ordenador o las dos cosas.</div></li>
+    <li><div><b>Personas.</b> Quién habla. Si quieres nombres de verdad, cada persona habla seis segundos una vez.</div></li>
+    <li><div><b>Línea de tiempo.</b> Lo que se va diciendo, frase a frase.</div></li>
+    <li><div><b>Resumen.</b> Al terminar, los apuntes, listos para descargar, copiar o imprimir.</div></li>
+   </ol>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <div class="tabla"><table>
+    <thead><tr><th>Botón</th><th>Qué hace</th><th>Tecla</th></tr></thead>
+    <tbody>
+     <tr><td>Iniciar / Detener</td><td>Graba en trozos de diez segundos hasta que lo pares.</td><td><kbd>I</kbd></td></tr>
+     <tr><td>Pausar</td><td>Corta el trozo que se estaba grabando y lo tira. Lo que se dice en la pausa no se escribe.</td><td><kbd>Espacio</kbd></td></tr>
+     <tr><td>Capturar pizarra</td><td>Hace una foto y la describe.</td><td><kbd>F</kbd></td></tr>
+     <tr><td>Fusionar sesión</td><td>Une todo lo dicho en un solo resumen.</td><td><kbd>X</kbd></td></tr>
+     <tr><td>Compartir</td><td>Saca el código QR para los móviles.</td><td><kbd>C</kbd></td></tr>
+     <tr><td>Leer resumen</td><td>Lo lee en voz alta.</td><td><kbd>R</kbd></td></tr>
+     <tr><td>Texto más grande o más pequeño</td><td>De 12 a 32 puntos.</td><td><kbd>+</kbd> <kbd>−</kbd></td></tr>
+     <tr><td>Atajos</td><td>Enseña la lista entera, con un tutorial y una clase simulada.</td><td><kbd>?</kbd></td></tr>
+    </tbody>
+   </table></div>
+   <p>Si te levantas y cierras la pestaña sin querer, la clase sigue ahí al volver. Si han pasado muchas horas, se entiende que es otra clase y empieza una hoja nueva.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>El estado de la clase vive en un solo objeto, <code>state</code>: el modo, la letra, las personas, los fragmentos y la sesión. Las funciones cambian ese objeto y repintan solo su trozo de página. Los botones se activan y se apagan desde un único sitio (<code>updateSessButtons</code>), para que nunca digan cosas distintas.</p>
+   <p>Un cerrojo impide dos grabaciones a la vez: si pulsas «Iniciar» mientras se está eligiendo la pestaña, la segunda pulsación no hace nada.</p>
+  </div>
+ </div>
+</section>
+
+<section id="frase" class="band" aria-labelledby="h-fra">
+ <div class="in">
+  <h2 id="h-fra">El viaje de una frase</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Alguien dice «el ciclo vuelve a empezar». Al otro lado del aula, quien no oye lo lee en su móvil. Este es el camino:</p>
+  </div>
+  <figure>
+   <div class="scroll">
+   <svg class="dia" viewBox="0 0 1040 300" role="img" aria-labelledby="t-fra d-fra">
+    <title id="t-fra">De la boca al móvil</title>
+    <desc id="d-fra">El micrófono graba diez segundos. El navegador hace dos copias: una comprimida para escribir el texto y otra sin comprimir para reconocer la voz. El servidor las procesa. El texto vuelve a la línea de tiempo y, como mucho tres segundos después, sale hacia los móviles.</desc>
+    <g fill="var(--bg)" stroke-width="3"><rect x="16" y="70" width="168" height="110" rx="14" stroke="var(--menta)"/><rect x="226" y="70" width="168" height="110" rx="14" stroke="var(--menta)"/><rect x="436" y="70" width="168" height="110" rx="14" stroke="var(--sol)"/><rect x="646" y="70" width="168" height="110" rx="14" stroke="var(--menta)"/><rect x="856" y="70" width="168" height="110" rx="14" stroke="var(--n4)"/></g>
+    <g font-size="16" font-weight="700" text-anchor="middle"><text x="100" y="100">1 · Graba</text><text x="310" y="100">2 · Prepara</text><text x="520" y="100">3 · Escribe</text><text x="730" y="100">4 · Enseña</text><text x="940" y="100">5 · Llega</text></g>
+    <g font-size="13.5" text-anchor="middle"><text x="100" y="126">10 segundos de</text><text x="100" y="146">micrófono, de la</text><text x="100" y="166">pestaña o de ambos</text><text x="310" y="126">una copia comprimida</text><text x="310" y="146">para el texto y otra</text><text x="310" y="166">WAV para la voz</text><text x="520" y="126">el servidor saca el</text><text x="520" y="146">texto y decide quién</text><text x="520" y="166">lo ha dicho</text><text x="730" y="126">un fragmento nuevo</text><text x="730" y="146">en la línea de tiempo,</text><text x="730" y="166">avisado en voz baja</text><text x="940" y="126">el móvil lo recibe</text><text x="940" y="146">sin refrescar, con su</text><text x="940" y="166">número de orden</text></g>
+    <g stroke="var(--indigo)" stroke-width="4"><path d="M186 125h28M396 125h28M606 125h28M816 125h28"/></g><g fill="var(--indigo)"><path d="M212 116l13 9-13 9zM422 116l13 9-13 9zM632 116l13 9-13 9zM842 116l13 9-13 9z"/></g>
+    <g font-size="14" font-weight="700" text-anchor="middle"><text x="205" y="44">en el navegador</text><text x="520" y="44">en el servidor</text><text x="730" y="44">en el navegador</text><text x="940" y="44">en el móvil</text></g>
+    <g stroke="var(--line)" stroke-width="2"><path d="M16 54h378M436 54h168M646 54h168M856 54h168"/></g>
+    <text x="520" y="232" font-size="14.5" text-anchor="middle">Si Lumi estaba hablando durante esos diez segundos, el trozo se tira: su voz no es parte de la clase.</text>
+    <text x="520" y="260" font-size="14.5" text-anchor="middle">Si no hay internet, el paso 3 lo hace un modelo guardado en el propio ordenador.</text>
+   </svg>
+   </div>
+  </figure>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <ul>
+    <li><b>Grabar.</b> <code>MediaRecorder</code> con el primer formato que el navegador admita. Para oír a la vez el micrófono y un vídeo se mezclan las dos pistas con Web Audio en un destino común.</li>
+    <li><b>La copia en WAV.</b> El servidor necesita el sonido sin comprimir para la huella de voz y para el detector de silencio. Se crea en el navegador, escribiendo a mano los 44 bytes de cabecera, así que el servidor no tiene que saber descomprimir nada.</li>
+    <li><b>Compartir la pestaña</b> pide permiso una sola vez. La pista se queda abierta entre trozos; si no, el navegador preguntaría cada diez segundos.</li>
+    <li><b>A los móviles.</b> Cada tres segundos el asistente mira qué fragmentos son nuevos y los manda juntos. La marca de «hasta aquí» solo avanza si el envío ha llegado, y el servidor descarta los repetidos. Así, un fallo de red ni pierde frases ni las duplica.</li>
+   </ul>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <pre><code>while (state.session.active) {
+  const antes = Date.now();
+  const trozo = await recordFor(10000);
+  if (Lumi ha hablado desde «antes») continue;   // su voz no es la clase
+  await sendAudio(trozo);                        // texto + quién habla
+  await sleep(2000);
+}</code></pre>
+   <p>El guion completo está en <code>runCycle()</code>, en <code>html_template.py</code>. Tiene una consecuencia que conviene saber: <b>entre un trozo y el siguiente hay un hueco</b>, lo que tarda en escribirse más dos segundos. Está apuntado en <a href="#limites">los límites</a>.</p>
+  </div>
+ </div>
+</section>
+
+<section id="pizarra" class="band" aria-labelledby="h-piz">
+ <div class="in">
+  <h2 id="h-piz">La pizarra y las diapositivas</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Quien no ve la pizarra también tiene derecho a saber qué pone. La app le hace una foto, a mano o cada cierto tiempo, y la describe con palabras. Si alguien dice «como veis aquí…», Lumi pregunta si la captura.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>Con diapositivas en pantalla hay una opción mejor que «cada minuto»: <b>«al cambiar la imagen»</b>. La app mira la pantalla cada cuatro segundos sin enviar nada. Solo manda una captura cuando ha cambiado <i>y</i> se ha quedado quieta.</p>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <p>La huella de una imagen es ella misma encogida a 64×36 puntos en gris. Se cuenta qué proporción de puntos ha cambiado más de 12 niveles sobre 255:</p>
+   <div class="tabla"><table>
+    <thead><tr><th>Qué ha pasado</th><th>Cambia</th><th>Qué se hace</th></tr></thead>
+    <tbody>
+     <tr><td>La misma imagen, con el ruido de la compresión</td><td>0 %</td><td>Nada.</td></tr>
+     <tr><td>Una línea más en la diapositiva</td><td>0,4 %</td><td>Nada todavía.</td></tr>
+     <tr><td>Diapositiva nueva con la misma plantilla</td><td>5 %</td><td>Se captura (el corte está en el 2 %).</td></tr>
+     <tr><td>Un vídeo que no para</td><td>siempre</td><td>Una captura cada dos minutos, como mucho.</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+ </div>
+</section>
+
+<section id="movil" class="band" aria-labelledby="h-mov">
+ <div class="in">
+  <h2 id="h-mov">El móvil del alumno</h2>
+  <div class="cols">
+   <div>
+    <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+     <p>Se apunta al código QR y ya está. No hay que instalar nada ni registrarse. Salen los subtítulos con la letra al tamaño que quieras, y tres botones: <b>«No me he enterado»</b>, <b>«Preguntar»</b> sin dar el nombre y <b>«Mi perfil»</b>.</p>
+     <p>Está pensado para no tocar nunca «recargar». Si se va la wifi, vuelve solo y trae las frases que faltaban.</p>
+    </div>
+    <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+     <p>Cada frase lleva un número. Al volver, el móvil dice «me quedé en la 41» y recibe de la 42 en adelante. Si el servidor se ha reiniciado o es otra clase, lo nota y empieza de cero.</p>
+     <p>Mientras la página está delante, el móvil no apaga la pantalla.</p>
+    </div>
+   </div>
+   <figure class="foto"><img src="img/web-movil.webp" width="420" height="818" loading="lazy" style="max-width:300px;margin-inline:auto" alt="La página del alumno en un móvil: frases con el nombre de quien habla, la última en grande con la palabra Ahora y tres botones abajo."></figure>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Van cuatro planes, uno detrás de otro:</p>
+   <ol class="steps">
+    <li><div><b>Eventos del servidor</b> (<i>Server-Sent Events</i>): una sola conexión abierta por la que caen las frases. Más sencillo que un <i>websocket</i>, y el navegador se reconecta solo. Cada 15 segundos llega un latido para saber que sigue viva.</div></li>
+    <li><div><b>Preguntar cada dos segundos.</b> Si la conexión falla dos veces en un minuto, hay redes que no dejan tenerla abierta: se cambia de método sin decir nada.</div></li>
+    <li><div><b>Los compañeros.</b> Cada móvil habla directamente con otros tres como mucho (WebRTC, sin servidores de fuera). Si a uno se le corta el profesor, las frases le llegan por los demás, marcadas «sin confirmar».</div></li>
+    <li><div><b>Bluetooth</b>, en un centro sin wifi, desde <code>/alumno-ble</code>.</div></li>
+   </ol>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <ul>
+    <li>El servidor guarda las últimas 300 frases. Eso es lo que se puede recuperar tras un corte.</li>
+    <li>Una conexión puede seguir «abierta» y estar muerta. Un vigilante mira cada segundo: 35 segundos sin latido y se reconecta.</li>
+    <li>El número de emisión (<code>epoch</code>) es aleatorio. Si no coincide, los números de frase de antes ya no valen.</li>
+    <li>El PIN tiene cuatro cifras y un límite de intentos. Al apagar la emisión se borra lo emitido.</li>
+    <li>El mapa de direcciones de WebRTC va vacío (<code>iceServers: []</code>): solo se conectan móviles de la misma red, y ninguna dirección sale a internet.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section id="aspecto" class="band" aria-labelledby="h-asp">
+ <div class="in">
+  <h2 id="h-asp">Cinco modos y tres temas</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>La misma clase se puede leer de varias formas. El <b>modo</b> cambia cómo se escribe el resumen y qué cuadro se pone en grande. El <b>tema</b> cambia los colores. Mueve la frontera para ver el de máximo contraste:</p>
+  </div>
+  <figure>
+   <div class="compara" data-a="Oscuro" data-b="Contraste">
+    <img src="img/web-oscuro.webp" width="1120" height="673" loading="lazy" alt="La pantalla de clase con el tema oscuro: azules suaves y sombras.">
+    <img src="img/web-contraste.webp" width="1120" height="673" loading="lazy" alt="La misma pantalla con el tema de contraste: negro puro, texto amarillo y blanco, y bordes marcados.">
+   </div>
+   <figcaption>El tema de contraste no es el oscuro con otros colores: quita los degradados y las sombras, y pone borde a todo lo que se pulsa.</figcaption>
+  </figure>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <div class="tabla"><table>
+    <thead><tr><th>Modo</th><th>El resumen sale…</th><th>En grande</th></tr></thead>
+    <tbody>
+     <tr><td>🎓 Académico</td><td>Formal, como unos apuntes.</td><td>El resumen, en papel pautado.</td></tr>
+     <tr><td>😊 Compañero</td><td>Cercano, como si te lo contara un amigo.</td><td>La clase, como una conversación.</td></tr>
+     <tr><td>👁️ Descriptivo</td><td>Con todo lo visual contado con palabras.</td><td>Los botones de captar la pizarra y escuchar.</td></tr>
+     <tr><td>📖 Visual</td><td>Texto grande y frases claras.</td><td>Los subtítulos, arriba.</td></tr>
+     <tr><td>⚡ Resumen</td><td>Solo lo esencial.</td><td>La lectura, limpia.</td></tr>
+    </tbody>
+   </table></div>
+   <p>Hay cuatro ayudas más que se suman a cualquier modo: <b>transparente</b> (la interfaz se vuelve cristal y deja ver la cámara del aula detrás), <b>flotante</b> (los subtítulos en una ventana que se queda encima de las diapositivas), <b>iconos grandes</b> y <b>descriptivo</b> (explica cada botón al pasar por él).</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>Los <b>perfiles</b> van más allá del color, porque cada persona necesita algo distinto:</p>
+   <div class="cols">
+    <div class="card"><h4>Baja visión</h4><p>Todo un 30 % más grande, texto blanco puro, bordes gruesos y un foco amarillo imposible de perder.</p></div>
+    <div class="card"><h4>Dislexia</h4><p>Otra letra, más espacio entre letras y líneas, y lectura fácil.</p></div>
+    <div class="card"><h4>Sordera</h4><p>Todo lo que suena se ve: una barra con el estado, subtítulos de lo que la app diría y un destello en el borde.</p></div>
+    <div class="card"><h4>Carga cognitiva</h4><p>Una sola columna, solo lo esencial y un indicador del paso. Lo demás espera en «Más opciones».</p></div>
+   </div>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Los colores son variables CSS. Cambiar de tema es cambiar un atributo en <code>&lt;body&gt;</code>, y el resto se repinta solo. Los modos usan <code>data-flavor</code>, y los perfiles, <code>data-aula-profile</code>. Como son tres atributos distintos, se combinan: 3 temas × 5 modos × 5 perfiles sin escribir 75 hojas de estilo.</p>
+   <p>Cuando un cuadro crece y otro encoge, el paso se anima con <code>View Transitions</code>, si el navegador lo admite y la persona no ha pedido menos movimiento.</p>
+   <p>La ventana flotante es <i>Document Picture-in-Picture</i>: una ventana de verdad con HTML dentro, no un vídeo.</p>
+  </div>
+ </div>
+</section>
+
+<section id="voz" class="band" aria-labelledby="h-voz">
+ <div class="in">
+  <h2 id="h-voz">Entender una orden dicha de cualquier manera</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Nadie se aprende una lista de comandos. Se dice «ponte a escuchar», «empezamos» o «dale al play», y las tres quieren decir lo mismo. La app entiende <b>71 órdenes</b>, cada una con sus maneras de decirla. Si duda, pregunta: «¿Querías decir…?».</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>El oído del ordenador se equivoca. Oye «fusiona la sesion», «fusionar la cesión» o «fusión». Por eso cada palabra se compara con manga ancha, y a cada orden se le pone una nota:</p>
+   <div class="tabla"><table>
+    <thead><tr><th>Lo que se ha dicho</th><th>Nota</th><th>Qué pasa</th></tr></thead>
+    <tbody>
+     <tr><td>La frase exacta</td><td>más de 1</td><td>Se hace.</td></tr>
+     <tr><td>Todas las palabras importantes, aunque con errores</td><td>hasta 0,9</td><td>Se hace.</td></tr>
+     <tr><td>Una palabra suelta dentro de una frase larga</td><td>0,7 como mucho</td><td>Pregunta antes. Puede ser parte de la clase.</td></tr>
+     <tr><td>Dos órdenes con notas casi iguales</td><td>a menos de 0,06</td><td>Pregunta cuál.</td></tr>
+     <tr><td>Nada llega a 0,6</td><td>—</td><td>Dice que no lo ha entendido.</td></tr>
+    </tbody>
+   </table></div>
+   <p>Todo lo que borra pide un «sí» aparte. Y con la clase grabándose, conviene empezar por «Lumi…»: «Lumi, haz una foto».</p>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <p>Dos palabras «valen lo mismo» si son iguales, si comparten la raíz (las primeras cinco letras, y largos parecidos: «foto» no es «fotosíntesis») o si están a una o dos letras de distancia. Esa distancia es la de Levenshtein: cuántas letras hay que cambiar, quitar o poner para pasar de una a otra.</p>
+   <div class="formula">d(<i>i, j</i>) = mín( d(<i>i</i>−1, <i>j</i>) + 1 , d(<i>i, j</i>−1) + 1 , d(<i>i</i>−1, <i>j</i>−1) + [<i>a</i><sub>i</sub> ≠ <i>b</i><sub>j</sub>] )</div>
+   <p>El mismo diccionario sirve para los comandos de la app, para el botón «Responder por voz» de Lumi y para la ventana de ayuda, donde se puede probar una frase sin que haga nada. Si ese fichero fallara, la app vuelve a sus comandos sencillos de siempre.</p>
+  </div>
+ </div>
+</section>
+
+<section id="facil" class="band" aria-labelledby="h-fac">
+ <div class="in">
+  <h2 id="h-fac">El modo fácil</h2>
+  <div class="cols">
+   <div>
+    <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+     <p>Una sola pregunta en la pantalla. Botones enormes. Todo se lee en voz alta. Y si no contestas, espera.</p>
+     <p>Está hecho para quien se agobia con una pantalla llena, para quien no ve bien y para quien no ha usado nunca un ordenador.</p>
+    </div>
+    <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+     <p>Son cuatro pasos: dónde es la clase, grabar, terminar y qué hacer con lo guardado. Se contesta con el ratón, con <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>, con <kbd>Intro</kbd> o hablando: «la uno», «la de abajo», «sí».</p>
+    </div>
+   </div>
+   <figure class="foto"><img src="img/web-facil.webp" width="1120" height="900" loading="lazy" alt="El modo fácil: fondo negro, la pregunta ¿Dónde es la clase? y dos botones muy grandes numerados."></figure>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>No es otra app: es una capa que <b>maneja la de siempre</b> con sus mismos botones y funciones. Al salir, todo queda como estaba. Cada pantalla es un objeto con su pregunta, su explicación y sus botones, y cada botón trae las palabras con las que se puede pedir.</p>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <p>Casi todos sus detalles vienen de cosas que salieron mal al probarlo:</p>
+   <ul>
+    <li>Cada pantalla nueva <b>ignora un segundo y medio</b> lo que llegue. Si no, quien pulsa dos veces seguidas contesta sin querer la pregunta siguiente.</li>
+    <li>Una tecla mantenida cuenta una vez. Y la misma orden de voz repetida, también: a veces la oyen dos micrófonos.</li>
+    <li>Mientras algo trabaja, los demás botones esperan con un reloj de arena.</li>
+    <li>Con la clase grabándose, la voz <b>solo cuenta si empieza por «Lumi»</b>. Antes, quien explicaba decía «vamos a terminar el tema» y se paraba la grabación.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section id="habitacion" class="band" aria-labelledby="h-hab">
+ <div class="in">
+  <h2 id="h-hab">La habitación de Lumi</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Al abrir la web no sale un menú: sale una habitación con alguien dentro. Lumi desayuna, estudia, pinta, riega y duerme. Su día dura cuatro minutos. Puedes hablarle, hacerle cosquillas o quedarte mirando.</p>
+  </div>
+  <figure class="foto"><img src="img/web-cuarto.webp" width="1120" height="638" loading="lazy" alt="La habitación dibujada: Lumi de pie en la alfombra, Michi en su cojín, el escritorio, el caballete y la ventana. Lumi dice: Michi me mira raro, como si me conociera de antes."><figcaption>«Michi me mira raro… como si me conociera de antes.» Por qué lo dice está en la <a href="wiki-michi.html">wiki de Michi</a>.</figcaption></figure>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>No hay un guion escrito. Lumi tiene <b>seis necesidades</b> que suben y bajan, un humor y una personalidad. Cuando acaba algo, puntúa todo lo que podría hacer ahora y elige entre lo mejor con un poco de azar. Hay más de 30 actividades y 43 sorpresas, de un estornudo gigante a un pez que busca Albacete.</p>
+   <p>Lo que vive le deja recuerdos, costumbres y hasta supersticiones. Eso tiene su propia página: <a href="wiki-lumi.html">Lumi, diseccionado</a>.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Todo es un dibujo <b>SVG</b> de 3.400×900 puntos con una cámara que sigue a Lumi. Los muebles, la ventana con su cielo y los personajes son trazos, no imágenes. Por eso se ve nítido en cualquier pantalla y pesa muy poco.</p>
+   <p>La mente está separada del dibujo. <code>lumi_mente.js</code> no sabe que hay una página: recibe el estado del mundo y devuelve qué hacer. Gracias a eso se pueden simular tres días enteros en un momento y ver si se olvida de comer.</p>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <ul>
+    <li>Hay <b>un solo bucle de animación</b> para todo (<code>LV.frame</code>). Con treinta bucles sueltos, cada uno pediría su turno al navegador.</li>
+    <li>El reloj se para con la pestaña oculta. Lumi no envejece mientras miras otra cosa.</li>
+    <li>Cada actividad es una función <code>async</code> que se puede cortar a la mitad: <code>A.ir()</code> y <code>A.esperar()</code> lanzan <code>Stop</code>, y <code>limpiar()</code> deja los objetos en su sitio. Por eso puedes interrumpirle cuando quieras.</li>
+    <li>El sonido tiene un solo director, con prioridades: radio 10, fiesta 40, reloj 50… Manda la más alta y las demás esperan en pausa. Nunca suenan dos músicas a la vez.</li>
+    <li>Estos mismos guiones, sin cambiar una coma, mueven a la Lumi de la <a href="wiki-hipergraficos.html#puente">casita en 3D</a>.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section id="juegos" class="band" aria-labelledby="h-jue">
+ <div class="in">
+  <h2 id="h-jue">La sala de juegos</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Un doble toque en un objeto de la habitación abre su juego escondido: la radio, el caballete, la escoba, la estantería… Se juega con las manos delante de la cámara o, si no quieres cámara, con el dedo, el ratón o el teclado.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <div class="cols">
+    <div class="card"><h4>18 juegos de la casa</h4><p>Constelaciones, ritmo, riego, cocina rápida, letras que caen (con palabras de tus clases)…</p></div>
+    <div class="card"><h4>18 retos 🔥</h4><p>La versión difícil de cada uno, con el cuerpo entero.</p></div>
+    <div class="card"><h4>6 juegos de la otra hora</h4><p>Aparecen cuando el reloj de Michi marca una hora que no existe.</p></div>
+   </div>
+   <p>Las monedas que ganas son para Lumi, y con ellas se compran adornos para su habitación. No hay dinero real, ni premios al azar, ni anuncios.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>La cámara trabaja en <b>otro hilo</b> (<code>vision.js</code>, un <i>Web Worker</i>). Ahí MediaPipe encuentra las manos, el cuerpo o la cara, y a la página solo llegan números. La imagen se olvida al instante. Al ir aparte, el juego sigue a 60 imágenes por segundo aunque la detección vaya más despacio.</p>
+   <p>Cada juego recibe siempre lo mismo, «dónde está el puntero y qué hace», venga de una mano, de un dedo o del teclado. Por eso todos se pueden jugar sin cámara.</p>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <p>Con poca luz la mano se pierde. Cada ocho imágenes se mide la luz en una miniatura de 32×24 puntos y, si hace falta, se sube el brillo y el contraste antes de buscar. Con buena luz no se toca nada y no cuesta nada.</p>
+  </div>
+ </div>
+</section>
+
+<section id="estudio" class="band" aria-labelledby="h-est">
+ <div class="in">
+  <h2 id="h-est">Lo que queda después: estudio, crónica y biblioteca</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Una clase no se acaba cuando suena el timbre. Con «Fin de clase», lo que se dijo se convierte en cosas para repasar:</p>
+   <div class="cols">
+    <div class="card"><h4>🌿 Estudio</h4><p>Cada tema es una planta que crece cuando lo repasas. Cinco juegos, tarjetas, pomodoro y recordatorios.</p></div>
+    <div class="card"><h4>🏺 Crónica del curso</h4><p>¿Cuándo se habló de esto por primera vez? Busca, enseña la frase exacta y dibuja cómo se unen los temas.</p></div>
+    <div class="card"><h4>📚 Biblioteca</h4><p>Tus apuntes, para buscar dentro y ver qué no cuadra con lo que se dijo en clase.</p></div>
+    <div class="card"><h4>🎯 Aula</h4><p>Concursos en directo, exámenes de repaso y un termómetro de dudas anónimo.</p></div>
+   </div>
+  </div>
+  <figure class="foto"><img src="img/web-cronica.webp" width="1120" height="651" loading="lazy" alt="El mapa temporal de un curso de ejemplo: ocho conceptos unidos por líneas en dos grupos."><figcaption>El mapa de un curso de ejemplo. Dos conceptos se unen si se nombran a menos de tres minutos. Al pulsar una línea salen las frases que lo demuestran.</figcaption></figure>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Las plantas, los mapas y las gráficas son SVG que dibuja el propio guion. Los cálculos (qué toca repasar, cuánto cambia un tema) los hace el servidor en este ordenador; el navegador solo pinta. Cada conclusión lleva un enlace a sus frases, porque un dato sin prueba no vale en clase.</p>
+  </div>
+ </div>
+</section>
+
+<section id="camara" class="band" aria-labelledby="h-cam">
+ <div class="in">
+  <h2 id="h-cam">Lo que se hace con la cámara</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Todo esto está <b>apagado de fábrica</b>. Cuando se enciende, se ve un aviso; cuando sales, se apaga. De la cámara salen números, no fotos. Hay una excepción, escanear tu cara, que necesita ver tu piel: esas fotos no salen a internet y se guardan cifradas.</p>
+   <p>La foto de la pizarra es otra cosa. Esa sí se manda a describir, porque para eso se hace.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <div class="tabla"><table>
+    <thead><tr><th>Qué</th><th>Para qué</th><th>Dónde está explicado</th></tr></thead>
+    <tbody>
+     <tr><td>Manejar sin manos</td><td>El puntero sigue la nariz, un dedo o los ojos. Los botones atraen.</td><td><a href="https://github.com/ferpotenUCLM/aula_interactiva/blob/main/docs/wiki/14-panel-y-semblante.md">Panel, mirada y semblante</a></td></tr>
+     <tr><td>El semblante</td><td>Si pareces perderte, Lumi lo explica de otra manera. Pide permiso y enseña sus motivos.</td><td><a href="https://github.com/ferpotenUCLM/aula_interactiva/blob/main/docs/wiki/14-panel-y-semblante.md">La misma página</a></td></tr>
+     <tr><td>Tu avatar</td><td>Escanear tu cara, con el ordenador o con el móvil, y verla viva.</td><td><a href="https://github.com/ferpotenUCLM/aula_interactiva/blob/main/docs/wiki/12-avatar-y-laboratorio.md">Avatar y laboratorio</a></td></tr>
+     <tr><td>Señales</td><td>Una mano levantada cuenta como pregunta.</td><td><a href="https://github.com/ferpotenUCLM/aula_interactiva/blob/main/docs/wiki/12-avatar-y-laboratorio.md">Avatar y laboratorio</a></td></tr>
+    </tbody>
+   </table></div>
+   <figure class="foto"><img src="img/panel.webp" width="1440" height="900" loading="lazy" alt="El panel de control, con secciones para los ojos, la cara, los gráficos, el aspecto y la voz."><figcaption>El panel de control reúne todos estos permisos. Se abre desde la clase sin cortar la grabación.</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section id="cargar" class="band" aria-labelledby="h-car">
+ <div class="in">
+  <h2 id="h-car">Abrir rápido</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Mudarse con 37 cajas sueltas cuesta 37 viajes. En una furgoneta, uno. La página antes pedía 37 ficheros; ahora pide uno con todo dentro, apretado.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <div class="tabla"><table class="barras">
+    <thead><tr><th>Qué se baja la primera vez</th><th class="v">KB</th><th>En la red</th></tr></thead>
+    <tbody>
+     <tr><td>Los guiones, sueltos</td><td class="v">1.447</td><td class="b"><i style="--v:100"></i></td></tr>
+     <tr><td>Los guiones, en un paquete comprimido</td><td class="v">459</td><td class="b"><i style="--v:31.7"></i></td></tr>
+     <tr><td>La página, comprimida</td><td class="v">41</td><td class="b"><i style="--v:2.8"></i></td></tr>
+    </tbody>
+   </table></div>
+   <p>La segunda vez no se baja casi nada: el paquete se queda guardado hasta que alguien cambie un guion.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>La dirección del paquete lleva la <b>huella de su contenido</b>: <code>/paquete.js?v=6cffda04…</code>. Con eso se le puede decir al navegador «guárdalo un año». Si cambia una coma, cambia la huella, y es otra dirección. Nunca se queda uno viejo.</p>
+   <p>Las páginas de juegos, cámara y 3D no van dentro. Se piden cuando se usan.</p>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <ul>
+    <li>Cada guion va envuelto en su propio <code>try/catch</code>. Si uno falla al arrancar, los demás siguen, como cuando iban sueltos.</li>
+    <li>Un guion diminuto, <code>/paquete-ok.js</code>, comprueba que el paquete se ha ejecutado. Si no, carga los sueltos.</li>
+    <li>El servidor compara la fecha y el tamaño de los 37 ficheros <b>en cada visita</b>. Cuesta unos 20 milisegundos y evita ver una versión antigua mientras se programa.</li>
+    <li><code>AULA_PAQUETE=0</code> vuelve al sistema de antes, para depurar.</li>
+    <li>Los guiones se añaden a la página desde fuera, justo antes de <code>&lt;/body&gt;</code>. La página original no sabe que existen, y funciona sin ellos.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section id="sinred" class="band" aria-labelledby="h-sin">
+ <div class="in">
+  <h2 id="h-sin">Sin conexión</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>El internet de un centro falla el día menos pensado. Lo de siempre va primero; si no contesta, entra el respaldo. El respaldo nunca sustituye a lo bueno.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <div class="tabla"><table>
+    <thead><tr><th>Si falla…</th><th>…se usa</th></tr></thead>
+    <tbody>
+     <tr><td>El reconocimiento de voz del navegador</td><td>Un modelo guardado en el ordenador (<code>voz_local.js</code> graba y corta por silencios).</td></tr>
+     <tr><td>La voz natural de Lumi</td><td>La voz del sistema o una voz local.</td></tr>
+     <tr><td>El servicio que escribe la clase</td><td>Whisper o Vosk, aquí mismo.</td></tr>
+     <tr><td>La wifi del móvil del alumno</td><td>Los compañeros, o Bluetooth.</td></tr>
+     <tr><td>El servidor entero</td><td>La página se abre igual, con la última clase que había en el navegador.</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>La web se puede <b>instalar</b> como una aplicación (es una PWA). Un <i>service worker</i> guarda la página con la regla «primero la red»: siempre la versión nueva y, sin red, la última copia. Las respuestas del servidor (lo que se transcribe o se pregunta) no se guardan nunca.</p>
+   <p>El móvil del alumno tiene el suyo, separado. Solo conoce su página.</p>
+  </div>
+ </div>
+</section>
+
+<section id="guarda" class="band" aria-labelledby="h-gua">
+ <div class="in">
+  <h2 id="h-gua">Dónde se guarda cada cosa</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Todo se queda en el ordenador. Unas cosas, en el cajón del navegador; otras, en la carpeta del programa. A los servicios de fuera solo se les pide que escriban o resuman un trozo de clase. Las caras, las voces guardadas y los recuerdos de Lumi no salen de aquí.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <div class="tabla"><table>
+    <thead><tr><th>Qué</th><th>Dónde</th><th>Cómo se borra</th></tr></thead>
+    <tbody>
+     <tr><td>Tema, letra, modo y perfil</td><td>Navegador</td><td>Al borrar los datos de la página</td></tr>
+     <tr><td>La clase de ahora mismo</td><td>Navegador, y copia en el programa</td><td>«Limpiar»</td></tr>
+     <tr><td>Las clases terminadas</td><td>Carpeta <code>aula_data</code></td><td>En los ajustes de Lumi, con «¿Seguro?» de por medio</td></tr>
+     <tr><td>La vida y los recuerdos de Lumi</td><td>Navegador, con copia en el programa</td><td>Pidiéndoselo (le cuesta: hay que insistir)</td></tr>
+     <tr><td>Las voces y las caras con nombre</td><td>Programa, solo como números</td><td>«Olvídame»</td></tr>
+     <tr><td>Tu cara escaneada</td><td>Navegador, cifrada</td><td>Un botón: se va la cara y se va la llave</td></tr>
+     <tr><td>El diario del semblante</td><td>Navegador, solo si lo activas</td><td>Un botón en el panel</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Se usan tres cajones distintos del navegador, cada uno para lo suyo:</p>
+   <ul>
+    <li><b><code>localStorage</code></b> para textos pequeños: <code>aula.theme</code>, <code>aula.font</code>, <code>aula.flavor</code>, <code>aula.session.entries</code>, <code>lumi.alma</code>, <code>lumi.saber</code>, <code>lumi.michi</code>, <code>lumi.graficos</code>…</li>
+    <li><b>IndexedDB</b> para la cara (<code>lumi-rostro</code>). Va cifrada con AES-GCM, y la llave se crea como «no extraíble»: ni el código de la propia página puede leerla o copiarla.</li>
+    <li><b>Cache Storage</b> para la copia de la página que se abre sin red.</li>
+   </ul>
+   <p>Lo que dura solo una visita, como quién está usando la app ahora, va en <code>sessionStorage</code> y desaparece al cerrar la pestaña.</p>
+  </div>
+ </div>
+</section>
+
+<section id="segura" class="band" aria-labelledby="h-seg">
+ <div class="in">
+  <h2 id="h-seg">Seguridad del lado del navegador</h2>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <ul>
+    <li><b>Otra web no puede dar órdenes a esta.</b> Si tienes abierta una página cualquiera, no puede pedirle al programa que borre una clase.</li>
+    <li><b>Lo que escribe la gente no se ejecuta.</b> Una pregunta de un alumno que lleve código dentro se enseña como texto.</li>
+    <li><b>Los mandos son solo de este ordenador.</b> Encender la emisión, borrar o ver los registros no se puede desde un móvil, aunque tenga el PIN.</li>
+    <li><b>La app no se puede meter dentro de otra página</b> para engañar a quien pulsa.</li>
+   </ul>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <p>Todo texto que viene de fuera pasa por <code>esc()</code> o entra con <code>textContent</code>. El servidor mira las cabeceras <code>Origin</code> y <code>Sec-Fetch-Site</code> de cada petición que cambia algo, y manda siempre <code>nosniff</code>, <code>X-Frame-Options</code> y <code>Referrer-Policy</code>. El resto está en <a href="wiki.html#seguridad">seguridad y privacidad</a>.</p>
+  </div>
+ </div>
+</section>
+
+<section id="acceso" class="band" aria-labelledby="h-acc">
+ <div class="in">
+  <h2 id="h-acc">Para todos</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Nada se puede hacer de una sola manera. Todo tiene botón, tecla y voz. Y nada se dice solo con un color o solo con un sonido.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <ul>
+    <li><b>Dos altavoces invisibles.</b> Los avisos para lectores de pantalla van a una región <code>aria-live</code> tranquila o a otra urgente. La línea de tiempo tiene la suya apagada a propósito: si no, leería la clase entera encima de quien habla.</li>
+    <li><b>Un aviso repetido se vuelve a leer.</b> Se vacía la región y se escribe en la imagen siguiente. Sin ese truco, los lectores callan los textos iguales.</li>
+    <li><b>Las teclas sueltas se apagan</b> cuando escribes en un campo. Si no, poner «fijaos» en un cuadro de texto haría una foto con la F.</li>
+    <li><b>Las ventanas son <code>&lt;dialog&gt;</code></b>: el foco no se escapa, <kbd>Esc</kbd> las cierra y vuelve al botón de donde salió.</li>
+    <li><b>«Reducir movimiento»</b> se respeta en todas las páginas.</li>
+   </ul>
+   <p>La lista completa, en <a href="wiki.html#accesibilidad">accesibilidad desde el diseño</a>.</p>
+  </div>
+ </div>
+</section>
+
+<section id="ampliar" class="band" aria-labelledby="h-amp">
+ <div class="in">
+  <h2 id="h-amp">Añadir algo sin romper lo que hay</h2>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>La regla de la casa: una función nueva es un fichero nuevo que se engancha. Si falla o se quita, lo demás sigue.</p>
+   <div class="tabla"><table>
+    <thead><tr><th>Quiero…</th><th>Se toca</th></tr></thead>
+    <tbody>
+     <tr><td>Una orden de voz</td><td>Una entrada en el catálogo de <code>ordenes.js</code>: identificador, grupo, frases y qué hace.</td></tr>
+     <tr><td>Una actividad de Lumi</td><td>Una entrada en <code>lumi_acciones.js</code>: horas, efectos y su escena.</td></tr>
+     <tr><td>Un suceso raro</td><td>Una entrada en <code>lumi_surreal.js</code>. Sale solo cuando toque.</td></tr>
+     <tr><td>Un juego</td><td>Un objeto en <code>juegos_static/j_*.js</code>. El motor pone la cámara, el teclado, las monedas y la pausa.</td></tr>
+     <tr><td>Una página con cámara</td><td>Un HTML y su guion en <code>lab_static</code>, y una línea con su ruta en <code>lumi_lab.py</code>.</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+<pre><code>// una orden de voz completa
+{ id: 'foto', g: 'Capturas', label: 'Capturar la pizarra',
+  f: ['haz una foto', 'captura la pizarra', 'saca una foto'],
+  hacer: () =&gt; pulsa('btnFrame') }</code></pre>
+   <p>Con eso ya funciona en la voz, en el botón de Lumi, en la ayuda, en el buscador de frases de prueba y en la lista de órdenes.</p>
+  </div>
+ </div>
+</section>
+
+<section id="pruebas" class="band" aria-labelledby="h-pru">
+ <div class="in">
+  <h2 id="h-pru">Cómo se prueba</h2>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>El proyecto tiene 540 pruebas automáticas. La mayoría son del servidor. De la web comprueban que cada página se sirve entera, que no falta ningún fichero, que las páginas con cámara no llaman a nada de fuera, y que los acuerdos entre piezas siguen en pie.</p>
+   <p>Las partes que son <b>cuentas puras</b> (la mente de Lumi, las órdenes, la mirada, el semblante) se ejecutan solas, sin página, con casos inventados.</p>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <ul>
+    <li>Varios guiones llevan su propio examen: escribe <code>AulaOrdenes.pruebas()</code> en la consola del navegador y se examina delante de ti.</li>
+    <li><code>?lumi=sim</code> al final de la dirección simula tres días de Lumi. <code>?lumi=debug</code> abre un panel para adelantar el reloj o provocar una tormenta.</li>
+    <li>Hay una prueba de humo del asistente con una página simulada, en <code>tests/frontend</code>.</li>
+   </ul>
+   <p>Lo que ninguna prueba sustituye: una clase real, con su ruido, y personas que usan un lector de pantalla cada día.</p>
+  </div>
+ </div>
+</section>
+
+<section id="limites" class="band" aria-labelledby="h-lim">
+ <div class="in">
+  <h2 id="h-lim">Límites conocidos</h2>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <ul>
+    <li><b>Hay un hueco entre trozo y trozo.</b> Mientras se escribe uno no se graba el siguiente: lo que tarde, más dos segundos. Lo que se diga justo ahí se pierde. Grabar con solape es la mejora pendiente más clara.</li>
+    <li><b>Chrome o Edge.</b> En Firefox no se puede capturar el sonido de una pestaña, y pueden faltar otras piezas, como la ventana flotante.</li>
+    <li><b>El micrófono y la cámara piden una dirección segura.</b> En este ordenador vale; desde otro equipo de la red, el navegador no los deja usar.</li>
+    <li><b>La clase en curso vive en el navegador.</b> Si se borran sus datos a mitad, queda la copia del programa, pero la pantalla empieza vacía.</li>
+    <li><b>En el resumen</b> aún se ven algunas marcas de formato, como asteriscos.</li>
+    <li><b>Falta probarla con más gente.</b> Las decisiones de accesibilidad siguen pautas conocidas, pero no se han validado con usuarios.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section id="glosario" class="band" aria-labelledby="h-glo">
+ <div class="in">
+  <h2 id="h-glo">Glosario</h2>
+  <dl class="glos">
+   <dt>Navegador</dt><dd>El programa con el que se ven las páginas: Chrome, Edge, Firefox.</dd>
+   <dt>Servidor</dt><dd>El programa que contesta al navegador. Aquí está en el mismo ordenador.</dd>
+   <dt>Guion o <i>script</i></dt><dd>Un fichero con instrucciones que ejecuta el navegador.</dd>
+   <dt>SVG</dt><dd>Un dibujo descrito con líneas y curvas, no con puntos. Se agranda sin perder nitidez.</dd>
+   <dt>Eventos del servidor (SSE)</dt><dd>Una conexión que se queda abierta y por la que el servidor va mandando novedades.</dd>
+   <dt>WebRTC</dt><dd>La forma de que dos navegadores hablen entre sí directamente.</dd>
+   <dt>Diarizar</dt><dd>Saber quién habla en cada momento. Tiene su <a href="wiki-diarizacion.html">propia wiki</a>.</dd>
+   <dt><i>Web Worker</i></dt><dd>Un segundo hilo para trabajos pesados, que no congela la página.</dd>
+   <dt><i>Service worker</i></dt><dd>Un ayudante que se queda entre la página y la red, y guarda copias.</dd>
+   <dt>PWA</dt><dd>Una página que se puede instalar como si fuera una aplicación.</dd>
+   <dt>Huella</dt><dd>Un número largo que resume un fichero. Si el fichero cambia, la huella también.</dd>
+   <dt>Región <code>aria-live</code></dt><dd>Un trozo de página que el lector de pantalla lee solo cuando cambia.</dd>
+  </dl>
+  <div class="sig">
+   <a class="boton sec" href="wiki-michi.html">← Wiki de Michi</a>
+   <a class="boton" href="wiki-hipergraficos.html">Hipergráficos, diseccionados →</a>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer class="band">
+ <div class="in">
+  <p>Aula Inclusiva PRO · Diseño de Sistemas Interactivos · Curso 2026-27 · <a href="https://github.com/ferpotenUCLM/aula_interactiva/tree/main/app">El código en GitHub</a>. Los tamaños se han medido con la versión de diciembre de 2026. Las frases y las personas de las imágenes son de ejemplo.</p>
+ </div>
+</footer>
+<script src="wikis.js"></script>
+</body>
+</html>
