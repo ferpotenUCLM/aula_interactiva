@@ -75,6 +75,7 @@
   };
   const ventana = (u) => (window.open(u, '_blank', 'noopener') === null ? `Tu navegador no deja abrir ventanas por voz. Escribe ${location.origin}${u} o búscalo en el Laboratorio.` : true);
   const resalta = (el) => { if (!el) return; el.classList.add('ao-resalta'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => el.classList.remove('ao-resalta'), 6000); };
+  const perezosa = (f, n, va) => { if (window[n]) { va(window[n]); return true; } const s = document.createElement('script'); s.src = '/lab/' + f; s.onload = () => va(window[n]); s.onerror = () => aviso('', 'No he podido cargarlo. Prueba otra vez.', 'error'); document.head.append(s); return true; };
   const g = (n) => { try { return typeof window[n] === 'function' ? window[n] : null; } catch (e) { return null; } };
   const st = () => { try { return typeof state !== 'undefined' ? state : null; } catch (e) { return null; } };   // eslint-disable-line no-undef
 
@@ -181,6 +182,11 @@
     { id: 'sinmanos', g: 'Aspecto', label: 'Manejar la pantalla sin manos (nariz, dedo u ojos)', f: ['sin manos', 'control sin manos', 'manejar sin manos', 'control con la cara', 'raton con la nariz', 'puntero con la nariz'], hacer: () => {
       const va = () => window.LumiMando.abre(); if (window.LumiMando) { va(); return true; }
       const s = document.createElement('script'); s.src = '/lab/control.js'; s.onload = va; document.head.append(s); return true; } },
+    // spec 063–065: se descargan solo si se piden; el panel se abre encima de la clase, sin cortar la grabación
+    { id: 'panel', g: 'Ir a', label: 'Abrir el Panel de control (ojos, cámara, gráficos y todo lo demás)', f: ['panel de control', 'abre el panel de control', 'el panel de control', 'opciones', 'ajustes', 'configuracion', 'cuadro de mandos'], hacer: () => perezosa('panel.js', 'LumiPanel', (P) => P.abre()) },
+    { id: 'ojos', g: 'Ir a', label: 'Calibrar los ojos y ver si la luz es buena', f: ['calibrar los ojos', 'calibra mis ojos', 'control con los ojos', 'manejar con los ojos', 'raton con los ojos'], hacer: () => perezosa('panel.js', 'LumiPanel', (P) => P.abre('ojos')) },
+    { id: 'semblante', g: 'Aspecto', t: 1, label: 'Que Lumi me lea la cara (te pide permiso)', f: ['leeme la cara', 'lee mi cara', 'que lumi me lea la cara', 'mirame la cara', 'nota si me canso'], hacer: (on) => (!on && !window.LumiAcompana ? 'Ya estaba apagado.' : perezosa('acompana.js', 'LumiAcompana', (A) => (on ? A.enciende() : A.apaga()))) },
+    { id: 'hiper', g: 'Ir a', label: 'Abrir los hipergráficos (la casita en 3D)', f: ['hipergraficos', 'modo hipergraficos', 'casita en 3d', 'casita en tres dimensiones', 'la casita 3d'], hacer: () => ventana('/mundo') },
     { id: 'aula', g: 'Ir a', label: 'Abrir el Aula', f: ['abre el aula', 'aula', 'panel del aula'], hacer: () => pulsa(boton(/^aula$|^\W*aula$/) || boton(/\baula\b/)) },
     { id: 'envivo', g: 'Ir a', label: 'Aula en vivo (subtítulos en los móviles)', f: ['en vivo', 'aula en vivo', 'subtitulos en directo', 'en directo', 'emitir'], hacer: () => pulsa('btnLive') },
     { id: 'compartir', g: 'Ir a', label: 'Compartir la clase', f: ['compartir', 'comparte', 'compartir clase', 'codigo qr', 'qr', 'compartir con los alumnos'], k: 'C', hacer: () => pulsa('btnShare') },
@@ -274,6 +280,8 @@
       else if (NO.test(t)) { pend = null; aviso(raw, 'Vale, no hago nada.', 'info'); return { estado: 'cancelado', msg: 'Vale, no hago nada.' }; }
       pend = null;
     }
+    // spec 064: con el panel abierto basta decir lo que pone en un botón (grabando, con «Lumi» delante, como siempre)
+    try { const LP = window.LumiPanel; if (LP && LP.abierto()) { if (opt.origen === 'voz' && opt.sesionActiva && !/^(oye |hola )?lumi\b/.test(t)) return { estado: 'ignorado', msg: '' }; const rp = LP.oir(raw); if (rp) return rp; } } catch (e) { /* */ }
     // spec 032: con el modo fácil abierto, primero entiende él («sí», «empezar», «terminar», «repite»…)
     try { const F = window.AulaFacil; if (F && (F.activo() || (F.eligiendo && F.eligiendo()))) { const rf = F.oir(raw, { origen: opt.origen }); if (rf) return rf; if (opt.origen === 'voz' && F.activo()) return { estado: 'ignorado', msg: '' }; } } catch (e) { /* */ }   // spec 048: en el modo fácil, el micrófono no pasa a las órdenes generales
     // spec 035: «soy Ana», «¿quién soy?», «olvídame»… (en clase, por voz, solo con «Lumi, …» delante)

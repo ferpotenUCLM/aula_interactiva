@@ -401,6 +401,11 @@
     a.textContent = 'Mientras escucho la clase, para mandarme algo con la voz empieza por «Lumi»: «Lumi, terminar».';
     a.hidden = false; clearTimeout(avisa.t); avisa.t = setTimeout(() => { a.hidden = true; }, 8000);
   }
+  /** spec 064: el panel de control se abre encima, sin tocar lo que estabas haciendo. */
+  function panel() {
+    callar(); const va = () => window.LumiPanel && window.LumiPanel.abre(); if (window.LumiPanel) return va();
+    const s = document.createElement('script'); s.src = '/lab/panel.js'; s.onload = va; document.head.append(s); return true;
+  }
   function oir(texto, op = {}) {
     if (elige) return oirElige(texto);
     if (!ui) return null;
@@ -411,7 +416,9 @@
     // solo cuenta lo que empieza por «Lumi». Lo demás se ignora sin hablar (como mucho, una nota en pantalla).
     if (!llamada && op.origen === 'voz' && clase()) { notaMuda(); return { estado: 'ignorado', msg: 'Es la clase, no una orden' }; }
     quieto = Date.now();
+    if (window.LumiPanel && window.LumiPanel.abierto()) return window.LumiPanel.oir(t);   // spec 064
     if (repetida(t)) return { estado: 'hecho', msg: 'Repetida (ya hecha)' };   // spec 041
+    if (/(panel de control|^(las |mis )?(opciones|ajustes)$|cuadro de mandos)/.test(t)) { panel(); return { estado: 'hecho', msg: 'Panel de control' }; }
     if (/(repite|otra vez|que hago|ayuda|no entiendo|no se que hacer|como se hace)/.test(t) && t.split(' ').length <= 5) { ayuda(); return { estado: 'hecho', msg: 'Ayuda del paso' }; }
     if (/(salir del modo facil|quita el modo facil|modo normal)/.test(t)) { cerrar(); return { estado: 'hecho', msg: 'Modo fácil cerrado' }; }
     const bs = [...ui.querySelectorAll('.af-btns button')];
@@ -442,19 +449,20 @@
       '<div class="af-top"><span class="af-marca">🌟 Modo fácil</span><span class="af-paso"></span><span class="af-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>' +
       '<h1 class="af-t" id="af-t" tabindex="-1"></h1><p class="af-txt"></p><p class="af-nota" role="status" hidden></p>' +
       '<div class="af-cuerpo"></div><div class="af-btns"></div>' +
-      '<div class="af-pie"><button type="button" class="af-p" data-p="ayuda">❓ ¿Qué hago?</button><button type="button" class="af-p" data-p="voz">🎤 Mandar con la voz</button><button type="button" class="af-p" data-p="salir">🚪 Salir</button></div>' +
+      '<div class="af-pie"><button type="button" class="af-p" data-p="ayuda">❓ ¿Qué hago?</button><button type="button" class="af-p" data-p="voz">🎤 Mandar con la voz</button><button type="button" class="af-p" data-p="panel">🎛️ Panel de control</button><button type="button" class="af-p" data-p="salir">🚪 Salir</button></div>' +
       '<div class="af-live" aria-live="assertive" aria-atomic="true"></div></div>';
     d.querySelector('.af-pie').addEventListener('click', (e) => {
       const b = e.target.closest('[data-p]'); if (!b) return; quieto = Date.now();
       if (b.dataset.p === 'ayuda') ayuda();
       if (b.dataset.p === 'salir') cerrar();
+      if (b.dataset.p === 'panel') panel();
       if (b.dataset.p === 'voz') { const v = $('btnVoice'); if (v) { v.click(); setTimeout(pintaVoz, 600); avisa(S() && S().voice.enabled ? (clase() ? 'Te escucho. Mientras grabo la clase, empieza por «Lumi»: «Lumi, terminar».' : 'Te escucho. Di «sí», «no», «empezar», «terminar» o «repite».') : 'Ya no te escucho. Usa los botones.'); } }
     });
     return d;
   }
   function pintaVoz() { if (!ui) return; const b = ui.querySelector('[data-p="voz"]'); const on = !!(S() && S().voice && S().voice.enabled); b.textContent = on ? '🎤 Te escucho (pulsa para parar)' : '🎤 Mandar con la voz'; b.setAttribute('aria-pressed', String(on)); }
   function teclas(e) {
-    if (!ui || (e.target && e.target.closest && e.target.closest('#aula-quien, #lumi-juegos'))) return;
+    if (!ui || (e.target && e.target.closest && (e.target.closest('#aula-quien, #lumi-juegos') || e.target.closest(ENCIMA)))) return;
     if (e.key === 'Tab') return;                         // el tabulador se queda dentro (trampa de foco abajo)
     if (e.repeat) { e.preventDefault(); e.stopPropagation(); return; }   // spec 041: tecla mantenida = una sola vez
     const bs = [...ui.querySelectorAll('.af-btns button')];
@@ -470,7 +478,7 @@
     e.stopPropagation();
   }
   function trampa(e) {
-    if (!ui || e.key !== 'Tab' || (e.target && e.target.closest && e.target.closest('#aula-quien, #lumi-juegos'))) return;
+    if (!ui || e.key !== 'Tab' || (e.target && e.target.closest && (e.target.closest('#aula-quien, #lumi-juegos') || e.target.closest(ENCIMA)))) return;
     const f = [...ui.querySelectorAll('button, [tabindex="0"]')].filter((x) => !x.disabled && x.offsetParent !== null);
     if (!f.length) return;
     const i = f.indexOf(document.activeElement);
@@ -520,6 +528,7 @@
   /* ── Pantalla de elección al entrar en «Dar clase» (spec 033) ──────────
    * Dos botones gigantes: modo fácil o modo normal. Cada uno tiene «¿Qué es?» para quien quiera saber más,
    * y se puede elegir con el ratón, el teclado (1 / 2) o la voz («modo fácil», «el normal», «¿qué es el fácil?»). */
+  const ENCIMA = '#lp, #lm, #la, #la-of, #la-d, #la-t';   // specs 063 y 064: lo que se abre por encima tiene sus propias teclas
   let elige = null; let eligeVoz = null; let eligeQuieto = 0; let eligeRecordado = false; let eligeReloj = null;
   const DESC = {
     facil: () => (corto()
@@ -566,7 +575,9 @@
     const t = norm(texto).replace(/^(oye |hola )?lumi\b ?/, '');
     if (!t) return null;
     eligeQuieto = Date.now();
+    if (window.LumiPanel && window.LumiPanel.abierto()) return window.LumiPanel.oir(t);   // spec 064
     if (repetida(t)) return { estado: 'hecho', msg: 'Repetida (ya hecha)' };   // spec 041
+    if (/(panel de control|^(las |mis )?(opciones|ajustes)$|cuadro de mandos)/.test(t) || (numeroDe(t, 3) === 2 && t.split(' ').length < 5)) { panel(); return { estado: 'hecho', msg: 'Panel de control' }; }
     const quiereFacil = /(facil|sencill|guiad|de la mano|paso a paso|simple|basic|principiante|primera vez)/.test(t);
     const quiereNormal = /(normal|usuario|complet|todas las opciones|avanzad|de siempre|clasic|experto)/.test(t);
     if (/(que es|que son|explica|describe|cuentame|en que consiste|diferencia|no se cual|cual es mejor|ayuda|repite|no entiendo)/.test(t)) {
@@ -580,11 +591,12 @@
     elegido(c); return { estado: 'hecho', msg: c === 'facil' ? 'Modo fácil' : 'Modo normal' };
   }
   function teclasElige(e) {
-    if (!elige || e.key === 'Tab' || (e.target && e.target.closest && e.target.closest('#aula-quien, #lumi-juegos'))) return;
+    if (!elige || e.key === 'Tab' || (e.target && e.target.closest && (e.target.closest('#aula-quien, #lumi-juegos') || e.target.closest(ENCIMA)))) return;
     if (e.repeat) { e.preventDefault(); e.stopPropagation(); return; }   // spec 041
     const k = e.key;
     if (k === '1') { e.preventDefault(); elegido('facil'); }
     else if (k === '2') { e.preventDefault(); elegido('normal'); }
+    else if (k === '3') { e.preventDefault(); panel(); }
     else if (k === '?' || k.toLowerCase() === 'h' || k === 'F1') { e.preventDefault(); describir('ambos'); }
     else if (k === 'Escape') { e.preventDefault(); decir(presentaElige()); }
     else if (k === 'Enter' || k === ' ') {
@@ -595,7 +607,7 @@
     e.stopPropagation();
   }
   function trampaElige(e) {
-    if (!elige || e.key !== 'Tab' || (e.target && e.target.closest && e.target.closest('#aula-quien, #lumi-juegos'))) return;
+    if (!elige || e.key !== 'Tab' || (e.target && e.target.closest && (e.target.closest('#aula-quien, #lumi-juegos') || e.target.closest(ENCIMA)))) return;
     const f = [...elige.querySelectorAll('button')].filter((x) => x.offsetParent !== null);
     const i = f.indexOf(document.activeElement);
     if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
@@ -633,11 +645,13 @@
         '<div class="ae-col"><button type="button" class="ae-op ae-normal" data-c="normal" aria-keyshortcuts="2" aria-describedby="ae-s2"><span class="af-num" aria-hidden="true">2</span><span class="ae-ic" aria-hidden="true">🧰</span><span class="ae-n">Modo normal</span><span class="ae-s" id="ae-s2">Todas las opciones, como siempre.</span></button>' +
         '<button type="button" class="ae-que" data-c="normal" aria-expanded="false">ℹ️ ¿Qué es el modo normal?</button></div>' +
       '</div>' +
+      '<button type="button" class="ae-panel" data-c="panel" aria-keyshortcuts="3">3 · 🎛️ Panel de control: ojos, cámara, gráficos y letra</button>' +
       '<div class="ae-desc" role="region" aria-live="polite" aria-label="Descripción" hidden></div>' +
       (ultimo ? `<p class="ae-ult">La última vez elegiste ${ultimo === 'facil' ? 'el modo fácil' : 'el modo normal'}.</p>` : '') +
       '<p class="ae-pie">Puedes cambiar cuando quieras: el botón amarillo «🌟 Modo fácil» está siempre arriba.</p>' +
       '<div class="af-live" aria-live="assertive" aria-atomic="true"></div></div>';
     d.addEventListener('click', (e) => {
+      if (e.target.closest('.ae-panel')) return panel();
       const op = e.target.closest('.ae-op'); if (op) return elegido(op.dataset.c);
       const q = e.target.closest('.ae-que'); if (q) describir(q.dataset.c);
     });
@@ -664,6 +678,9 @@
     b.setAttribute('aria-pressed', 'false'); b.dataset.desc = 'Una pantalla muy sencilla que te guía paso a paso, con botones grandes y todo leído en voz alta';
     b.textContent = '🌟 Modo fácil'; b.onclick = () => abrir();
     ref.parentNode.insertBefore(b, ref);
+    const p = document.createElement('button'); p.id = 'btnPanel'; p.type = 'button'; p.className = 'small'; p.textContent = '🎛️ Panel';
+    p.dataset.desc = 'Panel de control: ojos, cámara, gráficos, letra y todas las páginas, en un solo sitio'; p.setAttribute('aria-label', 'Panel de control'); p.onclick = () => panel();
+    ref.parentNode.insertBefore(p, ref);
   }
 
   /* ── Estilos: contraste AAA (≥ 7:1) en todos los temas ──────────────── */
@@ -729,6 +746,7 @@ html.af-abierto{overflow:hidden!important}
 #aula-elige .af-num{position:absolute;top:.5em;left:.6em;display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;border-radius:50%;border:3px solid currentColor;font-size:1.05em}
 #aula-elige .ae-que{min-height:2.8em;padding:.3em .9em;border-radius:.7em;font-size:1.2em;font-weight:700;background:var(--af-sec);color:var(--af-sec-fg);border:3px solid var(--af-borde)}
 #aula-elige .ae-que[aria-expanded=true]{background:var(--af-fg);color:var(--af-bg)}
+#aula-elige .ae-panel{min-height:3em;padding:.4em 1em;border-radius:.8em;font-size:1.25em;font-weight:700;background:var(--af-sec);color:var(--af-sec-fg);border:3px solid var(--af-borde)}
 #aula-elige .ae-desc{background:var(--af-suave);border:3px solid var(--af-borde);border-radius:.8em;padding:.8em 1.1em;font-size:1.35em;line-height:1.5}
 #aula-elige .ae-desc b{display:block;font-size:1.1em;margin-bottom:.2em}#aula-elige .ae-desc p{margin:0}
 #aula-elige .ae-ult,#aula-elige .ae-pie{font-size:1.15em;margin:0;font-weight:600}
