@@ -27,10 +27,10 @@ router = APIRouter(prefix="/lab", tags=["lab"])
 page_router = APIRouter(include_in_schema=False)
 
 STATIC = Path(__file__).resolve().parent / "lab_static"
-PAGINAS = {"laboratorio", "avatar", "galaxia", "senales", "rostro", "mirada", "lectura", "teclado", "reflejo", "escaner", "animo"}
+PAGINAS = {"laboratorio", "avatar", "galaxia", "senales", "rostro", "mirada", "lectura", "teclado", "reflejo", "escaner", "animo", "semblante", "panel"}
 ESTATICOS = {"lab.css", "lab.js", "avatar.js", "espejo.js", "galaxia.js", "senales.js", "sonido.js",
               "rostro.js", "boveda.js", "escaneo.js", "espejito.js", "rastreo.js", "control.js", "mirada.js", "lectura.js", "teclado.js",
-              "reflejo.js", "holo.js", "contacto.js", "compania.js", "gestos.js", "escaner.js", "miradas.js", "escaner-movil.js", "fotoavatar.js", "animo.js"}
+              "reflejo.js", "holo.js", "contacto.js", "compania.js", "gestos.js", "escaner.js", "miradas.js", "escaner-movil.js", "fotoavatar.js", "animo.js", "mirafina.js", "semblante.js", "acompana.js", "semblanza.js", "panel.js"}
 _T0 = time.time()
 _RUTAS: dict[str, deque] = {}
 _FLUJOS = ("/assistant/live/stream", "/assistant/live/holo", "/juegos/mp", "/bienvenida/audio")
@@ -169,6 +169,8 @@ def parecido(body: ParecidoIn, request: Request) -> dict:
 @page_router.get("/reflejo")
 @page_router.get("/escaner")
 @page_router.get("/animo")
+@page_router.get("/semblante")
+@page_router.get("/panel")
 def pagina(request: Request):
     return FileResponse(STATIC / (request.url.path.strip("/") + ".html"), media_type="text/html", headers={"Cache-Control": "no-cache"})
 

@@ -2,7 +2,7 @@
  * todo se calcula en este ordenador y ninguna imagen se guarda ni se envía. Se apaga al salir o al ocultar la página. */
 (() => {
   'use strict';
-  function crear({ tareas, alResultado, alEstado, malla = false, ancho = 640, foto = false }) {
+  function crear({ tareas, alResultado, alEstado, malla = false, ancho = 640, foto = false, cada = 0 }) {
     let aristas = null; const copia = foto ? document.createElement('canvas') : null;
     let stream = null, video = null, w = null, on = false, vuelo = false, tVuelo = 0, vez = 0, marcha = null, corta = null;
     const apagar = (msg = 'Cámara apagada.') => {
@@ -46,7 +46,7 @@
       const paso = async () => {
         if (!on || !video) return;
         if (vuelo && performance.now() - tVuelo > 1500) vuelo = false;
-        if (!vuelo && video.videoWidth) {
+        if (!vuelo && video.videoWidth && performance.now() - tVuelo >= cada) {   // `cada`: para acompañar un rato largo no hace falta mirar 30 veces por segundo
           vuelo = true; tVuelo = performance.now();
           if (copia) { copia.width = video.videoWidth; copia.height = video.videoHeight; copia.getContext('2d').drawImage(video, 0, 0); }   // la foto del mismo instante que los puntos
           try { const bmp = await createImageBitmap(video, { resizeWidth: ancho > 640 ? 960 : 480, resizeHeight: Math.round((ancho > 640 ? 960 : 480) * video.videoHeight / video.videoWidth), resizeQuality: 'low' }); if (w) w.postMessage({ t: 'frame', bmp, ts: performance.now() }, [bmp]); else bmp.close(); } catch (e) { vuelo = false; }
