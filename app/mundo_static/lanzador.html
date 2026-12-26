@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>¿Cómo entramos hoy? · La casa de Lumi y Michi</title>
+<meta name="description" content="Elige cómo entrar: la web de siempre, el modo fácil, la casita en 3D o el panel de control.">
+<meta name="theme-color" content="#2a2140">
+<link rel="icon" href="/mundo/casita.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/mundo/casita-192.png">
+<link rel="manifest" href="/mundo/casita.webmanifest">
+<style>
+/* Spec 065 · El lanzador. El mismo papel crema, la misma tinta y las mismas esquinas cortadas a mano que la casita. */
+:root{--papel:#fff8ea;--tinta:#2a2140;--suave:#5a4d74;--sol:#ffd43b;--coral:#c9442c;--agua:#1f746c;--titulo:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--letra:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--velo:238,244,252;--sobre:#2a2140;--fondo:#c3d3e6}
+.noche{--velo:22,19,58;--sobre:#fff8ea;--fondo:#2c2f6b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--tinta)}
+body{margin:0;min-height:100vh;min-height:100dvh;font:16px/1.45 var(--letra);color:var(--tinta);background:var(--fondo);display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+.cielo{position:fixed;inset:0;overflow:hidden;z-index:0}
+.capa{position:absolute;inset:-12px;will-change:transform;transition:transform .5s cubic-bezier(.2,.7,.3,1)}
+.capa img,.capa canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.capa img{object-fit:cover;object-position:100% 0;opacity:0;transition:opacity .7s}
+.capa img.ya{opacity:1}
+.cielo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--velo),.86) 0,rgba(var(--velo),.58) 30%,rgba(var(--velo),0) 56%),linear-gradient(0deg,rgba(var(--velo),.78) 0,rgba(var(--velo),0) 46%)}
+main{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px);width:100%;max-width:1500px;margin:0 auto;padding:clamp(18px,3.4vh,38px) clamp(18px,3.6vw,56px) clamp(14px,2.4vh,26px)}
+.marca{display:flex;align-items:center;gap:12px;color:var(--sobre);font-weight:600}
+.marca img{width:46px;height:46px;border-radius:13px}
+.marca span{display:block;font-weight:400;opacity:.86;font-size:.92em}
+.saludo{max-width:33rem;color:var(--sobre);margin-top:auto}
+h1{font:700 clamp(2.1rem,4.6vw,3.9rem)/1.04 var(--titulo);margin:0 0 .35em;letter-spacing:-.01em;text-wrap:balance}
+.saludo p{margin:0;font-size:clamp(1rem,1.25vw,1.16rem);text-wrap:pretty}
+.puertas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.3vw,20px);margin-top:auto}
+.puerta{position:relative;display:flex;flex-direction:column;color:var(--tinta);text-decoration:none;background:var(--papel);border:2px solid var(--tinta);border-radius:20px 25px 19px 26px;overflow:hidden;box-shadow:0 3px 0 rgba(42,33,64,.45),0 14px 30px rgba(20,12,40,.24);transition:transform .22s cubic-bezier(.2,.8,.3,1),box-shadow .22s}
+.foto{display:block;aspect-ratio:16/9.2;overflow:hidden;background:#8bb6ab;border-bottom:2px solid var(--tinta)}
+.foto i{display:block;width:100%;height:100%;background:url(/mundo/puertas.webp) calc(var(--x)*100%) calc(var(--y)*100%)/200% 200%;transition:transform .7s cubic-bezier(.2,.7,.3,1)}
+.txt{display:block;padding:.75rem 1rem .95rem;flex:1}
+.txt b{display:block;font:700 1.28rem/1.18 var(--titulo);margin-bottom:.22rem}
+.txt small{display:block;font-size:.95rem;line-height:1.4;color:var(--suave)}
+.puerta kbd{position:absolute;top:10px;left:10px;min-width:28px;height:28px;display:grid;place-items:center;font:700 .95rem/1 var(--letra);background:var(--papel);border:2px solid var(--tinta);border-radius:9px 11px 8px 12px}
+.puerta em{position:absolute;top:10px;right:10px;font:600 .8rem/1 var(--letra);background:var(--sol);border:2px solid var(--tinta);border-radius:9px 12px 10px 11px;padding:.36rem .55rem}
+.puerta:hover,.puerta:focus-visible{transform:translateY(-6px);box-shadow:0 5px 0 rgba(42,33,64,.5),0 22px 40px rgba(20,12,40,.3)}
+.puerta:hover .foto i,.puerta:focus-visible .foto i{transform:scale(1.07)}
+:focus-visible{outline:4px solid var(--sol);outline-offset:3px}
+.puerta.floja .foto i{filter:saturate(.35)}
+.pie{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;color:var(--sobre);font-size:.95rem}
+.pie p{margin:0;flex:1 1 22rem}
+fieldset{border:0;margin:0;padding:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+legend{float:left;padding:0;margin-right:2px}
+.seg{display:inline-flex;background:var(--papel);color:var(--tinta);border:2px solid var(--tinta);border-radius:13px 15px 12px 16px;overflow:hidden}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:44px;padding:0 .85rem}
+.seg label+label{border-left:2px solid rgba(42,33,64,.22)}
+.seg input:checked+span{background:var(--sol);font-weight:700}
+.seg input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:-5px;border-radius:9px}
+.directo{display:inline-flex;align-items:center;gap:.55rem;min-height:44px;cursor:pointer}
+.directo input{width:22px;height:22px;accent-color:var(--agua);margin:0}
+.mas{display:flex;flex-wrap:wrap;gap:4px 18px}
+.mas a{color:inherit;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:.2em}
+button{font:inherit;font-weight:600;color:var(--tinta);min-height:44px;padding:.35rem 1rem;background:var(--papel);border:2px solid var(--tinta);border-radius:14px 17px 13px 18px;box-shadow:0 2px 0 rgba(42,33,64,.45);cursor:pointer}
+#cuenta{position:fixed;z-index:5;left:50%;top:22px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--papel);border:2px solid var(--tinta);border-radius:18px 22px 17px 23px;padding:.6rem .7rem .6rem 1.1rem;box-shadow:0 10px 26px rgba(20,12,40,.3);max-width:calc(100vw - 32px)}
+#luz{position:fixed;inset:0;z-index:9;background:#fff3d0;opacity:0;pointer-events:none;transition:opacity .38s}
+.entra #luz{opacity:1}
+.entra .puerta.esta{transform:scale(1.04)}
+@media (max-height:700px) and (min-width:1000px){.foto{aspect-ratio:16/7.4}h1{font-size:2.5rem}.saludo{max-width:28rem}}
+@media (max-width:999px){.puertas{grid-template-columns:repeat(2,minmax(0,1fr))}.capa{bottom:auto;height:62vh}.capa img{object-position:78% 0}.cielo::after{background:linear-gradient(0deg,rgb(var(--velo)) 40%,rgba(var(--velo),.55) 62%,rgba(var(--velo),0) 82%)}.saludo{margin-top:24vh}}
+@media (max-width:620px){.puertas{grid-template-columns:1fr}.puerta{flex-direction:row}.foto{position:relative;width:38%;flex:none;aspect-ratio:auto;border-bottom:0;border-right:2px solid var(--tinta)}.foto i,.puerta:hover .foto i,.puerta:focus-visible .foto i{position:absolute;width:auto;aspect-ratio:16/10;left:var(--mx);transform:translateX(calc(var(--mx)*-1))}.puerta em{top:auto;bottom:10px;left:10px;right:auto}.saludo{margin-top:22vh}}
+@media (prefers-reduced-motion:reduce){*,.capa,.capa img{transition:none!important}}
+@media (forced-colors:active){.puerta,.seg,button{border-color:CanvasText}.seg input:checked+span{outline:3px solid Highlight;outline-offset:-5px}}
+</style>
+</head>
+<body>
+<div class="cielo" aria-hidden="true"><div class="capa" id="capa"><img id="isla" alt=""><canvas id="aire"></canvas></div></div>
+<main>
+  <div class="marca"><img src="/mundo/casita.svg" alt="" width="46" height="46"><div>Aula interactiva<span>La casa de Lumi y Michi</span></div></div>
+  <div class="saludo">
+    <h1>¿Cómo entramos hoy?</h1>
+    <p id="cuento">La isla da media vuelta cada noche, y por eso la casa tiene cuatro puertas. Todas llevan al mismo sitio: con Lumi y con Michi.</p>
+  </div>
+  <nav class="puertas" id="puertas" aria-label="Formas de entrar">
+    <a class="puerta" data-k="web" href="/"><span class="foto" style="--x:0;--y:0;--mx:14%"><i></i></span><span class="txt"><b>La web de siempre</b><small>La clase, el estudio, la galaxia y la habitación de Lumi. Va en cualquier ordenador y en el móvil.</small></span><kbd aria-hidden="true">1</kbd></a>
+    <a class="puerta" data-k="facil" href="/?facil=1"><span class="foto" style="--x:1;--y:0;--mx:83%"><i></i></span><span class="txt"><b>Modo fácil</b><small>Botones grandes, una cosa cada vez y Lumi contándote cada paso. También con la voz.</small></span><kbd aria-hidden="true">2</kbd></a>
+    <a class="puerta" data-k="hiper" href="/mundo"><span class="foto" style="--x:0;--y:1;--mx:24%"><i></i></span><span class="txt"><b>Hipergráficos</b><small id="t-hiper">La casita en 3D: pasea, toca las cosas, cocina, juega y sal al jardín con Lumi y Michi.</small></span><kbd aria-hidden="true">3</kbd></a>
+    <a class="puerta" data-k="panel" href="/panel"><span class="foto" style="--x:1;--y:1;--mx:72%"><i></i></span><span class="txt"><b>Panel de control</b><small>Cámara, ojos, semblante, dibujo y tus datos: todo lo que se enciende y se apaga, junto.</small></span><kbd aria-hidden="true">4</kbd></a>
+  </nav>
+  <div class="pie">
+    <fieldset><legend>Dibujo de la casita</legend><div class="seg" id="cal"><label><input type="radio" name="cal" value="auto"><span>Automático</span></label><label><input type="radio" name="cal" value="ligera"><span>Ligero</span></label><label><input type="radio" name="cal" value="media"><span>Equilibrado</span></label><label><input type="radio" name="cal" value="alta"><span>Máximo</span></label></div></fieldset>
+    <p id="puede" role="status"></p>
+    <label class="directo"><input type="checkbox" id="directo">Entrar siempre por mi última puerta</label>
+    <button id="instala" hidden>Instalar como aplicación</button>
+    <nav class="mas" aria-label="Otras páginas"><a href="/laboratorio">Laboratorio</a><a href="/biblioteca">Biblioteca de apuntes</a><a href="/cronica">Crónica de Lumi</a><a href="/microfono">Probar el micrófono</a></nav>
+  </div>
+</main>
+<div id="cuenta" role="status" hidden><span id="cu-t"></span><button id="cu-no">Elegir otra</button></div>
+<div id="luz" aria-hidden="true"></div>
+<script type="module" src="/mundo/lanzador.js"></script>
+<noscript><style>.pie fieldset,.directo{display:none}</style></noscript>
+</body>
+</html>

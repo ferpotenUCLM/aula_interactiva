@@ -121,6 +121,7 @@ if __name__ == "__main__":
     except Exception as e:                       # el informe nunca impide arrancar
         print(f"(sin informe de respaldos: {type(e).__name__}: {e})")
     print(f"Abre http://localhost:{PORT} en Chrome/Edge")
+    print(f"Elegir cómo entrar (web, modo fácil, 3D o panel): http://localhost:{PORT}/lanzador")
     # Puerto público (spec 008 R11): solo escucha en 127.0.0.1 y TODO lo que entra por él se trata como
     # externo (solo subtítulos). Lo usan el reenvío de la wifi del PC (netsh portproxy) y el túnel.
     import os

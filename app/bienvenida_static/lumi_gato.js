@@ -63,6 +63,7 @@
     const ok = (tk) => () => tk === G.tk && G.vivo;
     const esperar = (ms, chk) => new Promise((res, rej) => { const t0 = LV.ahora(); LV.frame((n) => { if (!chk()) { rej(new LV.Stop()); return false; } if (n - t0 >= ms) { res(); return false; } return true; }); });
     function mover(x, y, vel, chk) {
+      if (LV.pasosGato) return LV.pasosGato(G, x, y, vel, chk, render);   // spec 065: en la casita 3D anda por el suelo de verdad; aquí, como siempre
       return new Promise((res, rej) => {
         const x0 = G.x, y0 = G.y, d = Math.hypot(x - x0, y - y0); if (d < 3) return res();
         G.dir = x < x0 ? -1 : 1; el.classList.add('anda'); el.classList.remove('durmiendo', 'sentado');

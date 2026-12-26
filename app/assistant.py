@@ -372,6 +372,8 @@ def install_injector(app: FastAPI) -> None:
     app.include_router(_biblioteca_page)
     from app.lumi_lab import page_router as _lab_page             # /laboratorio, /avatar, /galaxia y /senales (spec 058)
     app.include_router(_lab_page)
+    from app.lumi_mundo import page_router as _mundo_page          # /mundo y /lanzador: los hipergráficos (spec 065)
+    app.include_router(_mundo_page)
     from app.lumi_bienvenida import page_router as _hola_page        # /bienvenida.js (spec 020)
     app.include_router(_hola_page)
     from app.lumi_juegos import page_router as _juegos_page           # /juegos/… (spec 036)

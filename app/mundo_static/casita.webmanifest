@@ -1,0 +1,24 @@
+{
+  "name": "La casa de Lumi y Michi",
+  "short_name": "Lumi",
+  "description": "Aula interactiva: elige entre la web de siempre, el modo fácil, la casita en 3D y el panel de control.",
+  "lang": "es",
+  "dir": "ltr",
+  "id": "/lanzador",
+  "start_url": "/lanzador",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#2a2140",
+  "theme_color": "#2a2140",
+  "icons": [
+    { "src": "/mundo/casita.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/mundo/casita-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/mundo/casita-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "La web de siempre", "url": "/" },
+    { "name": "Modo fácil", "url": "/?facil=1" },
+    { "name": "La casita en 3D", "url": "/mundo" },
+    { "name": "Panel de control", "url": "/panel" }
+  ]
+}

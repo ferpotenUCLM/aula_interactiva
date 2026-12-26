@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La casita de Lumi y Michi</title>
+<meta name="description" content="La habitación de Lumi y Michi en tres dimensiones: se puede tocar, coger, pintar, cocinar y jugar.">
+<meta name="theme-color" content="#2a2140">
+<link rel="icon" href="/mundo/casita.svg" type="image/svg+xml">
+<link rel="manifest" href="/mundo/casita.webmanifest">
+<link rel="stylesheet" href="/mundo/mundo.css">
+</head>
+<body class="casita">
+<canvas id="lienzo" tabindex="0" role="application" aria-label="La casita de Lumi y Michi en tres dimensiones. Todo lo que se puede tocar está también en los botones Sitios, Cosas y Jugar."></canvas>
+<div id="ui"></div>
+<main id="carga">
+  <div class="tapa">
+    <img src="/mundo/casita.svg" alt="" width="132" height="132">
+    <h1>La casita de Lumi y Michi</h1>
+    <p id="c-cuento"></p>
+    <div id="c-barra" role="progressbar" aria-label="Preparando la casita" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+    <p id="c-paso" role="status">Abriendo la puerta…</p>
+    <div id="c-bot" hidden>
+      <button type="button" class="b si" id="c-entra">Entrar en la casita</button>
+      <button type="button" class="b" id="c-callado">Entrar en silencio</button>
+    </div>
+    <p class="pista"><a href="/">Ir a la web de siempre</a> · <a href="/lanzador">Elegir cómo entrar</a></p>
+  </div>
+</main>
+<noscript><p style="position:fixed;inset:auto 1rem 1rem;color:#fff8ea">La casita necesita JavaScript. La <a href="/" style="color:#ffd43b">web de siempre</a> también funciona aquí.</p></noscript>
+<script type="module" src="/mundo/inicio.js"></script>
+</body>
+</html>

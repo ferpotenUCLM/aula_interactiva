@@ -45,7 +45,7 @@
     '¡Buenas! Me llamo Lumi. Pasa, pasa, estás en tu casa. Me encanta aprender contigo.',
   ];
   const HELLO_VUELTA = ['¡Has vuelto! ¡Qué alegría! Pasa, que estaba haciendo mis cosas.', '¡Hola otra vez! Te echaba de menos. Bueno, y Michi también.'];
-  const ASK = '¿Qué te apetece hacer hoy? Pulsa una tarjeta o dímelo: «chatear» o «dar clase». Mientras, yo voy haciendo mis cosas.';
+  const ASK = (window.LumiVida && window.LumiVida.pregunta) || '¿Qué te apetece hacer hoy? Pulsa una tarjeta o dímelo: «chatear» o «dar clase». Mientras, yo voy haciendo mis cosas.';
   const MOODS = {
     angry: ['¡Ejem, ejem! ¿Hay alguien ahí? ¡Que me aburro!', 'Grrr… ¡me estoy poniendo rojo de tanto esperar!'],
     sad: ['Snif… ¿nadie quiere jugar conmigo?', 'Buaaa… bueno, vale, espero un poquito más.'],

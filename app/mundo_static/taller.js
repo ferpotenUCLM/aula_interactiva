@@ -1,0 +1,54 @@
+/* Spec 065 · El taller: lo que se dibuja dentro del mundo (el cartel de la recreativa, los cubos, la pantalla del ordenador) y el cuadro del caballete, al óleo.
+ * El cuadro tiene dos capas: el color y el relieve (cuánta pintura hay). Se guarda solo en este ordenador. */
+import { lim, mez } from './mates.js';
+
+const N = 512, lz = () => new OffscreenCanvas(N, N), DB = 'lumi-mundo';
+/* lo que se sube a la tarjeta con la casa en marcha se pinta en la memoria normal: si lo pintase la gráfica habría que esperar a que lo devolviera, y se notaba un tirón */
+export const lapiz = (c) => c.getContext('2d', { willReadFrequently: true });
+
+/** Letras de los cubos (8 casillas) y el cartel de la recreativa. */
+export function letrero(L) { const c = lz(), x = c.getContext('2d'); x.fillStyle = '#777'; x.fillRect(0, 0, N, N); x.textAlign = 'center'; x.textBaseline = 'middle'; [...L].forEach((l, i) => { const a = i % 4 * 128, b = Math.floor(i / 4) * 128; x.fillStyle = '#7f7f7f'; x.fillRect(a, b, 128, 128); x.fillStyle = '#fffaf0'; x.font = '900 104px Georgia'; x.fillText(l, a + 64, b + 70); }); const g = x.createLinearGradient(0, 384, 0, 512); g.addColorStop(0, '#5a2f8c'); g.addColorStop(1, '#241546'); x.fillStyle = g; x.fillRect(0, 384, 384, 128); x.font = '900 88px Georgia'; x.lineWidth = 10; x.strokeStyle = '#e4573d'; x.strokeText('LUMI', 192, 452); x.fillStyle = '#ffd43b'; x.fillText('LUMI', 192, 452); return c; }
+
+/** La pantalla del ordenador de Lumi: la hora, el día y tres notas. El fondo se pinta una vez; cada minuto solo cambian las letras. */
+const P = {};
+export function pantalla(d) {
+  if (!P.c) {
+    const x = P.fx = lapiz(P.f = lz()), g = x.createLinearGradient(0, 0, N, N); g.addColorStop(0, '#1d3b6b'); g.addColorStop(0.6, '#4d3f8f'); g.addColorStop(1, '#a24f7f'); x.fillStyle = g; x.fillRect(0, 0, N, N); for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(255,255,255,${0.02 + (i % 5) * 0.008})`; x.beginPath(); x.arc((i * 97) % N, (i * 61) % N, 20 + (i * 13) % 60, 0, 7); x.fill(); }
+    [['#ffd43b', 'Clase'], ['#7fe3c4', 'Estudio'], ['#ff9cc4', 'Galaxia']].forEach(([k, t], i) => { const y = 238 + i * 84; x.fillStyle = 'rgba(12,16,40,.42)'; x.beginPath(); x.roundRect(36, y, 440, 66, 16); x.fill(); x.fillStyle = k; x.beginPath(); x.arc(72, y + 33, 13, 0, 7); x.fill(); x.fillStyle = '#fff'; x.font = '700 34px "Segoe UI",sans-serif'; x.fillText(t, 104, y + 45); });
+    P.x = lapiz(P.c = lz()); P.h = new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit' }); P.d = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  const x = P.x; x.drawImage(P.f, 0, 0); x.fillStyle = '#fff'; x.textAlign = 'left'; x.font = '800 118px "Segoe UI",sans-serif'; x.fillText(P.h.format(d), 34, 140); x.font = '600 34px "Segoe UI",sans-serif'; x.fillStyle = 'rgba(255,255,255,.88)'; x.fillText(P.d.format(d), 38, 192); return P.c;
+}
+
+/** La pantalla de la recreativa: Michi corre y salta por las tejas mientras espera a que alguien juegue. t: segundos. */
+export function recreativa(t, c = lz()) {
+  const x = lapiz(c), P = 8, px = (a, b, w, h, k) => { x.fillStyle = k; x.fillRect(a * P, b * P, w * P, h * P); }; x.fillStyle = '#16123a'; x.fillRect(0, 0, N, N); for (let i = 0; i < 34; i++) if ((i * 7 + Math.floor(t * 2)) % 9) px((i * 29 - Math.floor(t * 3)) % 64 + (i * 29 - Math.floor(t * 3) < 0 ? 64 : 0), (i * 17) % 34, 1, 1, ['#fff', '#8fb4ff', '#ffd6f0'][i % 3]); px(46, 6, 8, 8, '#ffe9a8'); px(44, 6, 5, 6, '#16123a'); const v = t * 14; for (let k = 0; k < 14; k++) { const a = Math.floor(k * 6 - v * 0.4 % 6), h = 6 + (Math.floor((v * 0.4 + k * 6) / 6) * 37) % 9; px(a, 44 - h, 6, h, '#2b2566'); if (h % 3) px(a + 2, 46 - h, 1, 2, '#ffd43b'); } for (let k = -1; k < 11; k++) { const a = Math.floor(k * 7 - v % 7); px(a, 46, 6, 2, '#e4573d'); px(a + 1, 48, 6, 2, '#c9395a'); } px(0, 50, 64, 14, '#4a1f4f'); const q = (t * 0.55) % 1, y = Math.round(38 - Math.sin(Math.min(1, q * 1.7) * Math.PI) * 13), o = Math.floor(64 - q * 74); px(o, 42, 3, 4, '#7fe3c4'); px(o + 1, 40, 1, 2, '#7fe3c4'); px(16, y, 9, 5, '#ef8a3c'); px(23, y - 3, 5, 5, '#ef8a3c'); px(23, y - 5, 1, 2, '#ef8a3c'); px(27, y - 5, 1, 2, '#ef8a3c'); px(26, y - 1, 1, 1, '#16123a'); px(25, y - 3, 1, 1, '#ffe9a8'); px(13, y - 3 + Math.round(Math.sin(t * 9)), 2, 2, '#ef8a3c'); px(14, y - 1, 2, 2, '#ef8a3c'); const pa = Math.floor(t * 9) % 2; px(17 + pa, y + 5, 2, 3, '#fff6e2'); px(22 - pa, y + 5, 2, 3, '#fff6e2'); x.textAlign = 'center'; x.font = '900 54px "Courier New",monospace'; x.fillStyle = '#ffd43b'; x.fillText('LUMI', 170, 74); if (t % 1.2 < 0.8) { x.font = '900 40px "Courier New",monospace'; x.fillStyle = '#fff'; x.fillText('PULSA PARA JUGAR', 256, 466); } x.fillStyle = 'rgba(0,0,0,.16)'; for (let i = 0; i < N; i += 4) x.fillRect(0, i, N, 1.5); return c;
+}
+
+/* ── guardar el cuadro ── */
+const abre = () => new Promise((ok, mal) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore('cuadro'); r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); });
+const guardado = async (k, v) => { try { const b = await abre(); return await new Promise((ok) => { const t = b.transaction('cuadro', v === undefined ? 'readonly' : 'readwrite'), s = t.objectStore('cuadro'), r = v === undefined ? s.get(k) : s.put(v, k); r.onsuccess = () => { ok(r.result ?? null); b.close(); }; r.onerror = () => { ok(null); b.close(); }; }); } catch (e) { return null; } };
+
+export const PALETA = ['#f7f1e3', '#ffd23f', '#f08a3c', '#e4573d', '#d6437a', '#8a63c9', '#4b6bfb', '#2f9fc4', '#2f8f86', '#62b36a', '#8d5a3b', '#1d2340'];
+
+/** Un cuadro al óleo: color (RGBA) y altura de la pintura (0–255). */
+export class Cuadro {
+  constructor() { this.c = lz(); this.x = this.c.getContext('2d', { willReadFrequently: true }); this.a = new Float32Array(N * N); this.hc = lz(); this.hx = this.hc.getContext('2d', { willReadFrequently: true }); this.blanco(); }
+  blanco() { this.x.globalAlpha = 1; this.x.fillStyle = '#f3ecdc'; this.x.fillRect(0, 0, N, N); this.a.fill(0); this.vacio = true; this.toca = [0, 0, N, N]; }
+  /** Pinta un trazo de (x0, y0) a (x1, y1), en 0…1 desde arriba. r: ancho del pincel; col: color; f: cuánta pintura lleva. Cada cerda deja su surco y arrastra lo que había. */
+  trazo(x0, y0, x1, y1, { r = 0.03, col = '#4b6bfb', f = 1, sem = 1 } = {}) {
+    const R = r * N, L = Math.hypot(x1 - x0, y1 - y0) * N, n = Math.max(1, Math.ceil(L / Math.max(1.5, R * 0.16))), an = Math.atan2(y1 - y0, x1 - x0), px = -Math.sin(an), py = Math.cos(an), x = this.x, K = Math.max(7, Math.round(R * 0.9)), c = [1, 3, 5].map((i) => parseInt(col.slice(i, i + 2), 16)); this.vacio = false;
+    for (let s = 1; s <= n; s++) { const cx = mez(x0, x1, s / n) * N, cy = mez(y0, y1, s / n) * N; for (let k = 0; k < K; k++) { const u = (k + 0.5) / K * 2 - 1, az = Math.sin((k + sem * 7.3) * 91.7) * 43758.5, h = az - Math.floor(az), bx = cx + px * u * R + Math.cos(an) * (h - 0.5) * R * 0.35, by = cy + py * u * R + Math.sin(an) * (h - 0.5) * R * 0.35, an2 = R / K * (1.0 + h * 1.1), l = (h - 0.5) * 46; x.globalAlpha = lim((0.30 + 0.55 * h) * f); x.fillStyle = `rgb(${lim(c[0] + l, 0, 255) | 0},${lim(c[1] + l, 0, 255) | 0},${lim(c[2] + l * 0.9, 0, 255) | 0})`; x.beginPath(); x.arc(bx, by, an2, 0, 7); x.fill(); this.sube(bx, by, an2 * 1.15, (0.35 + h * 0.9) * f * (Math.abs(u) > 0.82 ? 1.5 : 1)); } } x.globalAlpha = 1; const m = R * 1.5, b = [Math.min(x0, x1) * N - m, Math.min(y0, y1) * N - m, Math.max(x0, x1) * N + m, Math.max(y0, y1) * N + m]; this.toca = this.toca ? [Math.min(this.toca[0], b[0]), Math.min(this.toca[1], b[1]), Math.max(this.toca[2], b[2]), Math.max(this.toca[3], b[3])] : b;
+  }
+  sube(x, y, r, v) { const a = this.a, x0 = Math.max(0, Math.floor(x - r)), x1 = Math.min(N - 1, Math.ceil(x + r)), y0 = Math.max(0, Math.floor(y - r)), y1 = Math.min(N - 1, Math.ceil(y + r)); for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { const d = Math.hypot(i - x, j - y) / r; if (d < 1) { const k = j * N + i, o = v * (1 - d * d); a[k] = a[k] + (o * 0.9 - a[k] * 0.35) * 0.5; } } }
+  /** El relieve como imagen gris. */
+  altura() { const b = this.toca || [0, 0, 1, 1], x0 = Math.max(0, Math.floor(b[0])), y0 = Math.max(0, Math.floor(b[1])), w = Math.min(N, Math.ceil(b[2])) - x0, h = Math.min(N, Math.ceil(b[3])) - y0; if (w > 0 && h > 0) { const im = this.hx.createImageData(w, h), d = im.data; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = (y0 + j) * N + x0 + i, q = (j * w + i) * 4, t = 118 + ((x0 + i) % 4 < 2 ? 5 : -5) + ((y0 + j) % 4 < 2 ? 5 : -5), v = lim(t + this.a[k] * 115, 0, 255); d[q] = d[q + 1] = d[q + 2] = v; d[q + 3] = 255; } this.hx.putImageData(im, x0, y0); } this.toca = null; return this.hc; }
+  async guarda() { try { const [c, h] = await Promise.all([this.c.convertToBlob({ type: 'image/webp', quality: 0.92 }), this.hc.convertToBlob({ type: 'image/webp', quality: 0.9 })]); await guardado('actual', { c, h, t: Date.now() }); return c; } catch (e) { return null; } }
+  async trae(v) { try { const [c, h] = await Promise.all([createImageBitmap(v.c), createImageBitmap(v.h)]); this.x.drawImage(c, 0, 0, N, N); this.hx.drawImage(h, 0, 0, N, N); const d = this.hx.getImageData(0, 0, N, N).data; for (let i = 0; i < N * N; i++) this.a[i] = lim((d[i * 4] - 118) / 115); this.vacio = false; this.toca = null; return true; } catch (e) { return false; } }
+}
+
+let cuadro = null;
+/** El cuadro que dejaste (o uno que empezó Lumi). */
+export async function cuadroGuardado() { if (!cuadro) { cuadro = new Cuadro(); const v = await guardado('actual'); if (!(v && await cuadro.trae(v))) empezado(cuadro); } return { q: cuadro, c: cuadro.c, h: cuadro.toca ? cuadro.altura() : cuadro.hc }; }
+/** El que está a medias: un lapacho al atardecer. */
+function empezado(q) { const az = (i) => { const v = Math.sin(i * 127.1) * 43758.5; return v - Math.floor(v); }; for (let i = 0; i < 60; i++) { const y = 0.03 + (i / 60) * 0.62, k = i / 60, c = ['#5b6fc9', '#8f86d6', '#d99ac0', '#f3b08f', '#ffd9a0'][Math.min(4, Math.floor(k * 5 + az(i) * 0.6))]; q.trazo(az(i + 3) * 0.7, y, az(i + 3) * 0.7 + 0.35, y + (az(i + 9) - 0.5) * 0.03, { r: 0.030, col: c, sem: i }); } for (let i = 0; i < 26; i++) { const x = az(i + 40); q.trazo(x - 0.1, 0.70 + az(i + 50) * 0.22, x + 0.12, 0.70 + az(i + 60) * 0.22, { r: 0.034, col: ['#62b36a', '#3f8f55', '#8fae4a', '#2f8f86'][i % 4], sem: i }); } q.trazo(0.52, 0.80, 0.50, 0.52, { r: 0.018, col: '#5b3a2e' }); q.trazo(0.50, 0.56, 0.40, 0.42, { r: 0.010, col: '#5b3a2e' }); q.trazo(0.50, 0.56, 0.62, 0.40, { r: 0.010, col: '#5b3a2e' }); for (let i = 0; i < 90; i++) { const a = az(i + 70) * 6.28, r = Math.sqrt(az(i + 80)) * 0.22, x = 0.51 + Math.cos(a) * r * 1.15, y = 0.36 + Math.sin(a) * r * 0.8; q.trazo(x, y, x + 0.018, y + 0.012, { r: 0.016 + az(i) * 0.010, col: ['#d6437a', '#ec6ba3', '#ffb3d1', '#f58ab5'][i % 4], sem: i, f: 1 }); } q.vacio = false; }
