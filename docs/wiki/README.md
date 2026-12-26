@@ -4,7 +4,7 @@
 
 Diseño de Sistemas Interactivos · Curso 2026‑27 · UCLM
 
-| 56 | 131 | 257 | 540 |
+| 56 | 142 | 257 | 572 |
 |:--:|:--:|:--:|:--:|
 | módulos Python | scripts del navegador | rutas HTTP | pruebas automáticas |
 
@@ -27,16 +27,18 @@ Diseño de Sistemas Interactivos · Curso 2026‑27 · UCLM
 | 13 | [La casita en 3D](13-casita-3d.md) | El modo hipergráficos: motor propio, cocina, juegos y físicas |
 | 14 | [Panel y semblante](14-panel-y-semblante.md) | El panel de control, señalar con los ojos y leer la cara con permiso |
 | 15 | [La web por dentro](15-la-web.md) | La parte que corre en el navegador: páginas, viaje de una frase y guardado |
+| 16 | [Jardín dinámico](16-jardin-dinamico.md) | Estaciones de verdad, una huerta que crece con lo que hacéis y vecinos del Paraguay |
 
 También hay una versión visual de esta wiki en una sola página: [`docs/wiki.html`](../wiki.html) (ábrela con el navegador).
 
-Y cinco wikis a fondo, de nivel «desde cero» a «las tripas», con un selector de profundidad:
+Y seis wikis a fondo, de nivel «desde cero» a «las tripas», con un selector de profundidad:
 
 - [Diarización](../wiki-diarizacion.html): quién habla, sin inscribir a nadie.
 - [Lumi, diseccionada](../wiki-lumi.html): su vida y su cerebro, fórmula a fórmula.
 - [Michi, diseccionado](../wiki-michi.html): el gato que no es un gato.
 - [La web, diseccionada](../wiki-web.html): la parte que se ve, desde el micrófono hasta el móvil del alumno.
 - [Hipergráficos, diseccionados](../wiki-hipergraficos.html): el motor de la casita en 3D, fotograma a fotograma.
+- [Jardín dinámico](../wiki-jardin.html): cómo pasa el tiempo en la isla, qué hace crecer la huerta y quién viene.
 
 Se leen mejor publicadas: [ferpotenuclm.github.io/aula_interactiva](https://ferpotenuclm.github.io/aula_interactiva/#wikis).
 

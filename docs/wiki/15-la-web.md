@@ -56,7 +56,7 @@ Si Lumi estaba hablando durante esos 10 segundos, el trozo se descarta: su voz n
 | `app/lab_static` | 30 | Todo lo que usa la cámara, el avatar y el panel |
 | `app/aula_static` | 3 | Aula Quiz, exámenes, dudas y malla entre móviles |
 | `app/study_static` | 3 | Zona de estudio |
-| `app/mundo_static` | 38 | La casita en 3D ([Hipergráficos, diseccionados](https://ferpotenuclm.github.io/aula_interactiva/wiki-hipergraficos.html)) |
+| `app/mundo_static` | 49 | La casita en 3D ([Hipergráficos, diseccionados](https://ferpotenuclm.github.io/aula_interactiva/wiki-hipergraficos.html)) |
 
 ## Qué se guarda en el navegador
 
@@ -86,4 +86,4 @@ Con eso ya funciona en la voz, en el botón de Lumi y en la ayuda.
 
 ---
 
-[← Anterior](14-panel-y-semblante.md) · [Inicio](README.md)
+[← Anterior](14-panel-y-semblante.md) · [Inicio](README.md) · [Siguiente →](16-jardin-dinamico.md)

@@ -6,7 +6,7 @@
 
 La web de siempre sigue igual. Esto es **otra puerta a la misma casa**, para quien tenga un ordenador que pueda con ella: la habitación de Lumi y Michi en tres dimensiones, con luz de verdad y aspecto de cuadro pintado. Funciona sin internet y no descarga nada de fuera.
 
-> Cómo está hecho el motor, pieza a pieza: [Hipergráficos, diseccionados](https://ferpotenuclm.github.io/aula_interactiva/wiki-hipergraficos.html).
+> Cómo está hecho el motor, pieza a pieza: [Hipergráficos, diseccionados](https://ferpotenuclm.github.io/aula_interactiva/wiki-hipergraficos.html). El jardín tiene su propia página: [Jardín dinámico](16-jardin-dinamico.md).
 
 ## Cómo se entra
 
@@ -27,8 +27,8 @@ El lanzador (`/lanzador`) comprueba si el ordenador puede con el 3D y recuerda l
 |---|---|
 | ![Lumi y Michi esperan delante del horno](../img/casita-horno.webp) | ![Lumi corta la sopa paraguaya](../img/casita-receta.webp) |
 | **Cocinar.** Nueve recetas paso a paso (sopa paraguaya, chipa, vorí vorí, mbejú, cocido quemado…). Lumi se lava las manos, pica, amasa, hornea, prueba y sirve. | **Mirar de cerca.** Todo lo que toca existe y se mueve: se puede acercar la cámara a la tabla, a la olla o al horno por dentro. |
-| ![El jardín, con el lapacho en flor](../img/casita-jardin.webp) | ![La torre de cubos que quería ver la luna](../img/casita-juego.webp) |
-| **Salir al jardín.** El lapacho en flor, el estanque y su pez, la pandorga, los farolillos. Llueve, hay tormenta y sale el sol cuando toca. | **Jugar.** Diez juegos, y cada uno es un trozo de su historia: la torre que quería ver la luna, el paraguas que no quería bajar, el reloj de flores… |
+| ![El jardín en primavera, con la huerta, un tucán y un carpincho](../img/casita-jardin.webp) | ![La torre de cubos que quería ver la luna](../img/casita-juego.webp) |
+| **Salir al jardín.** Las estaciones son las de verdad, la huerta crece con lo que hacéis y vienen pájaros. El estanque y su pez, la pandorga, los farolillos. Llueve, hay tormenta y sale el sol cuando toca. | **Jugar.** Diez juegos, y cada uno es un trozo de su historia: la torre que quería ver la luna, el paraguas que no quería bajar, el reloj de flores… |
 
 - **Tocar.** Las cosas se cogen, se lanzan, ruedan y rebotan; las cortinas se corren con la mano, las cuerdas del arpa suenan y el agua hace ondas. Cada objeto tiene su ficha con su historia.
 - **Pedir.** Se habla con Lumi y con Michi por voz o por escrito, igual que en la web: «toca el arpa», «haz chipa», «cuéntame un cuento», «vamos a estirar».
@@ -55,7 +55,7 @@ Los sucesos de la web tienen aquí su propia animación: el pez que busca Albace
 
 ## Cómo está hecho
 
-El motor es propio: WebGL2 y JavaScript, **sin librerías y sin un solo modelo, foto o textura descargados**. Todo sale de cuentas al entrar. Son 48 archivos (1,2 MB; unos 400 KB comprimidos) en `app/mundo_static/`.
+El motor es propio: WebGL2 y JavaScript, **sin librerías y sin un solo modelo, foto o textura descargados**. Todo sale de cuentas al entrar. Son 49 módulos, más la página y sus estilos (1,6 MB; unos 570 KB comprimidos), en `app/mundo_static/`.
 
 ```mermaid
 flowchart LR
@@ -71,9 +71,10 @@ flowchart LR
 |---|---|---|
 | Motor | Dibuja cada imagen en el orden de arriba y mide lo que tarda | `motor.js`, `luces.js`, `texturas.js` |
 | Formas | Muebles y figuras hechos con cuentas; Lumi y Michi, con volúmenes que se funden | `formas.js`, `sdf.js`, `casa.js`, `muebles.js` |
-| Cuerpos | Huesos, manos que alcanzan lo que miran, caminos sin chocar, pelo por capas | `huesos.js`, `lumi.js`, `michi.js` |
-| Físicas | Telas, cuerdas, cosas que caen y ruedan, agua, pétalos | `fisica.js` |
-| Vida | El puente con la web, sucesos, cocina, jardín, cuentos | `vida.js`, `sucesos.js`, `cocina.js`, `andanzas.js`, `cuentos.js` |
+| Cuerpos | Huesos, manos que agarran cada cosa a su manera, caminos sin chocar, pelo por capas | `huesos.js`, `brazos.js`, `lumi.js`, `michi.js` |
+| Físicas | Telas, cuerdas, cosas que caen y ruedan, agua, pétalos, la soga de la lámpara y la colcha de la cama | `fisica.js`, `soga.js`, `cama.js` |
+| Vida | El puente con la web, sucesos, cocina, cuentos | `vida.js`, `sucesos.js`, `cocina.js`, `andanzas.js`, `cuentos.js` |
+| [Jardín](16-jardin-dinamico.md) | Estaciones, huerta, flores con memoria y vecinos | `almanaque.js`, `estaciones.js`, `jardin.js`, `huerta.js`, `silvestres.js`, `fauna.js`, `bichos.js`, `criadero.js` |
 | Juegos | Lo común y los diez juegos | `juegos.js`, `partida.js`, `recreo.js`, `cielo.js`, `partidas.js`, `fogon.js` |
 | Manejo | Botones, fichas, manos y sonido | `interfaz.js`, `manos.js`, `sonidos.js` |
 
@@ -87,10 +88,10 @@ El objetivo era no bajar de 30 imágenes por segundo y acercarse a 60. Medido en
 | Calidad alta | **60** |
 | Con batería al 16 % y el ahorro de energía de Windows puesto (la gráfica va a la cuarta parte), en automático | **33** |
 
-La tarjeta tarda entre 10 y 15 ms por imagen, y entrar en la casa, de 4 a 6 segundos. Qué lo hace posible:
+La tarjeta tarda unos 12,5 ms por imagen, y entrar en la casa, unos 4 segundos (entre 8 y 9 si el portátil va con batería). Qué lo hace posible:
 
 - **Se mide y se adapta sola.** Mira cuánto tarda la gráfica y sube o baja la resolución de dentro; si no basta, baja un nivel de calidad. Hay cuatro: alta, media, ligera y una mínima que solo entra cuando hace falta.
-- **No se dibuja lo que no se ve.** Lo que queda fuera de la vista, tras la pared o encima del techo se salta: la vista general pasa de 622 000 a 416 000 triángulos. Se comprobó comparando la imagen punto a punto con y sin el recorte: sale igual.
+- **No se dibuja lo que no se ve.** Lo que queda fuera de la vista, tras la pared o encima del techo se salta: la vista general pasa de 1 076 000 a 568 000 triángulos. Se comprobó comparando la imagen punto a punto con y sin el recorte: sale igual.
 - **De lejos, menos detalle.** Cada mueble tiene una versión con menos triángulos para cuando ocupa pocos puntos en la pantalla.
 - **Gasta menos con batería.** Si el portátil no está enchufado, se conforma con menos resolución.
 

@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiki · Jardín dinámico: un jardín que se entera de cómo os va</title>
+<meta name="description" content="El jardín de la casita en 3D, explicado de cero a las tripas: estaciones reales, árboles y huerta del Paraguay, flores que nacen de lo que se hace y vecinos que vienen de paso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wikis.css">
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="hero band">
+ <div class="in">
+  <p class="migas"><a href="index.html">Aula Inclusiva PRO</a> · <a href="wiki.html">Wiki técnica</a> · <a href="wiki-hipergraficos.html">Hipergráficos</a> · Jardín dinámico</p>
+  <span class="tag">Wiki a fondo · Jardín dinámico</span>
+  <h1>Jardín dinámico</h1>
+  <p class="lead">Un jardín que sabe en qué mes estamos y cómo os va. Las estaciones cambian con las de verdad, la huerta crece con lo que hacéis juntos y, de vez en cuando, llega alguien volando desde otra isla. Aquí se cuenta entero, desde el cuento hasta la última cuenta.</p>
+  <div class="nums" aria-label="El jardín en cifras">
+   <div><b>12</b><span>meses distintos, con la fecha de verdad</span></div>
+   <div><b>11</b><span>cultivos del Paraguay, cada uno con su época</span></div>
+   <div><b>8</b><span>flores, una por cada clase de rato</span></div>
+   <div><b>10</b><span>vecinos que vienen de paso</span></div>
+   <div><b>0</b><span>plantas muertas: aquí no se castiga a nadie</span></div>
+  </div>
+ </div>
+</header>
+
+<div class="barra">
+ <div class="in">
+  <nav aria-label="Índice de la página">
+   <ul>
+    <li><a href="#que">Qué es</a></li>
+    <li><a href="#llegar">Cómo se llega</a></li>
+    <li><a href="#estaciones">Las estaciones</a></li>
+    <li><a href="#crece">Qué lo hace crecer</a></li>
+    <li><a href="#huerta">La huerta</a></li>
+    <li><a href="#flores">Flores con memoria</a></li>
+    <li><a href="#vecinos">Los vecinos</a></li>
+    <li><a href="#quedan">Los que se quedan</a></li>
+    <li><a href="#cuerpos">Un pájaro por dentro</a></li>
+    <li><a href="#cielo">Noche y lluvia</a></li>
+    <li><a href="#decir">Qué decirle</a></li>
+    <li><a href="#coste">Lo que cuesta</a></li>
+    <li><a href="#privacidad">Privacidad</a></li>
+    <li><a href="#ampliar">Ampliarlo</a></li>
+    <li><a href="#errores">Pruebas y errores</a></li>
+    <li><a href="#limites">Límites</a></li>
+    <li><a href="#fuentes">Fuentes</a></li>
+    <li><a href="#glosario">Glosario</a></li>
+   </ul>
+  </nav>
+  <fieldset class="prof">
+   <legend>Leer hasta:</legend>
+   <label><input type="radio" name="prof" value="1"> 1 · Desde cero</label>
+   <label><input type="radio" name="prof" value="2"> 2 · Cómo funciona</label>
+   <label><input type="radio" name="prof" value="3"> 3 · Técnico</label>
+   <label><input type="radio" name="prof" value="4" checked> 4 · Las tripas</label>
+  </fieldset>
+  <p id="aviso-nivel" class="oculto-nivel" aria-live="polite"></p>
+ </div>
+</div>
+
+<main id="contenido">
+
+<section id="que" class="band" aria-labelledby="h-que">
+ <div class="in">
+  <h2 id="h-que">Un jardín con tiempo</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>El jardín de la casita empezó siendo una postal: precioso, y siempre igual. El mismo lapacho en flor en enero y en julio. Ahora le ha llegado el <b>tiempo</b>, y se mueve con tres relojes a la vez.</p>
+   <div class="cols">
+    <div class="card"><h3>El del año</h3><p>La fecha del ordenador dice en qué mes estamos y a qué lado del mundo miras. Con eso, el lapacho florece en invierno, los mangos maduran en enero y en otoño se llena el suelo de hojas.</p></div>
+    <div class="card"><h3>El de vuestros ratos</h3><p>Estudiar, cocinar, jugar, la música, una caricia o una charla le dan un estirón a la huerta. Y cuando se juntan unos cuantos ratos de la misma clase, nace una flor de esa clase.</p></div>
+    <div class="card"><h3>El de quien pasa</h3><p>Pájaros que van de isla en isla, un conejo silvestre que a lo mejor se queda, un carpincho que llega en nube baja y una tortuga que tarda nueve días en recorrer la cerca.</p></div>
+   </div>
+   <p>Aquí <b>no se muere nada y nadie riñe</b>. Si falta agua, la planta espera. Si no apareces en una semana, sube la hierba y Lumi riega a su manera. Es un sitio para estar a gusto, no otra tarea de la lista.</p>
+  </div>
+  <figure class="foto">
+   <img src="img/jardin-portada.webp" width="1280" height="720" loading="lazy" alt="Dos cotorritas verdes posadas en los brazos de un espantapájaros con sombrero; encima del sombrero, un nido redondo de barro.">
+   <figcaption>El señor Pirí, espantapájaros de profesión, no espanta a nadie. Las cotorritas descansan en sus brazos y el horno de barro del sombrero lo ha levantado un hornero, un trozo cada día.</figcaption>
+  </figure>
+  <div class="note"><b>El cuento.</b> Cuando la primera lección partió la isla del suelo, el tiempo se quedó abajo: por eso el lapacho llevaba siempre la misma flor. Un colibrí que iba de isla en isla trajo en el pico una semilla de calendario. La plantaron al lado del lapacho y, desde ese día, la isla gira con las estaciones de abajo.</div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>El jardín no es un juego aparte. Está dentro de la <a href="wiki-hipergraficos.html">casita en 3D</a>, se ve desde la ventana y escucha lo mismo que ya escuchaba Lumi: cuándo termina una partida, cuándo contestas una pregunta, cuándo cocináis algo. La web de siempre no cambia en nada.</p>
+   <p>Y el aspecto de antes sigue estando: en la hoja del jardín se elige <b>«Siempre en flor»</b> y la isla vuelve a ser la postal.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Son ocho módulos nuevos (262 KB; 94 comprimidos), sin librerías y sin un solo modelo descargado, como el resto del motor:</p>
+   <div class="tabla"><table>
+    <thead><tr><th scope="col">Archivo</th><th scope="col">Tamaño</th><th scope="col">De qué se ocupa</th></tr></thead>
+    <tbody>
+     <tr><td><code>almanaque.js</code></td><td class="n">2 KB</td><td>En qué mes y en qué estación estamos. Lo comparten la casita y el lanzador.</td></tr>
+     <tr><td><code>estaciones.js</code></td><td class="n">25 KB</td><td>Qué hace cada árbol, la hierba y la luz en cada momento del año.</td></tr>
+     <tr><td><code>jardin.js</code></td><td class="n">42 KB</td><td>Las reglas: cuánto crece todo, de qué se entera el jardín, la hoja de papel y las órdenes.</td></tr>
+     <tr><td><code>huerta.js</code></td><td class="n">47 KB</td><td>Los once cultivos, los bancales, el señor Pirí y el canasto.</td></tr>
+     <tr><td><code>silvestres.js</code></td><td class="n">19 KB</td><td>Las ocho flores de los ratos, las zarzas y los dientes de león.</td></tr>
+     <tr><td><code>fauna.js</code></td><td class="n">74 KB</td><td>Quién viene, cuándo, a qué y dónde se posa.</td></tr>
+     <tr><td><code>bichos.js</code></td><td class="n">53 KB</td><td>Los cuerpos: huesos, plumas y pelo.</td></tr>
+     <tr><td><code>criadero.js</code></td><td class="n">1 KB</td><td>El hilo aparte que fabrica esos cuerpos.</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+ </div>
+</section>
+
+<section id="llegar" class="band" aria-labelledby="h-llegar">
+ <div class="in">
+  <h2 id="h-llegar">Cómo se llega</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <ol class="steps">
+    <li><div><b>Entra en la casita.</b> Desde el lanzador, eligiendo «Hipergráficos». La portada ya te dice en qué estación estáis.</div></li>
+    <li><div><b>Pulsa «Jardín»</b> en la barra de arriba. Sale una hoja de papel con cómo va cada bancal, qué flores tenéis y quién ha venido.</div></li>
+    <li><div><b>Sal.</b> «Ir a la huerta» te lleva fuera. También puedes mirar por la ventana: los pájaros se paran delante.</div></li>
+    <li><div><b>Toca lo que quieras:</b> un bancal, un árbol, una flor, la madriguera, el nido. Cada cosa cuenta lo suyo y ofrece qué hacer.</div></li>
+    <li><div><b>O pídelo</b> con la voz o escribiendo: «riega la huerta», «pon primavera», «silba».</div></li>
+   </ol>
+  </div>
+  <figure class="foto">
+   <img src="img/jardin-hojas.webp" width="1278" height="666" loading="lazy" alt="Tres hojas de papel de la aplicación: la huerta con sus seis bancales, el diario del jardín con el cuento, y el cuaderno de campo con fotos de los pájaros.">
+   <figcaption>Las hojas del jardín: cómo va la huerta, el diario con lo que ha ido pasando y el cuaderno de campo, que se rellena con las fotos de quien os visita.</figcaption>
+  </figure>
+  <figure class="foto">
+   <img src="img/jardin-lanzador.webp" width="1208" height="684" loading="lazy" alt="Cuatro vistas de la misma isla flotante: verano, otoño e invierno de día, y primavera de noche.">
+   <figcaption>La portada del lanzador cambia con la estación y con la hora. Verano, otoño, invierno y una noche de primavera.</figcaption>
+  </figure>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+<p>El lanzador no carga la casita para saber la estación: comparte con ella un único archivo de 13 líneas, <code>almanaque.js</code>. Las ocho portadas (cuatro estaciones, de día y de noche) están hechas con el propio motor y desde el mismo punto de vista.</p>
+  </div>
+ </div>
+</section>
+
+<section id="estaciones" class="band" aria-labelledby="h-estaciones">
+ <div class="in">
+  <h2 id="h-estaciones">Las estaciones</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Elige un mes y mira la isla. Son los meses <b>del Paraguay</b>, donde el verano empieza en diciembre y el invierno en junio.</p>
+  </div>
+  <div class="visor" data-titulo="Elige un mes" data-pasa="▶ Pasar el año" data-empieza="8">
+   <ol class="capas">
+    <li data-n="Enero"><figure><img src="img/jardin-mes-01.webp" width="960" height="540" loading="lazy" alt="La isla en enero: pleno verano."><figcaption><b>Enero.</b> Pleno verano. El chivato está rojo, los mangos, maduros, y la hierba, alta y verde.</figcaption></figure></li>
+    <li data-n="Febrero"><figure><img src="img/jardin-mes-02.webp" width="960" height="540" loading="lazy" alt="La isla en febrero: el chivato empieza a soltar la flor."><figcaption><b>Febrero.</b> El chivato empieza a soltar la flor. Últimas semanas de mango.</figcaption></figure></li>
+    <li data-n="Marzo"><figure><img src="img/jardin-mes-03.webp" width="960" height="540" loading="lazy" alt="La isla en marzo: los cuatro, verdes."><figcaption><b>Marzo.</b> Los cuatro, verdes. Es el mes que menos llama la atención, y a alguien le tenía que tocar.</figcaption></figure></li>
+    <li data-n="Abril"><figure><img src="img/jardin-mes-04.webp" width="960" height="540" loading="lazy" alt="La isla en abril: otoño: el lapacho rosado se pone amarillo antes que nadie y la hierba se dora."><figcaption><b>Abril.</b> Otoño: el lapacho rosado se pone amarillo antes que nadie y la hierba se dora.</figcaption></figure></li>
+    <li data-n="Mayo"><figure><img src="img/jardin-mes-05.webp" width="960" height="540" loading="lazy" alt="La isla en mayo: el lapacho ya tiene más ramas que hojas, y el suelo, más hojas que hierba."><figcaption><b>Mayo.</b> El lapacho ya tiene más ramas que hojas, y el suelo, más hojas que hierba.</figcaption></figure></li>
+    <li data-n="Junio"><figure><img src="img/jardin-mes-06.webp" width="960" height="540" loading="lazy" alt="La isla en junio: las primeras flores rosas salen con el árbol pelado."><figcaption><b>Junio.</b> Las primeras flores rosas salen con el árbol pelado. El chivato se seca y por la mañana hay helada.</figcaption></figure></li>
+    <li data-n="Julio"><figure><img src="img/jardin-mes-07.webp" width="960" height="540" loading="lazy" alt="La isla en julio: el lapacho rosado, entero en flor."><figcaption><b>Julio.</b> El lapacho rosado, entero en flor. El amarillo está en los huesos: se está preparando.</figcaption></figure></li>
+    <li data-n="Agosto"><figure><img src="img/jardin-mes-08.webp" width="960" height="540" loading="lazy" alt="La isla en agosto: los dos lapachos coinciden unas semanas."><figcaption><b>Agosto.</b> Los dos lapachos coinciden unas semanas. El chivato no tiene ni una hoja: solo ramas.</figcaption></figure></li>
+    <li data-n="Septiembre"><figure><img src="img/jardin-mes-09.webp" width="960" height="540" loading="lazy" alt="La isla en septiembre: el mejor mes para asomarse: rosa, amarillo y la hierba nueva."><figcaption><b>Septiembre.</b> El mejor mes para asomarse: rosa, amarillo y la hierba nueva.</figcaption></figure></li>
+    <li data-n="Octubre"><figure><img src="img/jardin-mes-10.webp" width="960" height="540" loading="lazy" alt="La isla en octubre: al rosado le salen hojas tiernas; el amarillo sigue a lo suyo."><figcaption><b>Octubre.</b> Al rosado le salen hojas tiernas; el amarillo sigue a lo suyo. Hay mangos, pequeños y verdes.</figcaption></figure></li>
+    <li data-n="Noviembre"><figure><img src="img/jardin-mes-11.webp" width="960" height="540" loading="lazy" alt="La isla en noviembre: todo es verde nuevo, y el chivato enseña el primer rojo."><figcaption><b>Noviembre.</b> Todo es verde nuevo, y el chivato enseña el primer rojo.</figcaption></figure></li>
+    <li data-n="Diciembre"><figure><img src="img/jardin-mes-12.webp" width="960" height="540" loading="lazy" alt="La isla en diciembre: el chivato se enciende justo cuando empieza el verano."><figcaption><b>Diciembre.</b> El chivato se enciende justo cuando empieza el verano. Los mangos cogen color.</figcaption></figure></li>
+   </ol>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <h3>¿Y si estoy en España?</h3>
+   <p>La casita mira la zona horaria del ordenador. Si es del sur, el mes va tal cual; si es del norte, le suma seis. En diciembre es verano en la isla para quien la abre en Asunción e invierno para quien la abre en Ciudad Real. Los árboles siguen siendo paraguayos: florecen en <i>su</i> estación, caiga en el mes que caiga.</p>
+   <p>Se puede cambiar cuando se quiera, desde la hoja del jardín o con la voz:</p>
+   <div class="tabla"><table>
+    <thead><tr><th scope="col">Se elige</th><th scope="col">Qué hace la isla</th></tr></thead>
+    <tbody>
+     <tr><td>Estación real</td><td>La de donde estés. Es la que viene puesta.</td></tr>
+     <tr><td>La del Paraguay</td><td>La fecha de hoy, vista desde Asunción.</td></tr>
+     <tr><td>Primavera, verano, otoño o invierno</td><td>Una fija, hasta que la cambies. El año corre hacia delante hasta llegar: se ve pasar.</td></tr>
+     <tr><td>Siempre en flor</td><td>La isla de antes, sin estaciones.</td></tr>
+     <tr><td>«El año entero»</td><td>Los doce meses en 52 segundos, y vuelta a hoy.</td></tr>
+    </tbody>
+   </table></div>
+   <p>También cambia la luz: la del invierno es más pálida y con bruma, la del otoño dorada y la de la primavera limpia. En las mañanas de invierno, la hierba amanece con helada.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <h3>Cada árbol lleva su propio calendario</h3>
+   <p>Un árbol no «está en otoño». Tiene hojas o no las tiene, flores o no, vainas o no, y cada cosa sube y baja a su ritmo. Estas son las curvas que usa el programa, tal cual: la altura es cuánta copa ocupa cada cosa, de nada a todo.</p>
+  </div>
+  <figure class="anual">
+   <p class="leyenda"><span><i style="--c:var(--g-hoja)"></i>Hojas</span><span><i style="--c:var(--g-flor)"></i>Flores</span><span><i style="--c:var(--g-fruto)"></i>Vainas o fruta</span></p>
+   <div class="scroll">
+     <svg class="dia" viewBox="0 0 900 466" role="img" aria-labelledby="t-anio d-anio">
+     <title id="t-anio">Qué lleva cada árbol a lo largo del año</title>
+     <desc id="d-anio">Cuatro filas, una por árbol, con los doce meses del Paraguay. El lapacho rosado se queda sin hojas en mayo y florece de junio a septiembre; el amarillo lo hace un par de meses después; el chivato florece de noviembre a febrero, con hojas; el mango no se queda nunca sin hojas y tiene fruta de octubre a febrero. Los valores exactos están en la tabla de debajo.</desc>
+     <rect x="172.0" y="30" width="157.2" height="414.0" fill="var(--band)"/>
+     <text x="250.6" y="22" text-anchor="middle" font-size="14" font-weight="700">Verano</text>
+     <text x="418.8" y="22" text-anchor="middle" font-size="14" font-weight="700">Otoño</text>
+     <rect x="508.4" y="30" width="178.0" height="414.0" fill="var(--band)"/>
+     <text x="597.4" y="22" text-anchor="middle" font-size="14" font-weight="700">Invierno</text>
+     <text x="774.8" y="22" text-anchor="middle" font-size="14" font-weight="700">Primavera</text>
+     <text x="12" y="78.0" font-size="16" font-weight="700">Lapacho rosado</text><text x="12" y="97.0" font-size="13.5" style="fill:var(--soft)">tajy</text>
+     <line x1="172" x2="884" y1="112.0" y2="112.0" stroke="var(--line)"/>
+     <path d="M172 46.0 338 46.0 350 47.6 362 51.6 374 56.5 386 61.1 397 64.0 409 65.7 421 73.7 433 85.3 445 95.6 457 100.1 469 102.7 481 107.5 492 110.0 682 110.0 694 104.9 706 94.4 718 85.7 730 83.0 742 74.7 753 63.5 765 55.2 777 53.5 789 50.8 801 47.6 813 46.0 884 46.0 884 112.0 172 112.0 Z" fill="var(--g-hoja)" fill-opacity=".14"/><path d="M172 46.0 338 46.0 350 47.6 362 51.6 374 56.5 386 61.1 397 64.0 409 65.7 421 73.7 433 85.3 445 95.6 457 100.1 469 102.7 481 107.5 492 110.0 682 110.0 694 104.9 706 94.4 718 85.7 730 83.0 742 74.7 753 63.5 765 55.2 777 53.5 789 50.8 801 47.6 813 46.0 884 46.0" fill="none" stroke="var(--g-hoja)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+     <path d="M172 112.0 469 112.0 481 106.6 492 91.2 504 82.3 516 70.8 528 59.2 540 54.6 552 47.4 564 46.0 659 46.0 670 56.3 682 75.3 694 85.6 706 94.9 718 109.3 730 112.0 884 112.0 884 112.0 172 112.0 Z" fill="var(--g-flor)" fill-opacity=".14"/><path d="M172 112.0 469 112.0 481 106.6 492 91.2 504 82.3 516 70.8 528 59.2 540 54.6 552 47.4 564 46.0 659 46.0 670 56.3 682 75.3 694 85.6 706 94.9 718 109.3 730 112.0 884 112.0" fill="none" stroke="var(--g-flor)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+     <path d="M172 112.0 694 112.0 706 105.1 718 69.2 730 46.0 789 46.0 801 50.9 813 79.0 825 107.1 837 112.0 884 112.0 884 112.0 172 112.0 Z" fill="var(--g-fruto)" fill-opacity=".14"/><path d="M172 112.0 694 112.0 706 105.1 718 69.2 730 46.0 789 46.0 801 50.9 813 79.0 825 107.1 837 112.0 884 112.0" fill="none" stroke="var(--g-fruto)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+     <text x="12" y="170.0" font-size="16" font-weight="700">Lapacho amarillo</text><text x="12" y="189.0" font-size="13.5" style="fill:var(--soft)">tajy sa’yju</text>
+     <line x1="172" x2="884" y1="204.0" y2="204.0" stroke="var(--line)"/>
+     <path d="M172 138.0 374 138.0 386 139.4 397 142.8 409 147.2 421 151.7 433 155.1 445 156.5 457 159.5 469 166.8 481 176.0 492 184.5 504 190.0 516 191.3 528 194.4 540 198.5 552 201.5 564 202.0 742 202.0 753 200.7 765 192.2 777 180.8 789 172.3 801 169.7 813 161.6 825 150.7 837 142.6 848 141.0 860 139.2 872 138.0 884 138.0 884 204.0 172 204.0 Z" fill="var(--g-hoja)" fill-opacity=".14"/><path d="M172 138.0 374 138.0 386 139.4 397 142.8 409 147.2 421 151.7 433 155.1 445 156.5 457 159.5 469 166.8 481 176.0 492 184.5 504 190.0 516 191.3 528 194.4 540 198.5 552 201.5 564 202.0 742 202.0 753 200.7 765 192.2 777 180.8 789 172.3 801 169.7 813 161.6 825 150.7 837 142.6 848 141.0 860 139.2 872 138.0 884 138.0" fill="none" stroke="var(--g-hoja)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+     <path d="M172 204.0 575 204.0 587 200.6 599 182.6 611 171.0 623 159.4 635 141.4 647 138.0 742 138.0 753 146.5 765 164.0 777 178.5 789 182.6 801 192.4 813 202.3 825 204.0 884 204.0 884 204.0 172 204.0 Z" fill="var(--g-flor)" fill-opacity=".14"/><path d="M172 204.0 575 204.0 587 200.6 599 182.6 611 171.0 623 159.4 635 141.4 647 138.0 742 138.0 753 146.5 765 164.0 777 178.5 789 182.6 801 192.4 813 202.3 825 204.0 884 204.0" fill="none" stroke="var(--g-flor)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+     <path d="M172 204.0 753 204.0 765 200.3 777 178.0 789 151.1 801 138.0 860 138.0 872 178.0 884 204.0 884 204.0 172 204.0 Z" fill="var(--g-fruto)" fill-opacity=".14"/><path d="M172 204.0 753 204.0 765 200.3 777 178.0 789 151.1 801 138.0 860 138.0 872 178.0 884 204.0" fill="none" stroke="var(--g-fruto)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+     <text x="12" y="262.0" font-size="16" font-weight="700">Chivato</text><text x="12" y="281.0" font-size="13.5" style="fill:var(--soft)">traído de fuera</text>
+     <line x1="172" x2="884" y1="296.0" y2="296.0" stroke="var(--line)"/>
+     <path d="M172 230.0 421 230.0 433 232.0 445 236.8 457 243.2 469 249.6 481 254.4 492 256.4 504 259.7 516 267.6 528 276.9 540 284.8 552 288.1 564 288.9 575 290.7 587 292.5 599 293.4 611 293.3 623 293.2 635 292.9 647 292.7 659 292.5 670 292.2 682 292.1 694 292.0 706 288.4 718 279.9 730 270.5 742 264.0 753 261.5 765 252.1 777 240.8 789 235.3 801 233.9 813 231.4 825 230.0 884 230.0 884 296.0 172 296.0 Z" fill="var(--g-hoja)" fill-opacity=".14"/><path d="M172 230.0 421 230.0 433 232.0 445 236.8 457 243.2 469 249.6 481 254.4 492 256.4 504 259.7 516 267.6 528 276.9 540 284.8 552 288.1 564 288.9 575 290.7 587 292.5 599 293.4 611 293.3 623 293.2 635 292.9 647 292.7 659 292.5 670 292.2 682 292.1 694 292.0 706 288.4 718 279.9 730 270.5 742 264.0 753 261.5 765 252.1 777 240.8 789 235.3 801 233.9 813 231.4 825 230.0 884 230.0" fill="none" stroke="var(--g-hoja)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+     <path d="M172 243.2 184 244.1 196 246.3 208 249.1 219 252.0 231 254.2 243 255.1 255 258.8 267 267.0 279 275.1 291 278.8 303 282.2 314 289.2 326 295.0 338 296.0 753 296.0 765 290.2 777 279.4 789 273.6 801 268.6 813 258.4 825 249.9 837 248.0 848 245.2 860 242.4 872 242.2 884 243.2 884 296.0 172 296.0 Z" fill="var(--g-flor)" fill-opacity=".14"/><path d="M172 243.2 184 244.1 196 246.3 208 249.1 219 252.0 231 254.2 243 255.1 255 258.8 267 267.0 279 275.1 291 278.8 303 282.2 314 289.2 326 295.0 338 296.0 753 296.0 765 290.2 777 279.4 789 273.6 801 268.6 813 258.4 825 249.9 837 248.0 848 245.2 860 242.4 872 242.2 884 243.2" fill="none" stroke="var(--g-flor)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+     <path d="M172 296.0 314 296.0 326 289.1 338 272.8 350 253.2 362 236.9 374 230.0 611 230.0 623 232.8 635 240.3 647 250.9 659 263.0 670 275.1 682 285.7 694 293.2 706 296.0 884 296.0 884 296.0 172 296.0 Z" fill="var(--g-fruto)" fill-opacity=".14"/><path d="M172 296.0 314 296.0 326 289.1 338 272.8 350 253.2 362 236.9 374 230.0 611 230.0 623 232.8 635 240.3 647 250.9 659 263.0 670 275.1 682 285.7 694 293.2 706 296.0 884 296.0" fill="none" stroke="var(--g-fruto)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+     <text x="12" y="354.0" font-size="16" font-weight="700">Mango</text><text x="12" y="373.0" font-size="13.5" style="fill:var(--soft)">traído de fuera</text>
+     <line x1="172" x2="884" y1="388.0" y2="388.0" stroke="var(--line)"/>
+     <path d="M172 322.0 884 322.0 884 388.0 172 388.0 Z" fill="var(--g-hoja)" fill-opacity=".14"/><path d="M172 322.0 884 322.0" fill="none" stroke="var(--g-hoja)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+     <path d="M172 388.0 492 388.0 504 386.4 516 382.7 528 379.1 540 377.4 552 377.4 564 377.2 575 376.9 587 376.6 599 376.4 611 376.2 623 376.1 635 378.0 647 382.1 659 386.1 670 388.0 884 388.0 884 388.0 172 388.0 Z" fill="var(--g-flor)" fill-opacity=".14"/><path d="M172 388.0 492 388.0 504 386.4 516 382.7 528 379.1 540 377.4 552 377.4 564 377.2 575 376.9 587 376.6 599 376.4 611 376.2 623 376.1 635 378.0 647 382.1 659 386.1 670 388.0 884 388.0" fill="none" stroke="var(--g-flor)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+     <path d="M172 322.0 279 322.0 291 325.7 303 348.0 314 374.9 326 388.0 670 388.0 682 387.1 694 381.8 706 375.3 718 372.2 730 370.4 742 366.0 753 360.3 765 354.6 777 350.2 789 348.4 801 346.6 813 342.1 825 336.4 837 331.1 848 327.8 860 326.7 872 323.9 884 322.0 884 388.0 172 388.0 Z" fill="var(--g-fruto)" fill-opacity=".14"/><path d="M172 322.0 279 322.0 291 325.7 303 348.0 314 374.9 326 388.0 670 388.0 682 387.1 694 381.8 706 375.3 718 372.2 730 370.4 742 366.0 753 360.3 765 354.6 777 350.2 789 348.4 801 346.6 813 342.1 825 336.4 837 331.1 848 327.8 860 326.7 872 323.9 884 322.0" fill="none" stroke="var(--g-fruto)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+     <text x="201.7" y="458" text-anchor="middle" font-size="13.5">ene</text>
+     <text x="261.0" y="458" text-anchor="middle" font-size="13.5">feb</text>
+     <text x="320.3" y="458" text-anchor="middle" font-size="13.5">mar</text>
+     <text x="379.7" y="458" text-anchor="middle" font-size="13.5">abr</text>
+     <text x="439.0" y="458" text-anchor="middle" font-size="13.5">may</text>
+     <text x="498.3" y="458" text-anchor="middle" font-size="13.5">jun</text>
+     <text x="557.7" y="458" text-anchor="middle" font-size="13.5">jul</text>
+     <text x="617.0" y="458" text-anchor="middle" font-size="13.5">ago</text>
+     <text x="676.3" y="458" text-anchor="middle" font-size="13.5">sep</text>
+     <text x="735.7" y="458" text-anchor="middle" font-size="13.5">oct</text>
+     <text x="795.0" y="458" text-anchor="middle" font-size="13.5">nov</text>
+     <text x="854.3" y="458" text-anchor="middle" font-size="13.5">dic</text>
+     <g class="raya" aria-hidden="true" visibility="hidden"><line x1="0" x2="0" y1="30" y2="442" stroke="currentColor" stroke-width="1.5"/></g></svg>
+   </div>
+   <p class="lee"></p>
+   <figcaption>El lapacho rosado y el amarillo florecen <b>sin hojas</b> y con dos meses de diferencia; por eso coinciden en agosto y septiembre. El chivato hace lo contrario: florece en verano y con la copa llena.</figcaption>
+   <details class="mas"><summary>Los mismos datos en una tabla (tanto por ciento de la copa, a mitad de mes)</summary>
+    <div class="tabla"><table class="nume">
+     <thead><tr><th rowspan="2" scope="col">Mes</th><th colspan="3" scope="colgroup">Lapacho rosado</th><th colspan="3" scope="colgroup">Lapacho amarillo</th><th colspan="3" scope="colgroup">Chivato</th><th colspan="3" scope="colgroup">Mango</th></tr><tr><th scope="col">Hojas</th><th scope="col">Flor</th><th scope="col">Vainas</th><th scope="col">Hojas</th><th scope="col">Flor</th><th scope="col">Vainas</th><th scope="col">Hojas</th><th scope="col">Flor</th><th scope="col">Vainas</th><th scope="col">Hojas</th><th scope="col">Flor</th><th scope="col">Fruta</th></tr></thead>
+     <tbody>
+      <tr data-lee="Enero. Lapacho rosado: todas las hojas. Lapacho amarillo: todas las hojas. Chivato: flor 73 %, todas las hojas. Mango: todas las hojas, mangos 100 %."><th scope="row">Enero</th><td>100</td><td>0</td><td>0</td><td>100</td><td>0</td><td>0</td><td>100</td><td>73</td><td>0</td><td>100</td><td>0</td><td>100</td></tr>
+      <tr data-lee="Febrero. Lapacho rosado: todas las hojas. Lapacho amarillo: todas las hojas. Chivato: flor 51 %, todas las hojas. Mango: todas las hojas, mangos 100 %."><th scope="row">Febrero</th><td>100</td><td>0</td><td>0</td><td>100</td><td>0</td><td>0</td><td>100</td><td>51</td><td>0</td><td>100</td><td>0</td><td>100</td></tr>
+      <tr data-lee="Marzo. Lapacho rosado: todas las hojas. Lapacho amarillo: todas las hojas. Chivato: flor 5 %, todas las hojas. Mango: todas las hojas, mangos 6 %."><th scope="row">Marzo</th><td>100</td><td>0</td><td>0</td><td>100</td><td>0</td><td>0</td><td>100</td><td>5</td><td>3</td><td>100</td><td>0</td><td>6</td></tr>
+      <tr data-lee="Abril. Lapacho rosado: hojas 80 %. Lapacho amarillo: todas las hojas. Chivato: todas las hojas, vainas 100 %. Mango: todas las hojas."><th scope="row">Abril</th><td>80</td><td>0</td><td>0</td><td>99</td><td>0</td><td>0</td><td>100</td><td>0</td><td>100</td><td>100</td><td>0</td><td>0</td></tr>
+      <tr data-lee="Mayo. Lapacho rosado: hojas 32 %. Lapacho amarillo: hojas 73 %. Chivato: hojas 94 %, vainas 100 %. Mango: todas las hojas."><th scope="row">Mayo</th><td>32</td><td>0</td><td>0</td><td>73</td><td>0</td><td>0</td><td>94</td><td>0</td><td>100</td><td>100</td><td>0</td><td>0</td></tr>
+      <tr data-lee="Junio. Lapacho rosado: flor 41 %, sin hojas. Lapacho amarillo: hojas 25 %. Chivato: hojas 59 %, vainas 100 %. Mango: todas las hojas."><th scope="row">Junio</th><td>3</td><td>41</td><td>0</td><td>25</td><td>0</td><td>0</td><td>59</td><td>0</td><td>100</td><td>100</td><td>1</td><td>0</td></tr>
+      <tr data-lee="Julio. Lapacho rosado: flor 100 %, sin hojas. Lapacho amarillo: sin hojas. Chivato: hojas 12 %, vainas 100 %. Mango: flor 16 %, todas las hojas."><th scope="row">Julio</th><td>3</td><td>100</td><td>0</td><td>3</td><td>0</td><td>0</td><td>12</td><td>0</td><td>100</td><td>100</td><td>16</td><td>0</td></tr>
+      <tr data-lee="Agosto. Lapacho rosado: flor 100 %, sin hojas. Lapacho amarillo: flor 55 %, sin hojas. Chivato: sin hojas, vainas 99 %. Mango: flor 18 %, todas las hojas."><th scope="row">Agosto</th><td>3</td><td>100</td><td>0</td><td>3</td><td>55</td><td>0</td><td>4</td><td>0</td><td>99</td><td>100</td><td>18</td><td>0</td></tr>
+      <tr data-lee="Septiembre. Lapacho rosado: flor 70 %, sin hojas. Lapacho amarillo: flor 100 %, sin hojas. Chivato: sin hojas, vainas 23 %. Mango: todas las hojas."><th scope="row">Septiembre</th><td>3</td><td>70</td><td>0</td><td>3</td><td>100</td><td>0</td><td>6</td><td>0</td><td>23</td><td>100</td><td>0</td><td>0</td></tr>
+      <tr data-lee="Octubre. Lapacho rosado: hojas 49 %, vainas 100 %. Lapacho amarillo: flor 100 %, sin hojas. Chivato: hojas 44 %. Mango: todas las hojas, mangos 30 %."><th scope="row">Octubre</th><td>49</td><td>0</td><td>100</td><td>3</td><td>100</td><td>0</td><td>44</td><td>0</td><td>0</td><td>100</td><td>0</td><td>30</td></tr>
+      <tr data-lee="Noviembre. Lapacho rosado: hojas 95 %, vainas 100 %. Lapacho amarillo: flor 26 %, hojas 50 %, vainas 94 %. Chivato: flor 36 %, hojas 93 %. Mango: todas las hojas, mangos 61 %."><th scope="row">Noviembre</th><td>95</td><td>0</td><td>100</td><td>50</td><td>26</td><td>94</td><td>93</td><td>36</td><td>0</td><td>100</td><td>0</td><td>61</td></tr>
+      <tr data-lee="Diciembre. Lapacho rosado: todas las hojas. Lapacho amarillo: hojas 97 %, vainas 100 %. Chivato: flor 79 %, todas las hojas. Mango: todas las hojas, mangos 92 %."><th scope="row">Diciembre</th><td>100</td><td>0</td><td>0</td><td>97</td><td>0</td><td>100</td><td>100</td><td>79</td><td>0</td><td>100</td><td>0</td><td>92</td></tr>
+     </tbody>
+    </table></div>
+   </details>
+  </figure>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p><b>De dónde salen los meses.</b> El lapacho es el árbol nacional: el rosado florece desde junio o julio y el amarillo de agosto a noviembre; cada uno dura en flor entre 7 y 15 días. En la isla dura más, porque ahí un solo árbol hace de todos los de la calle. Los mangos maduran de la segunda quincena de enero a febrero. Del chivato hemos encontrado que es un árbol traído de fuera y de flor roja y naranja, pero no una tabla fiable de meses: los suyos son aproximados. Los enlaces están en <a href="#fuentes">Fuentes</a>.</p>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <p>Cada curva es una lista de puntos <code>[mes, valor]</code>. Entre dos puntos se pasa con una rampa suave, y diciembre se une con enero para que el año no tenga costura:</p>
+<pre><code>// el lapacho rosado: 5.05 es a primeros de junio; 0 = 1 de enero
+flor: anual([5.05, 0], [5.6, 0.45], [6.0, 0.8], [6.5, 1], [8.2, 1], [8.8, 0.4], [9.3, 0])</code></pre>
+   <p><b>Cómo cambia un árbol sin volver a construirlo.</b> La copa del lapacho son 5.280 rombos, y a cada uno se le reparten tres números al azar que ya no cambian nunca. Para pintar un mes se compara: si el número del rombo queda por debajo de «cuánta flor hay hoy», es un pétalo; si no, y queda por debajo de «cuánta hoja», es una hoja; y si tampoco, sus cuatro esquinas se juntan en un punto y deja de verse. Como los números son fijos, la hoja que cae en abril es siempre la misma, y el árbol se pela poco a poco en vez de parpadear.</p>
+   <p>No se crea ni se destruye geometría: son los mismos vértices, que se vuelven a subir por trozos. El repintado se parte en tareas y nunca gasta más de 1,5 ms en una imagen, así que se puede ver pasar el año entero sin un tirón. Al terminar se rehacen las sombras fijas, una sola vez.</p>
+  </div>
+ </div>
+</section>
+
+<section id="crece" class="band" aria-labelledby="h-crece">
+ <div class="in">
+  <h2 id="h-crece">Qué lo hace crecer</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>La huerta crece sola, despacio, con el reloj de verdad: si cierras la casita y vuelves mañana, ha pasado un día. Y crece deprisa con lo que hacéis juntos. No hay puntos ni barra de energía, solo plantas más altas.</p>
+  </div>
+  <figure><div class="scroll"><svg class="dia" viewBox="0 0 900 330" role="img" aria-labelledby="t-cre d-cre">
+     <title id="t-cre">Qué hace crecer la huerta</title>
+     <desc id="d-cre">Cinco cosas marcan cuánto crece un bancal en una hora: el agua, la época, los yuyos, el ánimo de la casa y lo que tarda esa planta. Aparte, lo que hacéis juntos suma estirones, con un tope al día. Todo va a un número de cero a uno: cero es la semilla y uno, listo para cosechar.</desc>
+     <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+     <text x="20" y="28" font-size="15" font-weight="700">El reloj: cada hora, estéis o no</text>
+     <rect x="20" y="42" width="240" height="30" rx="10" fill="var(--band)" stroke="var(--line)" stroke-width="1.5"/><text x="140" y="62" text-anchor="middle" font-size="14.5">El agua: es la que manda</text><path d="M260 57 C300 57 300 130 326 130" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".65"/><rect x="20" y="78" width="240" height="30" rx="10" fill="var(--band)" stroke="var(--line)" stroke-width="1.5"/><text x="140" y="98" text-anchor="middle" font-size="14.5">La época: ¿es su mes?</text><path d="M260 93 C300 93 300 130 326 130" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".65"/><rect x="20" y="114" width="240" height="30" rx="10" fill="var(--band)" stroke="var(--line)" stroke-width="1.5"/><text x="140" y="134" text-anchor="middle" font-size="14.5">Los yuyos: le quitan sitio</text><path d="M260 129 C300 129 300 130 326 130" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".65"/><rect x="20" y="150" width="240" height="30" rx="10" fill="var(--band)" stroke="var(--line)" stroke-width="1.5"/><text x="140" y="170" text-anchor="middle" font-size="14.5">El ánimo de la casa</text><path d="M260 165 C300 165 300 130 326 130" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".65"/><rect x="20" y="186" width="240" height="30" rx="10" fill="var(--band)" stroke="var(--line)" stroke-width="1.5"/><text x="140" y="206" text-anchor="middle" font-size="14.5">Lo que tarda esa planta</text><path d="M260 201 C300 201 300 130 326 130" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".65"/>
+     <rect x="330" y="92" width="196" height="76" rx="14" fill="var(--band)" stroke="var(--n2)" stroke-width="2"/><text x="428" y="124" text-anchor="middle" font-size="16" font-weight="700">Cuánto crece</text><text x="428" y="147" text-anchor="middle" font-size="14">en una hora</text>
+     <text x="20" y="252" font-size="15" font-weight="700">Vosotros: al momento</text>
+     <rect x="20" y="264" width="240" height="46" rx="12" fill="var(--band)" stroke="var(--n1)" stroke-width="2"/><text x="140" y="293" text-anchor="middle" font-size="15">Estudiar, jugar, cocinar…</text>
+     <rect x="330" y="248" width="196" height="62" rx="14" fill="var(--band)" stroke="var(--n1)" stroke-width="2"/><text x="428" y="275" text-anchor="middle" font-size="16" font-weight="700">Estirón</text><text x="428" y="296" text-anchor="middle" font-size="14">con tope al día</text>
+     <rect x="640" y="150" width="240" height="96" rx="16" fill="var(--band)" stroke="var(--sol)" stroke-width="2.5"/><text x="760" y="184" text-anchor="middle" font-size="17" font-weight="700">La planta: de 0 a 1</text><text x="760" y="208" text-anchor="middle" font-size="14">0, semilla · 0,55, flor</text><text x="760" y="229" text-anchor="middle" font-size="14">0,8, fruto · 1, a la cesta</text>
+     <path d="M526 130 C590 130 590 180 636 184" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#fl)"/><path d="M526 279 C590 279 590 220 636 214" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#fl)"/><path d="M260 287 L326 281" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#fl)"/>
+     </svg></div>
+   <figcaption>Dos caminos al mismo sitio. El reloj trabaja despacio y siempre; lo que hacéis juntos da saltos. Con los dos, un tomate está listo en dos o tres días; solo con el reloj, en cinco.</figcaption>
+  </figure>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>Un tomate, según cómo vaya la semana. Las cifras salen de ejecutar las reglas del jardín, no de un cálculo a ojo:</p>
+   <div class="tabla"><table class="barras">
+    <thead><tr><th scope="col">Qué se hace</th><th scope="col">De semilla a cosecha</th><th scope="col"><span class="oc">Comparación</span></th></tr></thead>
+    <tbody>
+     <tr><td>Un buen rato al día: 10 preguntas, dos partidas, dos recetas y charla</td><td class="v">1,8 días</td><td class="b"><i style="--v:7"></i></td></tr>
+     <tr><td>Un poco al día: 5 preguntas, una partida y dos caricias</td><td class="v">2,8 días</td><td class="b"><i style="--v:10"></i></td></tr>
+     <tr><td>Solo cuidarlo: agua y sin yuyos</td><td class="v">4,9 días</td><td class="b"><i style="--v:18"></i></td></tr>
+     <tr><td>Con agua, pero sin quitar los yuyos</td><td class="v">6,1 días</td><td class="b"><i style="--v:23"></i></td></tr>
+     <tr><td>Sembrado fuera de su época</td><td class="v">15,7 días</td><td class="b"><i style="--v:58"></i></td></tr>
+     <tr><td>Sin regarlo ni una vez</td><td class="v">27 días</td><td class="b"><i style="--v:100"></i></td></tr>
+    </tbody>
+   </table></div>
+   <p>Hay un <b>tope diario</b>: por mucho que juguéis en una tarde, cada bancal da como mucho seis décimas de estirón al día. Es a propósito. Un jardín que se termina en una tarde de entusiasmo no enseña a volver.</p>
+   <h3>También nota el ambiente</h3>
+   <p>El «ánimo de la casa» es una media lenta de cómo está Lumi: unos doce minutos para notarse. Si alguien ha encendido la lectura de la cara (viene apagada, y en los centros de la Unión Europea no interpreta emociones), un rato a gusto también cuenta. Va de un 30 % más despacio a un 30 % más deprisa: se nota, pero no manda.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Cada hora, a cada bancal se le suma:</p>
+   <div class="formula">crece = 1 / (24 · días) · agua · época · (0,7 + 0,6 · ánimo) · (1 − 0,4 · yuyos)</div>
+   <div class="tabla"><table>
+    <thead><tr><th scope="col">Pieza</th><th scope="col">Vale</th></tr></thead>
+    <tbody>
+     <tr><td>días</td><td>Lo que tarda esa planta: de 3 (lechuga) a 7 (mandioca).</td></tr>
+     <tr><td>agua</td><td>1 con la tierra mojada; 0,22 si está seca. Nunca 0: espera, no se muere.</td></tr>
+     <tr><td>época</td><td>1 en sus meses de siembra; 0,45 fuera de ellos.</td></tr>
+     <tr><td>ánimo</td><td>De 0 a 1.</td></tr>
+     <tr><td>yuyos</td><td>De 0 a 1. Llenan un bancal en unos cuatro días si la tierra está mojada, y más despacio si está seca.</td></tr>
+    </tbody>
+   </table></div>
+   <p>La tierra se seca en 22 horas en verano, 30 en primavera, 36 en otoño y 46 en invierno. La lluvia de la casita la llena en tres cuartos de minuto.</p>
+   <p>Los estirones se suman aparte: 0,03 por pregunta contestada, 0,035 por receta, 0,025 por partida, 0,02 por rato de música, 0,008 por caricia y 0,006 por frase. Con la tierra seca valen la mitad.</p>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <h3>Qué pasa mientras no estás</h3>
+   <p>No hay nada funcionando a tus espaldas. Al volver se mira cuánto tiempo ha pasado y se corren esas horas de una en una, con las mismas reglas, hasta un máximo de 21 días. Si la tierra se seca, cada hora hay una posibilidad entre catorce de que Lumi se acuerde de regar. A partir del día y medio sube la hierba y salen dientes de león, y una frase te lo resume: «El jardín ha crecido 5 días de golpe. La hierba, más».</p>
+   <p><b>El jardín no empieza de cero.</b> La primera vez que se abre, mira lo que ya habíais hecho en la web (preguntas contestadas, visitas, marcas en los juegos) y planta hasta veinte flores por ello.</p>
+  </div>
+ </div>
+</section>
+
+<section id="huerta" class="band" aria-labelledby="h-huerta">
+ <div class="in">
+  <h2 id="h-huerta">La huerta</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+<p>Seis bancales delante de la ventana, con once cultivos de los que se plantan en Paraguay. Tocas un bancal vacío, eliges, y empieza.</p>
+  </div>
+  <ul class="galeria">
+    <li><img src="img/jardin-choclo.webp" width="480" height="360" loading="lazy" alt="Matas de choclo altas, con su penacho y las mazorcas asomando entre las hojas."><div><h4>Choclo</h4><p class="gn">En guaraní, <i lang="gn">avati</i></p><p class="cu">El maíz tierno. Sin él no hay sopa paraguaya ni chipa guasu, así que aquí se le trata de usted.</p></div></li>
+    <li><img src="img/jardin-tomate.webp" width="480" height="360" loading="lazy" alt="Tomateras atadas a una caña, cargadas de tomates rojos."><div><h4>Tomate</h4><p class="cu">Se atan a la caña para que no se duerman por el suelo. Lumi les cuenta las cosas del día y ellos se ponen colorados.</p></div></li>
+    <li><img src="img/jardin-andai.webp" width="480" height="360" loading="lazy" alt="Dos calabazas naranjas entre hojas muy grandes."><div><h4>Andai</h4><p class="cu">La calabaza de por aquí. Una sola planta ocupa medio bancal y, si te descuidas, también el otro medio.</p></div></li>
+    <li><img src="img/jardin-poroto.webp" width="480" height="360" loading="lazy" alt="Porotos trepando por unas cañas, con las vainas colgando."><div><h4>Poroto</h4><p class="gn">En guaraní, <i lang="gn">kumanda</i></p><p class="cu">Trepa por las cañas dando vueltas. Siempre hacia el mismo lado: es de ideas fijas.</p></div></li>
+    <li><img src="img/jardin-zanahoria.webp" width="480" height="360" loading="lazy" alt="Zanahorias que asoman el hombro naranja por encima de la tierra."><div><h4>Zanahoria</h4><p class="cu">Crece hacia abajo y en silencio. Hay alguien con las orejas muy largas que sabe exactamente cuándo está lista.</p></div></li>
+    <li><img src="img/jardin-lechuga.webp" width="480" height="360" loading="lazy" alt="Lechugas verdes y rojizas, bien abiertas."><div><h4>Lechuga</h4><p class="cu">La más rápida del bancal. Prefiere el fresco: en verano se pone nerviosa y se espiga.</p></div></li>
+    <li><img src="img/jardin-frutilla.webp" width="480" height="360" loading="lazy" alt="Matas bajas de frutilla con la fruta roja a la vista."><div><h4>Frutilla</h4><p class="cu">En Areguá la esperan todo el año. Aquí también, pero disimulando.</p></div></li>
+    <li><img src="img/jardin-mandioca.webp" width="480" height="360" loading="lazy" alt="Plantas de mandioca con hojas abiertas como manos."><div><h4>Mandioca</h4><p class="gn">En guaraní, <i lang="gn">mandi’o</i></p><p class="cu">Arriba, una palmera pequeña con manos de siete dedos. Lo bueno está debajo de la tierra.</p></div></li>
+    <li><img src="img/jardin-sandia.webp" width="480" height="360" loading="lazy" alt="Sandías a rayas en el suelo del bancal, entre sus guías."><div><h4>Sandía</h4><p class="cu">Bebe más que nadie. Si le das un golpecito y suena a tambor, es que ya está.</p></div></li>
+    <li><img src="img/jardin-kaahee.webp" width="480" height="360" loading="lazy" alt="Matas de ka’a he’ẽ, de hojas pequeñas y claras."><div><h4>Ka&#x27;a he&#x27;ẽ</h4><p class="cu">La hierba dulce: una hojita endulza más que una cucharada de azúcar. Nació por estas tierras y luego dio la vuelta al mundo.</p></div></li>
+    <li><img src="img/jardin-yuyos.webp" width="480" height="360" loading="lazy" alt="Tres hierbas distintas, en matas, para machacar en el tereré."><div><h4>Yuyos para el tereré</h4><p class="cu">Menta, burrito y cedrón: se machacan un poco y van al agua bien fría. Cada casa jura que su mezcla es la buena.</p></div></li>
+  </ul>
+  <figure class="foto">
+   <img src="img/jardin-tomates.webp" width="1624" height="300" loading="lazy" alt="Cinco fotos del mismo bancal: brotes, mata pequeña, tomatera en flor, tomates verdes y tomates rojos.">
+   <figcaption>Un bancal de tomates al 8, 25, 50, 75 y 100 %. Entre un paso y otro no hay dibujos preparados: la planta se construye para el punto exacto en el que está.</figcaption>
+  </figure>
+  <figure class="foto">
+   <img src="img/jardin-andais.webp" width="1624" height="300" loading="lazy" alt="Cinco fotos de un bancal de andai: de dos hojitas a una mata que se sale del bancal con dos calabazas.">
+   <figcaption>El andai, igual. Al final se sale del bancal, como todos los andais.</figcaption>
+  </figure>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <h3>Cada cosa en su mes</h3>
+   <p>Los meses de siembra son los de una guía para huertas del Alto Paraguay, y los de cuatro cultivos que no trae la guía vienen de noticias del sector (<a href="#fuentes">fuentes</a>). Sembrar fuera de época se puede: tarda más del doble y la hoja te avisa.</p>
+   <div class="tabla"><table class="siembra">
+    <thead><tr><th scope="col">Cultivo</th><th scope="col"><abbr title="Enero">E</abbr></th><th scope="col"><abbr title="Febrero">F</abbr></th><th scope="col"><abbr title="Marzo">M</abbr></th><th scope="col"><abbr title="Abril">A</abbr></th><th scope="col"><abbr title="Mayo">M</abbr></th><th scope="col"><abbr title="Junio">J</abbr></th><th scope="col"><abbr title="Julio">J</abbr></th><th scope="col"><abbr title="Agosto">A</abbr></th><th scope="col"><abbr title="Septiembre">S</abbr></th><th scope="col"><abbr title="Octubre">O</abbr></th><th scope="col"><abbr title="Noviembre">N</abbr></th><th scope="col"><abbr title="Diciembre">D</abbr></th><th scope="col">Días</th><th scope="col">Da</th><th scope="col">Al cosechar</th></tr></thead>
+    <tbody>
+     <tr><th scope="row">Choclo</th><td class="m si"><i></i><span class="oc">sí</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="n">5</td><td class="n">6</td><td>se arranca</td></tr>
+     <tr><th scope="row">Tomate</th><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="n">5</td><td class="n">7</td><td>rebrota</td></tr>
+     <tr><th scope="row">Andai</th><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="n">6</td><td class="n">2</td><td>se arranca</td></tr>
+     <tr><th scope="row">Poroto</th><td class="m si"><i></i><span class="oc">sí</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="n">4,5</td><td class="n">8</td><td>rebrota</td></tr>
+     <tr><th scope="row">Zanahoria</th><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="n">4</td><td class="n">9</td><td>se arranca</td></tr>
+     <tr><th scope="row">Lechuga</th><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="n">3</td><td class="n">5</td><td>se arranca</td></tr>
+     <tr><th scope="row">Frutilla</th><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="n">5</td><td class="n">9</td><td>rebrota</td></tr>
+     <tr><th scope="row">Mandioca</th><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="n">7</td><td class="n">5</td><td>se arranca</td></tr>
+     <tr><th scope="row">Sandía</th><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="n">6</td><td class="n">2</td><td>se arranca</td></tr>
+     <tr><th scope="row">Ka'a he'ẽ</th><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="n">5</td><td class="n">5</td><td>rebrota</td></tr>
+     <tr><th scope="row">Yuyos para el tereré</th><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m si"><i></i><span class="oc">sí</span></td><td class="m"><span class="oc">no</span></td><td class="m"><span class="oc">no</span></td><td class="n">3,5</td><td class="n">4</td><td>rebrota</td></tr>
+    </tbody>
+   </table></div>
+   <p>Los días son los de la casita, no los del campo: una mandioca de verdad tarda muchos meses. Los meses de los yuyos son aproximados.</p>
+  </div>
+  <div class="pares">
+  <figure class="foto">
+   <img src="img/jardin-riego.webp" width="1120" height="630" loading="lazy" alt="Lumi riega un bancal con una regadera, con cara de concentración.">
+   <figcaption>Lumi da la ronda: solo a los bancales que tienen sed, uno por uno, y rodeándolos. Nadie pisa la huerta.</figcaption>
+  </figure>
+  <figure class="foto">
+   <img src="img/casita-jardin.webp" width="1120" height="630" loading="lazy" alt="El jardín en primavera: los seis bancales crecidos, el espantapájaros con su nido, un tucán en la rama y un carpincho en el estanque.">
+   <figcaption>Una mañana de primavera con la huerta llena. En el estanque hay un carpincho; en la rama, un tucán.</figcaption>
+  </figure>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <h3>De la huerta a la olla</h3>
+   <p>Lo que se cosecha va al canasto. Y cuando cocináis algo que lo lleva, se usa: «De vuestra huerta, en la olla: tomate».</p>
+   <div class="tabla"><table>
+    <thead><tr><th scope="col">Receta</th><th scope="col">Coge de la huerta, si hay</th></tr></thead>
+    <tbody>
+     <tr><td>Macarrones con tomate</td><td>Tomate</td></tr>
+     <tr><td>Vorí vorí</td><td>Choclo y andai</td></tr>
+     <tr><td>Sopa paraguaya</td><td>Choclo</td></tr>
+     <tr><td>Chipa y mbejú</td><td>Mandioca</td></tr>
+     <tr><td>Sopita</td><td>Zanahoria, andai, poroto y lechuga (dos de ellas)</td></tr>
+     <tr><td>Cocido quemado</td><td>Ka’a he’ẽ, que endulza</td></tr>
+     <tr><td>Fruta picada</td><td>Frutilla, mango y sandía (dos de ellas)</td></tr>
+     <tr><td>Un tereré</td><td>Los yuyos</td></tr>
+    </tbody>
+   </table></div>
+   <p>Los mangos se cogen del árbol cuando están maduros, y el comedero de los pájaros también se llena del canasto.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Cada cultivo es una función que recibe un número de 0 a 1 y construye la planta entera: cuántas hojas tiene, cuánto se han abierto, si hay flor, de qué tamaño es el fruto y de qué color. El azar de cada bancal es fijo, así que la tomatera de hoy es la de ayer, más alta. Si tiene sed, las hojas cuelgan.</p>
+   <p>Levantar un bancal cuesta unos milisegundos. Por eso solo se rehace cuando ha cambiado de verdad, y nunca dos en la misma imagen. Las hojas se doblan y se alisan una vez y después se colocan y se escalan; así el trabajo baja a la cuarta parte.</p>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <p><b>Los caminos.</b> Lumi y Michi saben rodear cosas: el jardín tiene su propia rejilla de suelo, con los bancales, el espantapájaros, el canasto, la rama, el lapacho, la madriguera y el estanque marcados como «por aquí no». Cada bancal tiene apuntado desde qué lado se riega, y la ronda va en el orden que menos vueltas da.</p>
+  </div>
+ </div>
+</section>
+
+<section id="flores" class="band" aria-labelledby="h-flores">
+ <div class="in">
+  <h2 id="h-flores">Flores con memoria</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Las flores silvestres del jardín no están puestas de adorno. <b>Cada una nació de un rato</b>. Tocas una y te dice de qué fue y qué día: «Una santalucía, de un rato de estudio. El 14 de octubre».</p>
+  </div>
+  <ul class="galeria estrecha">
+    <li><img src="img/jardin-flor-estudio.webp" width="360" height="360" loading="lazy" alt="Flores azules pequeñas, de dos pétalos."><div><h4>Santalucía</h4><p class="gn">De un rato de estudio</p><p class="cu">Azul de cuaderno. Abre por la mañana y a mediodía ya ha cerrado: estudia poco rato, pero todos los días.</p></div></li>
+    <li><img src="img/jardin-flor-charla.webp" width="360" height="360" loading="lazy" alt="Margaritas blancas con el centro amarillo."><div><h4>Margarita</h4><p class="gn">De una charla</p><p class="cu">La de «me quiere, no me quiere». Aquí a todas les salen los pétalos impares: Lumi lo ha comprobado.</p></div></li>
+    <li><img src="img/jardin-flor-juego.webp" width="360" height="360" loading="lazy" alt="Un corro de margaritas amarillas."><div><h4>Margarita amarilla</h4><p class="gn">De una partida</p><p class="cu">Le da lo mismo ganar que perder. Lo que no perdona es que no la inviten.</p></div></li>
+    <li><img src="img/jardin-flor-cocina.webp" width="360" height="360" loading="lazy" alt="Flores naranjas y amarillas entre hojas redondas."><div><h4>Capuchina</h4><p class="gn">De una receta</p><p class="cu">Se come entera, flores incluidas, y pica un poquito. Lumi la mira y duda.</p></div></li>
+    <li><img src="img/jardin-flor-musica.webp" width="360" height="360" loading="lazy" alt="Campanillas violetas de garganta blanca trepando por una caña."><div><h4>Campanilla</h4><p class="gn">De un rato de música</p><p class="cu">Si acercas la oreja, no suena. Pero Michi jura que ha oído una guarania.</p></div></li>
+    <li><img src="img/jardin-flor-mimo.webp" width="360" height="360" loading="lazy" alt="Ramilletes de flores diminutas de color rosa y lila."><div><h4>Verbena</h4><p class="gn">De una caricia</p><p class="cu">Son muchas flores muy pequeñas haciendo como que son una. Con las caricias pasa igual.</p></div></li>
+    <li><img src="img/jardin-flor-lluvia.webp" width="360" height="360" loading="lazy" alt="Azucenas blancas, de pétalos largos y finos."><div><h4>Azucenita de lluvia</h4><p class="gn">De un día gris</p><p class="cu">Se pasa meses sin decir nada y sale de golpe después de un chaparrón. Los días tristes también riegan.</p></div></li>
+    <li><img src="img/jardin-flor-perdon.webp" width="360" height="360" loading="lazy" alt="Una pasionaria, con su corona de hilos violeta y blanca."><div><h4>Mburukuja</h4><p class="gn">De una disculpa</p><p class="cu">La flor más complicada de la isla. Solo nace cuando alguien pide perdón de verdad: por eso hay pocas y por eso se cuidan tanto.</p></div></li>
+  </ul>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <div class="tabla"><table>
+    <thead><tr><th scope="col">Flor</th><th scope="col">Nace una</th><th scope="col">Al día, como mucho</th></tr></thead>
+    <tbody>
+     <tr><td>Santalucía</td><td>Cada 5 preguntas contestadas</td><td class="n">4</td></tr>
+     <tr><td>Margarita</td><td>Cada 6 frases</td><td class="n">3</td></tr>
+     <tr><td>Margarita amarilla</td><td>Cada partida</td><td class="n">3</td></tr>
+     <tr><td>Capuchina</td><td>Cada receta</td><td class="n">3</td></tr>
+     <tr><td>Campanilla</td><td>Cada rato de arpa, o dos de escuchar</td><td class="n">2</td></tr>
+     <tr><td>Verbena</td><td>Cada 2 caricias</td><td class="n">2</td></tr>
+     <tr><td>Azucenita de lluvia</td><td>Cada rato de lluvia, o dos de respirar juntos</td><td class="n">1</td></tr>
+     <tr><td>Mburukuja</td><td>Cada vez que alguien pide perdón</td><td class="n">1</td></tr>
+    </tbody>
+   </table></div>
+   <p>Las de la misma clase crecen juntas, en corro, así que con el tiempo el jardín es un retrato de cómo pasáis los ratos: si estudiáis mucho, delante de la ventana hay un manchón azul. Caben 120. Cuando se llena, el viento se lleva una de la clase que más hay para dejar sitio.</p>
+   <h3>Cuando algo va mal</h3>
+   <p>Si alguien le dice cosas feas a Lumi, asoman <b>zarzas</b>. No estropean nada. Cada disculpa se lleva la mitad y deja además una mburukuja, y si nadie dice nada se secan solas en unos diez días. Si lo que pasa es que hace mucho que no viene nadie, salen dientes de león. Tampoco es un reproche: se van en cuanto volvéis a hacer cosas juntos.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>De cada flor se guardan cinco cosas: su clase, dónde está (dos números), el día y una semilla para dibujarla siempre igual. Lo que se dijo o se estudió <b>no se guarda en ningún sitio</b>.</p>
+   <p>Hay cuatro moldes de cada clase, que se construyen la primera vez que hacen falta y después solo se copian, girados y un poco más grandes o más pequeños. El corro entero va en una sola capa; la recién nacida, en la suya, para que salga de la tierra dando un botecito sin tocar a las demás. Se juntan cuando la pantalla está en negro, en un cambio de sitio.</p>
+  </div>
+ </div>
+</section>
+
+<section id="vecinos" class="band" aria-labelledby="h-vecinos">
+ <div class="in">
+  <h2 id="h-vecinos">Los vecinos</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+   <p>Siete aves, un conejo silvestre, un carpincho y una tortuga. Todos son del Paraguay y ninguno viene a cazar: aquí nadie se come a nadie. Se acercan de paso, de isla en isla, y cada uno tiene su manera de estar. Los datos están comprobados; los cuentos son de Lumi y Michi.</p>
+  </div>
+  <ul class="galeria ancha">
+    <li><img src="img/jardin-mainumby.webp" width="720" height="480" loading="lazy" alt="Un picaflor verde y azul parado en el aire delante de una margarita."><div><h4>Mainumby</h4><p class="gn">El picaflor</p><p>Vuela en todas direcciones, también marcha atrás, y su corazón puede llegar a 1.200 latidos por minuto. En Paraguay viven 17 especies de picaflores.</p><p class="cu">Fue quien trajo en el pico la semilla de calendario. Desde entonces pasa revista a las flores, una por una.</p></div></li>
+    <li><img src="img/jardin-tui.webp" width="720" height="480" loading="lazy" alt="Dos cotorritas verdes de pecho gris, una en cada brazo del espantapájaros."><div><h4>Tu’i karanda’y</h4><p class="gn">La cotorrita</p><p>Es el único loro que construye su nido con ramitas, y lo comparte con las vecinas como si fuera un edificio de pisos.</p><p class="cu">Llegan hablando las dos a la vez. Michi asegura que discuten por quién cuenta mejor el viaje.</p></div></li>
+    <li><img src="img/jardin-tiri.webp" width="720" height="480" loading="lazy" alt="Un cardenal de copete rojo sobre una piedra, entre la hierba."><div><h4>Guyra tiri</h4><p class="gn">El cardenal</p><p>Vive en sabanas y bosques secos, pero también en parques y jardines, cerca de la gente. El penacho lo delata.</p><p class="cu">Se puso colorado el día que Lumi le dijo que cantaba bien. Todavía no se le ha pasado.</p></div></li>
+    <li><img src="img/jardin-pitogue.webp" width="720" height="480" loading="lazy" alt="Un benteveo de pecho amarillo y antifaz negro en la punta de una rama."><div><h4>Pitogue</h4><p class="gn">El benteveo</p><p>Canta su nombre con todas las letras y es buen pescador. Una vieja creencia dice que, si canta cerca de casa, alguien espera un bebé.</p><p class="cu">Siempre parece que va a contar un secreto. Luego grita su nombre y se va.</p></div></li>
+    <li><img src="img/jardin-hornero.webp" width="720" height="480" loading="lazy" alt="Un hornero marrón en el borde de su nido de barro a medio hacer."><div><h4>Ogaraity</h4><p class="gn">El hornero, o alonsito</p><p>La pareja levanta entre los dos un horno de barro: de 9 a 18 días de obra y hasta 2.000 viajes.</p><p class="cu">Miró toda la isla buscando el mejor poste y eligió el sombrero del señor Pirí. Pirí no ha puesto pegas.</p></div></li>
+    <li><img src="img/jardin-tucan.webp" width="720" height="480" loading="lazy" alt="Un tucán con el pico naranja abierto en la rama de delante de la ventana."><div><h4>Tukã guasu</h4><p class="gn">El tucán grande</p><p>Su pico funciona como un radiador: manda más o menos sangre para soltar el calor o guardarlo. Se midió con cámaras térmicas.</p><p class="cu">Cuando se soltaron las islas, a cada uno le tocó cargar con algo. A él le tocaron las cucharas.</p></div></li>
+    <li><img src="img/jardin-campana.webp" width="720" height="480" loading="lazy" alt="Un pájaro campana, blanco y con la garganta verdosa, en la misma rama."><div><h4>Guyra campana</h4><p class="gn">El pájaro campana</p><p>Es el ave nacional del Paraguay desde 2004. Su canto parece un martillazo sobre metal.</p><p class="cu">Cuando las islas eran una sola, daba la hora de clase. Todavía la da, aunque ya nadie se ponga en fila.</p></div></li>
+    <li><img src="img/jardin-tapiti.webp" width="720" height="480" loading="lazy" alt="Un conejo silvestre en la boca de su madriguera, entre raíces, con un farolillo encendido."><div><h4>El tapití</h4><p class="gn">El conejo silvestre</p><p>Es el único conejo nativo del Paraguay. Sale al atardecer y de noche, y casi nunca cava: aprovecha los huecos que encuentra.</p><p class="cu">Cruzó de isla en isla, de nube en nube, siguiendo el olor de las zanahorias.</p></div></li>
+    <li><img src="img/jardin-carpincho.webp" width="720" height="480" loading="lazy" alt="Un carpincho en el estanque, con el agua por las patas."><div><h4>Kapi’yva</h4><p class="gn">El carpincho</p><p>Su nombre en guaraní quiere decir «señor de las hierbas». Come unos tres kilos de pasto al día.</p><p class="cu">Michi lo respeta mucho: es el único que consigue estar más tranquilo que él.</p></div></li>
+    <li><img src="img/jardin-karumbe.webp" width="720" height="480" loading="lazy" alt="Una tortuga de caparazón oscuro con manchas amarillas, andando por la hierba."><div><h4>Karumbe</h4><p class="gn">La tortuga</p><p>Su nombre quiere decir algo así como «lento al moverse».</p><p class="cu">Salió a dar un paseo el día que la isla se soltó del suelo. Va por la mitad.</p></div></li>
+  </ul>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <h3>Sin agobiar</h3>
+   <p>Nadie quiere vivir en una estación de autobuses. Como mucho hay <b>tres aves y un animal</b> a la vez, y entre visita y visita pasa un rato: de 40 a 105 segundos si estás en el jardín, y de 70 a 170 si miras por la ventana. En una prueba larga hubo de media poco más de un vecino a la vez. Con lluvia y de noche, los pájaros no vienen.</p>
+   <div class="tabla"><table>
+    <thead><tr><th scope="col">Quién</th><th scope="col">Qué le anima a venir</th></tr></thead>
+    <tbody>
+     <tr><td>Mainumby</td><td>Que haya flores abiertas. Va de una en una, y de las vuestras también.</td></tr>
+     <tr><td>Tu’i karanda’y</td><td>El choclo maduro y el comedero lleno. Siempre de dos en dos.</td></tr>
+     <tr><td>Guyra tiri</td><td>El comedero.</td></tr>
+     <tr><td>Pitogue</td><td>Que esté el carpincho. Se le sube encima.</td></tr>
+     <tr><td>Ogaraity</td><td>Tener el nido a medias.</td></tr>
+     <tr><td>Tukã guasu</td><td>Los mangos maduros.</td></tr>
+     <tr><td>Guyra campana</td><td>Nada en especial: es raro verlo, y por eso se celebra.</td></tr>
+     <tr><td>El tapití</td><td>Que caiga la tarde y haya algo tierno en la huerta.</td></tr>
+     <tr><td>Kapi’yva</td><td>El estanque.</td></tr>
+     <tr><td>Karumbe</td><td>Ya está aquí. Búscala por la cerca.</td></tr>
+    </tbody>
+   </table></div>
+   <p>Se les puede llamar con «silba». La primera vez que viene alguien, el cuaderno de campo le hace una foto y le abre ficha.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Cada ave tiene unas «papeletas» que dependen de lo que ve: flores, comida, mangos, el carpincho, la hora. Quien ya vino la última vez tiene la quinta parte, y quien todavía no os conoce, casi el doble. Luego se sortea. Una mañana de primavera cualquiera, con ocho flores abiertas, el nido a medias y el comedero vacío:</p>
+   <div class="tabla"><table class="barras">
+    <thead><tr><th scope="col">Quién viene</th><th scope="col">Posibilidad</th><th scope="col"><span class="oc">Comparación</span></th></tr></thead>
+    <tbody>
+     <tr><td>El hornero</td><td class="v">26 %</td><td class="b"><i style="--v:100"></i></td></tr>
+     <tr><td>El picaflor</td><td class="v">21 %</td><td class="b"><i style="--v:83"></i></td></tr>
+     <tr><td>Las cotorritas</td><td class="v">17 %</td><td class="b"><i style="--v:67"></i></td></tr>
+     <tr><td>El benteveo</td><td class="v">15 %</td><td class="b"><i style="--v:58"></i></td></tr>
+     <tr><td>El cardenal</td><td class="v">14 %</td><td class="b"><i style="--v:54"></i></td></tr>
+     <tr><td>El tucán</td><td class="v">5 %</td><td class="b"><i style="--v:21"></i></td></tr>
+     <tr><td>El pájaro campana</td><td class="v">2 %</td><td class="b"><i style="--v:7"></i></td></tr>
+    </tbody>
+   </table></div>
+   <p><b>Las voces</b> también son propias: cada canto es una partitura corta que se sintetiza en el momento, y el pico se abre con cada nota. Se oyen desde donde están.</p>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <p><b>Dónde se posan.</b> Los sitios están medidos sobre la malla de verdad: la cerca, cada brazo de la rama, las piedras del estanque, el comedero, los brazos y el sombrero del señor Pirí. Por eso las patas tocan y nadie flota. Antes de ir, cada ave descarta los sitios ocupados, los que están cerca de Lumi o de Michi y los que no se ven desde donde miras.</p>
+   <p><b>Cómo se comportan.</b> Cada visita es una función generadora de JavaScript: un guion que hace algo, se detiene con <code>yield</code> y sigue en la imagen siguiente. «Llega a la rama, canta, espera, baja al comedero, pica tres veces, se va». Si el jardín no se ve, el guion no avanza y no cuesta nada.</p>
+  </div>
+ </div>
+</section>
+
+<section id="quedan" class="band" aria-labelledby="h-quedan">
+ <div class="in">
+  <h2 id="h-quedan">Los que se quedan</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+<p>Casi todos están de paso. Pero hay quien le coge cariño al sitio.</p>
+  </div>
+  <figure class="foto">
+   <img src="img/jardin-nido.webp" width="1332" height="666" loading="lazy" alt="Seis fotos del nido de barro sobre el sombrero, desde un anillo de barro hasta el horno cerrado con su puerta.">
+   <figcaption>La obra del hornero, día a día. Son seis etapas y solo trabaja si viene ese día. En el campo, la pareja tarda de 9 a 18 días y hace hasta 2.000 viajes con barro en el pico.</figcaption>
+  </figure>
+  <div class="pares">
+  <figure class="foto">
+   <img src="img/jardin-tapiti.webp" width="720" height="480" loading="lazy" alt="Un conejo silvestre en la boca de su madriguera, entre raíces, con un farolillo encendido.">
+   <figcaption><b>El tapití.</b> Al principio mira de reojo y se lleva una hoja o una zanahoria. Si le dejas la cena en la puerta y no lo asustas, coge confianza, y un día aprovecha el hueco que hay entre las raíces del lapacho y se muda. Desde entonces hay farolillo.</figcaption>
+  </figure>
+  <figure class="foto">
+   <img src="img/jardin-michi.webp" width="1120" height="630" loading="lazy" alt="Michi, sentado en el asiento de la ventana, mira muy atento a un cardenal que está fuera, en la rama.">
+   <figcaption><b>Michi.</b> Se sube al asiento de la ventana y les hace «ek, ek, ek». Una pata en el cristal. No pasa de ahí: lo suyo es la observación.</figcaption>
+  </figure>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <div class="cols">
+    <div class="card"><h3>El comedero</h3><p>Está en el alféizar, por fuera: se ve comer a los pájaros desde dentro. Se llena con choclo, frutilla, mango o sandía del canasto.</p></div>
+    <div class="card"><h3>La rama de las visitas</h3><p>Una rama seca del lapacho que Lumi plantó delante de la ventana para que quien venga de paso tenga dónde sentarse.</p></div>
+    <div class="card"><h3>El carpincho</h3><p>Baja de una nube, se mete en el estanque y se queda quieto. Se le puede rascar. El benteveo aprovecha y se le sube al lomo.</p></div>
+    <div class="card"><h3>La tortuga</h3><p>Nueve días para recorrer la cerca y otros nueve para volver. Si preguntas dónde está, Lumi lo sabe.</p></div>
+   </div>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p><b>La tortuga no guarda nada.</b> Su sitio sale de la fecha: con el día y la hora se sabe en qué punto de la cerca está, a 0,92 metros por día. Si la buscas mañana, habrá avanzado lo que toca aunque no hayas abierto la casita.</p>
+   <p><b>La confianza del tapití</b> va de 0 a 1 y empieza en 0,12. Suma 0,08 con una zanahoria y 0,16 con la cena en la puerta; resta 0,12 con un susto. A partir de 0,5, y si ya ha venido alguna vez, se queda a vivir. Cuando roba, el bancal retrocede un poco, pero nunca hasta el principio.</p>
+  </div>
+ </div>
+</section>
+
+<section id="cuerpos" class="band" aria-labelledby="h-cuerpos">
+ <div class="in">
+  <h2 id="h-cuerpos">Un pájaro por dentro</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+<p>Ningún animal es un modelo bajado de internet. Cada uno se fabrica con unas cuantas formas sencillas: huevos y cápsulas que se funden unos con otros como plastilina, y encima, plumas o pelo.</p>
+  </div>
+  <figure class="foto">
+   <img src="img/jardin-cuerpo.webp" width="848" height="420" loading="lazy" alt="Dos imágenes de la misma cotorrita en vuelo: a la izquierda, solo el cuerpo verde y gris; a la derecha, con las alas y la cola de plumas azules y verdes.">
+   <figcaption>La misma cotorrita dos veces. A la izquierda, el cuerpo con su plumón; a la derecha, con las plumas de las alas y la cola, que van sueltas, una a una.</figcaption>
+  </figure>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <ul>
+    <li><b>El cuerpo</b> son huevos y cápsulas fundidos. El color no es una foto pegada: una fórmula dice de qué color es la pluma en cada punto del cuerpo.</li>
+    <li><b>El plumón</b> son varias capas muy finas, una encima de otra, peinadas hacia atrás. Es el mismo truco que el pelo de Michi.</li>
+    <li><b>Las plumas de alas y cola</b> son hojitas de quince puntos. Se abren en abanico para volar y se pliegan contra el costado al posarse, y siempre son las mismas.</li>
+    <li><b>El vuelo</b> cambia con el pájaro: en la casita, el picaflor bate las alas 22 veces por segundo y se queda quieto en el aire; el tucán, menos de cinco, y vuela a ondas.</li>
+   </ul>
+  </div>
+  <figure><div class="scroll"><svg class="dia" viewBox="0 0 900 262" role="img" aria-labelledby="t-seq d-seq">
+     <title id="t-seq">Cómo se fabrica un animal sin parar la casa</title>
+     <desc id="d-seq">La casa pide un cuerpo al criadero, que es otro hilo. Mientras el criadero lo modela, la casa sigue dibujando imágenes. Cuando está listo, el criadero entrega las mallas sin copiarlas y la casa las sube a la tarjeta gráfica. Entonces el animal sale volando desde otra isla.</desc>
+     <defs><marker id="fm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs>
+     <text x="16" y="62" font-size="16" font-weight="700">La casa</text><text x="16" y="82" font-size="13.5" style="fill:var(--soft)">dibuja sin parar</text>
+     <text x="16" y="186" font-size="16" font-weight="700">El criadero</text><text x="16" y="206" font-size="13.5" style="fill:var(--soft)">otro hilo</text>
+     <rect x="152" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="180" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="208" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="236" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="264" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="292" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="320" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="348" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="376" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="404" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="432" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="460" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="488" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="516" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="544" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="572" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="600" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="628" y="50" width="22" height="30" rx="4" fill="var(--sol)"/><rect x="656" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="684" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="712" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="740" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="768" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="796" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="824" y="50" width="22" height="30" rx="4" fill="var(--n2)"/><rect x="852" y="50" width="22" height="30" rx="4" fill="var(--n2)"/>
+     <line x1="150" x2="884" y1="190" y2="190" stroke="var(--line)" stroke-width="2"/>
+     <rect x="262" y="164" width="330" height="52" rx="12" fill="var(--band)" stroke="var(--n3)" stroke-width="2"/><text x="427" y="186" text-anchor="middle" font-size="15" font-weight="700">Funde volúmenes, pone huesos y plumas</text><text x="427" y="206" text-anchor="middle" font-size="13.5">de 20 a 100 ms, según el animal</text>
+     <path d="M232 88 L262 160" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#fm)"/><text x="232" y="132" text-anchor="end" font-size="14">«un tucán»</text>
+     <path d="M592 164 L634 90" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#fm)"/><text x="630" y="136" font-size="14">las mallas, sin copiarlas</text>
+     <text x="517" y="244" text-anchor="middle" font-size="14" style="fill:var(--soft)">Si el navegador no tiene hilos aparte, se hace en la casa, entre dos imágenes.</text>
+     </svg></div>
+   <figcaption>Cada cuadradito es una imagen. La casa nunca espera: pide el cuerpo, sigue dibujando y, cuando llega, lo estrena.</figcaption>
+  </figure>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Lo que lleva cada cuerpo y lo que se tardó en modelarlo en el portátil de pruebas:</p>
+   <div class="tabla"><table class="nume">
+    <thead><tr><th scope="col">Animal</th><th scope="col">Triángulos</th><th scope="col">Huesos</th><th scope="col">En fabricarlo</th></tr></thead>
+    <tbody>
+     <tr><td>Un ave, sin contar las plumas sueltas</td><td>7.200 – 8.600</td><td>7</td><td>18 – 52 ms</td></tr>
+     <tr><td>El tapití</td><td>21.826</td><td>16</td><td>105 ms</td></tr>
+     <tr><td>El carpincho</td><td>18.538</td><td>13</td><td>65 ms</td></tr>
+     <tr><td>La tortuga</td><td>15.090</td><td>6</td><td>56 ms</td></tr>
+    </tbody>
+   </table></div>
+   <p>La tortuga no tiene pelo: cada placa del caparazón es un centro amarillo con anillos alrededor y un surco entre placa y placa.</p>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <p>El hilo aparte es un <code>Worker</code> de módulos que carga <code>bichos.js</code>, el mismo archivo que usa la casa. Las mallas vuelven como objetos <i>transferibles</i>: cambian de dueño en vez de copiarse. Hay tres plazas de ave, una de animal de tierra y otra para la tortuga, que siempre está. Sus huecos en la tarjeta gráfica se reservan desde el principio: una visita nueva ocupa una plaza libre y no se pide memoria a mitad de una imagen.</p>
+   <p>En tarjetas con límites muy bajos no caben los huesos de los animales. Entonces no hay visitas, y todo lo demás del jardín sigue igual.</p>
+  </div>
+ </div>
+</section>
+
+<section id="cielo" class="band" aria-labelledby="h-cielo">
+ <div class="in">
+  <h2 id="h-cielo">Noche y lluvia</h2>
+  <div class="pares">
+  <figure class="foto">
+   <img src="img/jardin-noche.webp" width="1120" height="630" loading="lazy" alt="El jardín de noche: la casa con la luz encendida, la huerta en penumbra y un farolillo entre las raíces del lapacho.">
+   <figcaption>De noche se van los pájaros y es la hora del tapití. El farolillo es suyo.</figcaption>
+  </figure>
+  <figure class="foto">
+   <img src="img/jardin-lluvia.webp" width="1120" height="630" loading="lazy" alt="El jardín bajo la lluvia, con el cielo gris y gotas finas cayendo sobre los bancales.">
+   <figcaption>Cuando llueve, la tierra se empapa sola y nadie tiene que regar. Los pájaros se esconden.</figcaption>
+  </figure>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+<p>El tiempo y la hora son los de siempre en la casita (<a href="wiki-hipergraficos.html#cielo">cómo se hacen</a>); el jardín solo escucha. Cada dos minutos y medio de lluvia cuentan como un rato juntos y pueden dejar una azucenita. Respirar o estirar con Lumi cuenta la mitad: al jardín le parecen lo mismo.</p>
+  </div>
+ </div>
+</section>
+
+<section id="decir" class="band" aria-labelledby="h-decir">
+ <div class="in">
+  <h2 id="h-decir">Qué se le puede decir</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+<p>Hablando o escribiendo, y sin decirlo exactamente así:</p>
+   <div class="tabla"><table>
+    <thead><tr><th scope="col">Para…</th><th scope="col">Por ejemplo</th></tr></thead>
+    <tbody>
+     <tr><td>La huerta</td><td>«riega la huerta» · «quita los yuyos» · «siembra tomate» · «cosecha» · «coge un mango» · «¿cómo va la huerta?»</td></tr>
+     <tr><td>Las estaciones</td><td>«pon primavera» · «estación real» · «estación del Paraguay» · «siempre en flor» · «el año entero»</td></tr>
+     <tr><td>Los vecinos</td><td>«silba» · «llama a los pájaros» · «llena el comedero» · «dale una zanahoria al tapití» · «rasca al carpincho» · «¿dónde está la tortuga?» · «qué animales han venido»</td></tr>
+     <tr><td>Los papeles</td><td>«abre el jardín dinámico» · «abre el cuaderno de campo»</td></tr>
+    </tbody>
+   </table></div>
+   <p>También valen otras palabras: calabaza por andai, fresa por frutilla, yuca por mandioca, maíz por choclo, judías por poroto y estevia por ka’a he’ẽ. Y todo tiene botón: se llega con el teclado y lo lee un lector de pantalla.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+<p>El jardín escucha primero y solo se queda con lo que es suyo. «Silba» llama a los pájaros; «¿por qué silba el viento?» sigue su camino hasta Lumi, igual que «cuéntame un cuento de un tapití». Preguntar no es ordenar, y hay pruebas automáticas con frases de las dos clases.</p>
+  </div>
+ </div>
+</section>
+
+<section id="coste" class="band" aria-labelledby="h-coste">
+ <div class="in">
+  <h2 id="h-coste">Lo que cuesta</h2>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <p>Un jardín así no puede costar la fluidez. Medido en un portátil <b>sin tarjeta gráfica aparte</b> (Core Ultra 5 125U, 16 GB), enchufado, en calidad media y con la página a 1280×720:</p>
+   <div class="tabla"><table class="nume">
+    <thead><tr><th scope="col">Mirando</th><th scope="col">Imágenes por segundo</th><th scope="col">Tarjeta, por imagen</th></tr></thead>
+    <tbody>
+     <tr><td>La casa</td><td>59,9</td><td>12,8 ms</td></tr>
+     <tr><td>El jardín</td><td>59,9</td><td>12,7 ms</td></tr>
+     <tr><td>La ventana</td><td>59,8</td><td>11,8 ms</td></tr>
+     <tr><td>La cocina</td><td>60</td><td>12,3 ms</td></tr>
+     <tr><td>La huerta, en primavera y con visita</td><td>60</td><td>12,2 ms</td></tr>
+    </tbody>
+   </table></div>
+   <p>Con batería, la gráfica de este portátil baja de velocidad por su cuenta, entre dos y cuatro veces, y la casita se adapta bajando la resolución de dentro.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Para saber si el jardín frenaba, se compararon las dos versiones a plena carga, sin esperar a la pantalla, una detrás de otra y varias veces. Se queda la mejor pasada de cada una, porque el ruido del ordenador solo suma:</p>
+   <div class="tabla"><table class="nume">
+    <thead><tr><th scope="col">Una imagen completa</th><th scope="col">Antes del jardín</th><th scope="col">Con el jardín</th></tr></thead>
+    <tbody>
+     <tr><td>La casa</td><td>17,6 ms</td><td>17,5 ms</td></tr>
+     <tr><td>El jardín</td><td>18,0 ms</td><td>19,7 ms</td></tr>
+     <tr><td>La ventana</td><td>18,2 ms</td><td>17,4 ms</td></tr>
+     <tr><td>La cocina</td><td>18,2 ms</td><td>16,9 ms</td></tr>
+    </tbody>
+   </table></div>
+   <p>Fuera cuesta algo más y dentro sale igual. Y eso que la isla ha pasado de 676.409 triángulos a cerca de un millón (986.115 en la medida de arriba; cambia con la estación y con lo que haya crecido).</p>
+   <h3>Qué lo hace posible</h3>
+   <ul>
+    <li><b>Lo que no se ve no se mueve.</b> Si estás en la cocina, ni los pájaros ni la huerta gastan nada.</li>
+    <li><b>De lejos, menos detalle.</b> Vista desde el aire, la isla entera baja de 1.052.989 a 596.229 triángulos.</li>
+    <li><b>Repartir.</b> Cambiar de mes, levantar un bancal o juntar las flores se hace a trocitos, o cuando la pantalla está en negro.</li>
+    <li><b>Un hilo aparte</b> para los cuerpos de los animales.</li>
+    <li><b>Un tope para todo:</b> 120 flores, 26 dientes de león, tres aves y un animal.</li>
+   </ul>
+  </div>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+<p>Tres visitas a la vez cuestan 0,66 ms de procesador por imagen. Si algo del jardín falla, falla solo: cada enganche con el resto de la casa va dentro de su propio <code>try</code>, se apunta el error en la consola y Lumi sigue con lo suyo. Una prueba comprueba que esa red está puesta.</p>
+  </div>
+ </div>
+</section>
+
+<section id="privacidad" class="band" aria-labelledby="h-privacidad">
+ <div class="in">
+  <h2 id="h-privacidad">Qué se guarda</h2>
+  <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
+<p>El jardín se acuerda de vosotros sin saber nada de vosotros. Todo se queda <b>en este navegador</b>: no viaja al servidor, ni a internet, ni a otro ordenador.</p>
+  </div>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <div class="tabla"><table>
+    <thead><tr><th scope="col">Se guarda</th><th scope="col">No se guarda</th></tr></thead>
+    <tbody>
+     <tr><td>De cada flor: su clase, su sitio y el día</td><td>Qué se dijo, qué se estudió ni quién</td></tr>
+     <tr><td>De cada bancal: qué hay, cuánto ha crecido, su agua y sus yuyos</td><td>—</td></tr>
+     <tr><td>Del ánimo: un número entre −1 y 1, siempre el último</td><td>La cara, ni un historial de emociones</td></tr>
+     <tr><td>De los vecinos: cuántas visitas, el primer día y una foto hecha por el propio programa</td><td>Ninguna imagen de la cámara</td></tr>
+     <tr><td>Un diario de 24 líneas («Se quitaron los yuyos de 3 bancales»)</td><td>Lo que pasó antes: las líneas viejas se borran</td></tr>
+    </tbody>
+   </table></div>
+   <p>Para borrarlo todo basta con borrar los datos del sitio en el navegador. En un ordenador compartido, el jardín es de ese navegador, no de cada persona.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+<p>Son dos cajones de <code>localStorage</code>: <code>lumi.jardin</code> (todo lo anterior) y <code>lumi.campo</code> (las fotos del cuaderno, pequeñas y comprimidas). Si el navegador no deja guardar, el jardín funciona igual y empieza de nuevo la próxima vez.</p>
+  </div>
+ </div>
+</section>
+
+<section id="ampliar" class="band" aria-labelledby="h-ampliar">
+ <div class="in">
+  <h2 id="h-ampliar">Cómo ampliarlo</h2>
+  <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
+   <h3>Un cultivo nuevo</h3>
+   <ol class="steps">
+    <li><div><b>Una línea en <code>CULTIVOS</code></b> (<code>huerta.js</code>): nombre, nombre en guaraní, icono, meses de siembra, días, cuántos da y hasta dónde rebrota.</div></li>
+    <li><div><b>Una función que lo dibuje.</b> Recibe <code>K.g</code>, de 0 a 1, y coloca hojas, flores y frutos con las herramientas que ya usan los demás.</div></li>
+    <li><div><b>Cómo se le llama</b>, en la lista de palabras de <code>jardin.js</code>, y en qué recetas entra.</div></li>
+   </ol>
+<pre><code>// así es la lechuga, entera
+lechuga: { n: 'Lechuga', ic: '🥬', siembra: [3, 4, 5, 6, 7, 8, 9], dias: 3, da: 5, t: 'La más rápida del bancal…' }</code></pre>
+   <h3>Un vecino nuevo</h3>
+   <ol class="steps">
+    <li><div><b>Su cuerpo</b>, en <code>bichos.js</code>. Si es un ave basta con sus medidas (cuerpo, alas, cola, pico, aleteos por segundo) y una función que diga de qué color es cada punto.</div></li>
+    <li><div><b>Su ficha</b>, en <code>VECINOS</code> (<code>fauna.js</code>): nombre, pista, un dato con fuente y su cuento.</div></li>
+    <li><div><b>Sus ganas de venir</b> y su guion: qué hace desde que llega hasta que se va.</div></li>
+   </ol>
+   <p>La prueba <code>test_jardin_066.py</code> avisa si falta algo: que tenga dato y cuento, que no sea un cazador y que se fabrique en el hilo aparte.</p>
+  </div>
+ </div>
+</section>
+
+<section id="errores" class="band" aria-labelledby="h-errores">
+ <div class="in">
+  <h2 id="h-errores">Pruebas, y lo que salió mal</h2>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+<p>32 pruebas automáticas vigilan lo que no se debe romper: que las estaciones sean las del sur, que cada árbol haga lo suyo en su mes, que nada se muera ni castigue, que las flores no guarden palabras, que las órdenes entren y las preguntas no, y que un fallo del jardín no tumbe la casa. Lo que se ve se comprobó mirándolo: los doce meses, los once cultivos, los diez vecinos, la noche y la lluvia, en ordenador y en móvil.</p>
+  </div>
+  <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
+   <p>Los errores que más enseñaron:</p>
+   <div class="tabla"><table>
+    <thead><tr><th scope="col">Qué pasó</th><th scope="col">Por qué</th><th scope="col">Qué se hizo</th></tr></thead>
+    <tbody>
+     <tr><td>El lapacho amarillo salía marrón</td><td>Un amarillo a la sombra ya no parece amarillo, y las hojas llevaban la sombra pintada</td><td>Se le quita la mitad de la sombra pintada, y vuelve a ser amarillo</td></tr>
+     <tr><td>Lumi cruzaba la huerta por encima para ir al estanque</td><td>Los caminos solo conocían los muebles de dentro</td><td>Una rejilla de suelo para fuera, con todo lo que hay que rodear. Apareció al hacer las fotos de esta página</td></tr>
+     <tr><td>Regaba el último bancal desde dos metros</td><td>Lo hacía todo desde el mismo sitio</td><td>Una ronda: se acerca a cada bancal por su lado</td></tr>
+     <tr><td>El agua de la regadera no se veía de día</td><td>Las gotas brillaban igual que a la luz de la luna</td><td>Brillan según la hora</td></tr>
+     <tr><td>La cámara se quedaba dentro, mirando la pared, al tocar algo del jardín desde la ventana</td><td>No sabía que esa cosa estaba fuera</td><td>Sale con un fundido y vuelve a donde estaba</td></tr>
+     <tr><td>Michi atravesaba a Lumi en el asiento de la ventana</td><td>Los dos querían el mismo cojín</td><td>Cada uno tiene su lado</td></tr>
+     <tr><td>En las primeras fotos, junio tenía el chivato pelado</td><td>La foto se hizo con el cambio de mes a medias</td><td>Se repitieron las doce esperando a que terminara</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+ </div>
+</section>
+
+<section id="limites" class="band" aria-labelledby="h-limites">
+ <div class="in">
+  <h2 id="h-limites">Límites</h2>
+  <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
+   <ul>
+    <li><b>Es un jardín contado, no un simulador.</b> Los tiempos están encogidos para que en una semana pase algo. Los meses de siembra, las flores de los árboles y los datos de los animales sí están contrastados.</li>
+    <li><b>Aproximado:</b> los meses del chivato y los de los yuyos. Y las flores silvestres están elegidas por bonitas y por su cuento, no por un inventario botánico.</li>
+    <li><b>El reloj del ordenador manda.</b> Si se adelanta la fecha, el jardín crece de golpe (como mucho, 21 días).</li>
+    <li><b>Cada navegador tiene su jardín.</b> No se pasa de un ordenador a otro.</li>
+    <li><b>Las voces de los pájaros son un parecido</b>, no una grabación.</li>
+    <li><b>Hace falta el modo hipergráficos.</b> En la web de siempre no hay jardín, y para la clase no hace falta.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section id="fuentes" class="band" aria-labelledby="h-fuentes">
+ <div class="in">
+  <h2 id="h-fuentes">Fuentes</h2>
+  <h3>Árboles</h3>
+  <ul>
+   <li><a href="https://www.ultimahora.com/tajy-el-arbol-nacional-que-tine-de-rosa-el-paisaje">El lapacho, árbol nacional: cuándo florece y cuánto dura</a>. Última Hora.</li>
+   <li><a href="https://www.abc.com.py/viajes/2026/08/06/turismo-interno-conoce-la-avenida-tenida-por-flores-amarillas-que-cautivan-miradas-en-natalio/">La avenida de los lapachos amarillos de Natalio</a>. ABC Color.</li>
+   <li><a href="https://www.abc.com.py/edicion-impresa/locales/preludio-de-primavera-1740181.html">«Tajy sa’yju», el lapacho amarillo</a>. ABC Color.</li>
+   <li><a href="https://www.asuncion.gov.py/wp-content/uploads/2023/09/CHIVATO.pdf">Ficha del chivato</a>. Municipalidad de Asunción.</li>
+   <li><a href="https://www.abc.com.py/edicion-impresa/suplementos/gastronomia/temporada-de-mangos-1775148.html">Temporada de mangos</a>. ABC Color.</li>
+  </ul>
+  <h3>Huerta</h3>
+  <ul>
+   <li><a href="https://www.undp.org/sites/g/files/zskgke326/files/migration/py/UNDP-PY--Guia-ilustrada-de-produccion-horticola.pdf">Guía ilustrada de producción hortícola (calendario de siembra, pág. 12)</a>. WCS y PNUD Paraguay.</li>
+   <li><a href="https://www.lanacion.com.py/negocios/2025/03/29/productores-de-frutilla-inician-siembra-temprana-en-aregua/">Siembra de la frutilla en Areguá</a>. La Nación.</li>
+   <li><a href="https://www.abc.com.py/economia/2025/06/17/piden-el-apoyo-del-mag-para-impulsar-el-cultivo-de-kaa-hee/">Siembra del ka’a he’ẽ</a>. ABC Color.</li>
+   <li><a href="https://www.dinapi.gov.py/portal/v3/assets/biblioteca/documentos/Decreto-N-8392-2006.pdf">El ka’a he’ẽ, especie nativa (Decreto 8392/2006)</a>. DINAPI.</li>
+   <li><a href="https://www.lanacion.com.py/negocios/2026/06/14/mandioca-registra-mejora-en-produccion-y-calidad-gracias-a-condiciones-climaticas-favorables/">Siembra de la mandioca</a>. La Nación.</li>
+  </ul>
+  <h3>Aves</h3>
+  <ul>
+   <li><a href="https://www.abc.com.py/edicion-impresa/suplementos/abc-revista/2022/03/13/del-pitogue-alonsito-y-otras-aves-de-asuncion/">Pitogue, alonsito y otras aves de Asunción</a>. ABC Color.</li>
+   <li><a href="https://www.abc.com.py/edicion-impresa/suplementos/casa-y-jardin/aves-diminutas-con-brillo-1791548.html">Los picaflores: vuelo, corazón y especies</a>. ABC Color.</li>
+   <li><a href="https://buenosaires.gob.ar/educacion/escuelas-verdes/cotorra">La cotorra y su nido compartido</a>. Escuelas Verdes, Buenos Aires.</li>
+   <li><a href="https://ecoregistros.org/sheet/Paroaria-coronata&amp;idlugar=1304">El cardenal</a>. EcoRegistros.</li>
+   <li><a href="https://www.abc.com.py/ciencia/2022/10/13/tuka-guasu/">Tukã guasu</a>. ABC Color.</li>
+   <li><a href="https://ui.adsabs.harvard.edu/abs/2009Sci...325..468T/abstract">El pico del tucán como radiador</a>. Science, 2009.</li>
+   <li><a href="https://academic.oup.com/condor/article/114/3/564/5152818">El hornero: cómo se reparte la obra</a>. The Condor.</li>
+   <li><a href="https://www.infocampo.com.ar/hornero-por-que-es-el-ave-nacional-de-argentina/">El hornero: días y viajes</a>. Infocampo.</li>
+   <li><a href="https://www.bacn.gov.py/leyes-paraguayas/197">El pájaro campana, ave nacional (Ley 2511/2004)</a>. Biblioteca del Congreso.</li>
+   <li><a href="https://billiken.lat/naturaleza/cual-es-el-animal-nacional-de-paraguay/">Cómo suena el pájaro campana</a>. Billiken.</li>
+  </ul>
+  <h3>Los de tierra</h3>
+  <ul>
+   <li><a href="https://animaldiversity.org/accounts/Sylvilagus_brasiliensis">El tapití: cuándo sale</a>. Animal Diversity Web.</li>
+   <li><a href="http://zmmu.msu.ru/rjt/articles/ther24_1_37-48.pdf">El único conejo nativo</a>. Russian Journal of Theriology.</li>
+   <li><a href="https://infonegocios.com.py/infosustentabilidad/el-carpincho-es-un-regulador-esencial-de-los-humedales-su-principal-amenaza-la-caza-furtiva">El carpincho y las hierbas</a>. InfoNegocios.</li>
+   <li><a href="https://en.wikipedia.org/wiki/Red-footed_tortoise">Karumbe, la tortuga de patas rojas</a>. Wikipedia.</li>
+  </ul>
+ </div>
+</section>
+
+<section id="glosario" class="band" aria-labelledby="h-glo">
+ <div class="in">
+  <h2 id="h-glo">Glosario</h2>
+  <dl class="glos">
+   <dt>Andai</dt><dd>Calabaza.</dd>
+   <dt>Bancal</dt><dd>Cajón de tierra donde se siembra.</dd>
+   <dt>Choclo</dt><dd>Maíz tierno. En guaraní, <i lang="gn">avati</i>.</dd>
+   <dt>Frutilla</dt><dd>Fresa.</dd>
+   <dt>Ka’a he’ẽ</dt><dd>«Hierba dulce» en guaraní. Es la estevia.</dd>
+   <dt>Mburukuja</dt><dd>Pasionaria; también su fruto.</dd>
+   <dt>Poroto</dt><dd>Judía, alubia. En guaraní, <i lang="gn">kumanda</i>.</dd>
+   <dt>Tajy</dt><dd>Lapacho. Es el árbol nacional del Paraguay.</dd>
+   <dt>Tereré</dt><dd>Infusión fría de yerba mate, con hierbas machacadas.</dd>
+   <dt>Yuyos</dt><dd>Hierbas. Las que se siembran para el tereré y también las que salen solas donde no toca.</dd>
+   <dt>Vértice</dt><dd>Una esquina de un triángulo. Todo lo que se ve en 3D son triángulos.</dd>
+   <dt>Malla</dt><dd>El conjunto de triángulos de una cosa.</dd>
+   <dt>Hilo aparte</dt><dd>Un segundo trabajador dentro del navegador, para que una cuenta larga no pare la pantalla.</dd>
+  </dl>
+  <div class="sig">
+   <a class="boton sec" href="wiki-hipergraficos.html">← Hipergráficos, diseccionados</a>
+   <a class="boton" href="wiki.html">Volver a la wiki técnica →</a>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer class="band">
+ <div class="in">
+  <p>Aula Inclusiva PRO · Diseño de Sistemas Interactivos · Curso 2026-27 · <a href="https://github.com/ferpotenUCLM/aula_interactiva/tree/main/app/mundo_static">El código de la casita en GitHub</a>. Las medidas son de un portátil con Core Ultra 5 125U y 16 GB, sin tarjeta gráfica aparte.</p>
+ </div>
+</footer>
+<script src="wikis.js"></script>
+</body>
+</html>

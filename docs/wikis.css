@@ -1,4 +1,4 @@
-/* Estilo común de las wikis a fondo (diarización, Lumi, Michi, la web e hipergráficos). Mismos colores y letra que wiki.html. */
+/* Estilo común de las wikis a fondo (diarización, Lumi, Michi, la web, hipergráficos y el jardín). Mismos colores y letra que wiki.html. */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#12142e);--ink:light-dark(#1b1d33,#eceefc);--soft:light-dark(#4d5170,#b9bde0);
 --band:light-dark(#eef0fb,#1b1e42);--line:light-dark(#c9cdee,#3a3f7a);
@@ -141,6 +141,41 @@ table.barras td.b{width:38%;min-width:110px}
 table.barras td.b i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--indigo);width:calc(var(--v)*1%);min-width:2px}
 .foto{margin:18px 0}
 .pares{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;align-items:start}
+
+/* Jardín dinámico: galerías, calendario de siembra y el año en una gráfica */
+:root{--g-hoja:light-dark(#246029,#46b950);--g-flor:light-dark(#d926a3,#df49b2);--g-fruto:light-dark(#bb7b1b,#986416)}
+.tabla{position:relative}
+span.formula{white-space:normal}
+span.formula,:not(pre)>code{overflow-wrap:anywhere}
+.oc{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px;list-style:none;padding:0;margin:18px 0}
+.galeria.estrecha{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+.galeria.ancha{grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
+.galeria li{max-width:none;background:var(--band);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+section:nth-of-type(even) .galeria li{background:var(--bg)}
+.galeria img{display:block;width:100%;height:auto;background:var(--noche)}
+.galeria li>div{padding:12px 16px 16px}
+.galeria h4{margin:0;font-size:19px}
+.galeria p{margin:.45em 0 0;font-size:16px}
+.galeria .gn{margin-top:2px;color:var(--soft);font-size:15px}
+.galeria .cu{color:var(--soft);font-style:italic}
+td.n,table.nume td+td,table.nume th+th{text-align:right;font-variant-numeric:tabular-nums}
+table.nume td+td{white-space:nowrap}
+table.nume th[colspan]{text-align:center}
+table.barras td:first-child{min-width:9.5em}
+table.siembra th,table.siembra td{padding:7px 5px;text-align:center}
+table.siembra th:first-child,table.siembra td:last-child{text-align:left}
+table.siembra tbody th{color:var(--ink);white-space:nowrap}
+table.siembra abbr{text-decoration:none}
+table.siembra td.m{width:5%;min-width:26px;padding-inline:1px}
+table.siembra td.m i{display:block;height:18px;border-radius:4px;background:var(--n1)}
+.anual .leyenda{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 10px;font-size:15px}
+.anual .leyenda span{display:inline-flex;align-items:center;gap:8px}
+.anual .leyenda i{width:22px;height:4px;border-radius:2px;background:var(--c)}
+.anual .lee{min-height:3.4em;margin:10px 0 0;font-size:16px;max-width:none}
+.anual .lee:empty{display:none}
+.anual svg.dia{cursor:crosshair}
+@media(forced-colors:active){table.siembra td.m i,table.barras td.b i,.anual .leyenda i{background:CanvasText;forced-color-adjust:none}}
 
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @media print{.barra,.skip{display:none}.nivel{break-inside:avoid}body.hasta-1 .n2,body.hasta-1 .n3,body.hasta-1 .n4,body.hasta-2 .n3,body.hasta-2 .n4,body.hasta-3 .n4{display:block}}

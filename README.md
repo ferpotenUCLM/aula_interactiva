@@ -25,12 +25,13 @@ Hecha con Python (FastAPI) en el servidor y HTML, CSS y JavaScript sin framework
 
 ▶️ **[Ver el vídeo de demostración](ENLACE_AL_VIDEO)**
 
-📘 **[Wiki técnica](docs/wiki/README.md)**: 15 páginas con diagramas que se leen aquí mismo en GitHub (arquitectura, flujo de
-la clase, respaldo sin internet, módulos, seguridad, rendimiento, accesibilidad, despliegue y la casita en 3D). Versión visual en una sola página: [`docs/wiki.html`](docs/wiki.html).
+📘 **[Wiki técnica](docs/wiki/README.md)**: 16 páginas con diagramas que se leen aquí mismo en GitHub (arquitectura, flujo de
+la clase, respaldo sin internet, módulos, seguridad, rendimiento, accesibilidad, despliegue, la casita en 3D y su jardín). Versión visual en una sola página: [`docs/wiki.html`](docs/wiki.html).
 
-🔎 **Cinco wikis a fondo**, de «desde cero» a «las tripas»: [diarización](https://ferpotenuclm.github.io/aula_interactiva/wiki-diarizacion.html) ·
+🔎 **Seis wikis a fondo**, de «desde cero» a «las tripas»: [diarización](https://ferpotenuclm.github.io/aula_interactiva/wiki-diarizacion.html) ·
 [Lumi](https://ferpotenuclm.github.io/aula_interactiva/wiki-lumi.html) · [Michi](https://ferpotenuclm.github.io/aula_interactiva/wiki-michi.html) ·
-[la web](https://ferpotenuclm.github.io/aula_interactiva/wiki-web.html) · [hipergráficos](https://ferpotenuclm.github.io/aula_interactiva/wiki-hipergraficos.html).
+[la web](https://ferpotenuclm.github.io/aula_interactiva/wiki-web.html) · [hipergráficos](https://ferpotenuclm.github.io/aula_interactiva/wiki-hipergraficos.html) ·
+[jardín dinámico](https://ferpotenuclm.github.io/aula_interactiva/wiki-jardin.html).
 
 ## Qué hace
 
@@ -44,7 +45,8 @@ la clase, respaldo sin internet, módulos, seguridad, rendimiento, accesibilidad
 - **Cuatro puertas** (`/lanzador`): la web de siempre, el modo fácil, los hipergráficos o el panel de control. En Windows, con doble clic en
   `scripts\abrir_lumi.cmd`.
 - **La casita en 3D** (`/mundo`): la misma Lumi y el mismo Michi en una habitación con luz de verdad y aspecto de cuadro. Las cosas se tocan,
-  se lanzan y contestan; hay nueve recetas paso a paso, diez juegos con su historia, jardín, tormentas, cuentos y más de 40 sucesos animados.
+  se lanzan y contestan; hay nueve recetas paso a paso, diez juegos con su historia, tormentas, cuentos y más de 40 sucesos animados. El
+  [jardín](docs/wiki/16-jardin-dinamico.md) cambia con el mes de verdad, crece con lo que hacéis y recibe a diez animales del Paraguay.
   Motor propio en WebGL2, sin librerías ni nada descargado. Entre 33 y 60 imágenes por segundo en un portátil sin tarjeta gráfica.
 - **Panel de control** (`/panel`): cámara, ojos, semblante, gráficos, letra y voz en un solo sitio, también hablando.
 - **Que Lumi note si algo no cuadra** (`/semblante`): si quieres, y solo si quieres, lee tu cara y ofrece otra explicación o un descanso. Pregunta,
@@ -209,7 +211,7 @@ botones para acelerar el tiempo o lanzar eventos.
 python -m pytest tests -q
 ```
 
-540 pruebas automáticas: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales, avatar, mirada, casita en 3D y la vida de Lumi.
+572 pruebas automáticas: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales, avatar, mirada, casita en 3D, jardín y la vida de Lumi.
 
 ## Estructura
 

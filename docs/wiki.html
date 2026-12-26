@@ -92,9 +92,9 @@ footer a{color:#fff}
       <p class="lead">Una aplicación web que escucha la clase, lee la pizarra y reconoce quién habla, y lo convierte en subtítulos, resúmenes adaptados y material de estudio. La nube es lo primero; el ordenador del profesor es el respaldo cuando la nube falla.</p>
       <div class="nums" aria-label="El proyecto en cifras">
         <div><b>56</b><span>módulos Python</span></div>
-        <div><b>131</b><span>scripts del navegador</span></div>
+        <div><b>142</b><span>scripts del navegador</span></div>
         <div><b>257</b><span>rutas HTTP</span></div>
-        <div><b>540</b><span>pruebas automáticas</span></div>
+        <div><b>572</b><span>pruebas automáticas</span></div>
       </div>
     </div>
     <figure style="margin:0">
@@ -151,6 +151,7 @@ footer a{color:#fff}
     <li><a href="wiki-michi.html">Wiki: Michi</a></li>
     <li><a href="wiki-web.html">Wiki: la web</a></li>
     <li><a href="wiki-hipergraficos.html">Wiki: hipergráficos</a></li>
+    <li><a href="wiki-jardin.html">Wiki: jardín dinámico</a></li>
   </ul>
 </nav>
 
@@ -202,7 +203,7 @@ footer a{color:#fff}
    <figcaption>Las flechas continuas son el camino normal; las discontinuas, el respaldo. El servidor es el único que habla con la nube: el navegador nunca ve la clave de Groq.</figcaption>
   </figure>
   <div class="cols">
-   <div class="card"><h3>Sin frameworks en el navegador</h3><p>131 scripts en JavaScript «vanilla». Los del panel se agrupan al servir en un único paquete comprimido (<code>/paquete.js</code>); los del laboratorio y los de la casita en 3D se piden solo al entrar. Si el paquete fallara, se cargan sueltos.</p></div>
+   <div class="card"><h3>Sin frameworks en el navegador</h3><p>142 scripts en JavaScript «vanilla». Los del panel se agrupan al servir en un único paquete comprimido (<code>/paquete.js</code>); los del laboratorio y los de la casita en 3D se piden solo al entrar. Si el paquete fallara, se cargan sueltos.</p></div>
    <div class="card"><h3>Un servidor modular</h3><p>Un router padre <code>/assistant</code> con 34 subgrupos (<code>APIRouter</code>) y un router para cada página sobre una app FastAPI. Cada parte tiene su módulo y su carpeta de estáticos <code>app/*_static/</code>.</p></div>
    <div class="card"><h3>Datos solo en local</h3><p>Clases, voces, memorias, cachés y modelos en <code>aula_data/</code> (JSON, SQLite y ficheros). Nunca se sube al repositorio.</p></div>
   </div>
@@ -352,12 +353,13 @@ footer a{color:#fff}
   <div class="cols">
    <div class="card"><h3>Motor propio</h3><p>WebGL2 sin librerías y sin nada descargado: formas, texturas y cuerpos salen de cuentas al entrar. Sombras, luz que rebota, rayos de sol y pinceladas.</p></div>
    <div class="card"><h3>Se adapta sola</h3><p>Mide lo que tarda la gráfica y ajusta la calidad. En un portátil sin tarjeta aparte: 60 imágenes por segundo, y 33 con la batería casi agotada y el ahorro de Windows.</p></div>
-   <div class="card"><h3>Vida, no decorado</h3><p>Nueve recetas paso a paso, diez juegos con su historia, más de 40 sucesos animados, jardín, tormentas y cuentos. Todo tiene también botón y tecla.</p></div>
+   <div class="card"><h3>Vida, no decorado</h3><p>Nueve recetas paso a paso, diez juegos con su historia, más de 40 sucesos animados, tormentas y cuentos. Todo tiene también botón y tecla.</p></div>
+   <div class="card"><h3>Jardín dinámico</h3><p>Cambia con el mes de verdad, crece con lo que hacéis juntos y recibe visitas de animales del Paraguay. No se muere nada. <a href="wiki-jardin.html">Entrar</a>.</p></div>
    <div class="card"><h3>Panel de control</h3><p>Cámara, ojos, semblante, gráficos, letra y voz en un solo sitio (<code>/panel</code>), también hablando.</p></div>
    <div class="card"><h3>Mirada fina</h3><p>Señalar con los ojos con el borde del iris, la postura de la cabeza y la luz del momento. Con una persona simulada, de 1 a 2 cm de error con luz normal.</p></div>
    <div class="card"><h3>Semblante, con permiso</h3><p>Lumi nota si algo no cuadra o si alguien está cansado, y pregunta. Apagado de fábrica; no guarda imágenes; en centros educativos de la Unión Europea no interpreta nada.</p></div>
   </div>
-  <p class="note">El motor, pieza a pieza: <a href="wiki-hipergraficos.html">Hipergráficos, diseccionados</a>. Las páginas de uso: <a href="https://github.com/ferpotenUCLM/aula_interactiva/blob/main/docs/wiki/13-casita-3d.md">La casita en 3D</a> y <a href="https://github.com/ferpotenUCLM/aula_interactiva/blob/main/docs/wiki/14-panel-y-semblante.md">Panel, mirada fina y semblante</a>.</p>
+  <p class="note">El motor, pieza a pieza: <a href="wiki-hipergraficos.html">Hipergráficos, diseccionados</a>. El jardín: <a href="wiki-jardin.html">Jardín dinámico</a>. Las páginas de uso: <a href="https://github.com/ferpotenUCLM/aula_interactiva/blob/main/docs/wiki/13-casita-3d.md">La casita en 3D</a> y <a href="https://github.com/ferpotenUCLM/aula_interactiva/blob/main/docs/wiki/14-panel-y-semblante.md">Panel, mirada fina y semblante</a>.</p>
  </div>
 </section>
 
@@ -442,7 +444,7 @@ footer a{color:#fff}
 <section id="pruebas" class="band" aria-labelledby="h-pru">
  <div class="in">
   <h2 id="h-pru">Pruebas y calidad</h2>
-  <p>540 pruebas con pytest: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales, rendimiento, laboratorio, avatar, mirada, casita en 3D y la vida de Lumi (con simulaciones de varios días que comparan el comportamiento con y sin el paquete de scripts). En una copia limpia del repositorio, sin datos ni clave, se saltan las que necesitan modelos descargados.</p>
+  <p>572 pruebas con pytest: servidor, seguridad, accesibilidad, voz, cupo, cerebros locales, rendimiento, laboratorio, avatar, mirada, casita en 3D, jardín y la vida de Lumi (con simulaciones de varios días que comparan el comportamiento con y sin el paquete de scripts). En una copia limpia del repositorio, sin datos ni clave, se saltan las que necesitan modelos descargados.</p>
   <pre><code>python -m pytest tests -q</code></pre>
  </div>
 </section>

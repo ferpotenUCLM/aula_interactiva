@@ -14,16 +14,16 @@
 
 <header class="hero band">
  <div class="in">
-  <p class="migas"><a href="index.html">Aula Inclusiva PRO</a> · <a href="wiki.html">Wiki técnica</a> · <a href="wiki-web.html">La web</a> · Hipergráficos</p>
+  <p class="migas"><a href="index.html">Aula Inclusiva PRO</a> · <a href="wiki.html">Wiki técnica</a> · <a href="wiki-web.html">La web</a> · Hipergráficos · <a href="wiki-jardin.html">Jardín dinámico</a></p>
   <span class="tag">Wiki a fondo · Hipergráficos</span>
   <h1>Hipergráficos, diseccionados</h1>
   <p class="lead">La casita de Lumi y Michi en tres dimensiones no usa ningún motor de videojuegos ni un solo modelo, foto o textura descargados. Todo lo que ves sale de cuentas, en un navegador normal y en un portátil sin tarjeta gráfica aparte. Aquí se abre pieza a pieza: desde qué es un fotograma hasta la fórmula de cada luz.</p>
   <div class="nums" aria-label="Los hipergráficos en cifras">
    <div><b>0</b><span>librerías, modelos o texturas de fuera</span></div>
-   <div><b>38</b><span>módulos propios, unas 5.000 líneas</span></div>
-   <div><b>676.409</b><span>triángulos, todos calculados al entrar</span></div>
+   <div><b>49</b><span>módulos propios, unas 6.800 líneas</span></div>
+   <div><b>1 millón</b><span>de triángulos, todos calculados en tu ordenador</span></div>
    <div><b>10</b><span>pasos para dibujar cada imagen</span></div>
-   <div><b>12 ms</b><span>de tarjeta por imagen: 60 por segundo</span></div>
+   <div><b>12,6 ms</b><span>de tarjeta por imagen: 60 por segundo</span></div>
   </div>
  </div>
 </header>
@@ -78,10 +78,10 @@
   <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
    <p>Una película son muchas fotos seguidas. Un mundo en 3D también, con una diferencia: <b>las fotos no existen todavía</b>. El ordenador las hace mientras miras, unas sesenta cada segundo, y cada una depende de lo que acabas de tocar.</p>
    <p>El programa que hace esas fotos se llama <b>motor gráfico</b>. Para cada una tiene que responder a tres preguntas: qué se ve desde aquí, de qué color es cada cosa y qué luz le da. Lo normal es usar un motor ya hecho, que ocupa mucho y viene de fuera. Este está escrito para esta casa.</p>
-   <p>La casa es una isla que flota sobre las nubes: una habitación, una cocina y un jardín con un lapacho siempre en flor. Dentro viven Lumi y Michi, <b>los mismos de la web</b>.</p>
+   <p>La casa es una isla que flota sobre las nubes: una habitación, una cocina y un <a href="wiki-jardin.html">jardín que cambia con las estaciones</a>. Dentro viven Lumi y Michi, <b>los mismos de la web</b>.</p>
   </div>
   <figure class="foto">
-   <img src="img/casita-isla.webp" width="1120" height="630" loading="lazy" alt="La casita sobre su isla flotante, entre nubes, con el jardín y el lapacho en flor.">
+   <img src="img/casita-isla.webp" width="1120" height="630" loading="lazy" alt="La casita sobre su isla flotante, entre nubes, con los dos lapachos en flor y la huerta delante.">
    <figcaption>«Dicen que la primera lección que escribió Lumi pesaba tanto que partió la isla del suelo… y la casa echó a volar.» Es lo primero que se lee al entrar.</figcaption>
   </figure>
   <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
@@ -109,7 +109,7 @@
    <p>Hace falta un ordenador de los últimos años y un navegador al día. No hace falta tarjeta gráfica aparte. Si el ordenador no puede, la página lo dice con palabras normales y ofrece la web, donde está todo lo de clase.</p>
   </div>
   <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
-   <p>Entrar tarda entre 4 y 6 segundos. En ese rato no se descarga la casa: <b>se construye</b>.</p>
+   <p>Entrar tarda unos 4 segundos, o entre 8 y 9 con el portátil a batería. En ese rato no se descarga la casa: <b>se construye</b>.</p>
    <ol class="steps">
     <li><span><b>Comprobar.</b> ¿Sabe este navegador dibujar en 3D? ¿Y guardar colores más brillantes que el blanco? Si no, aviso y salida a la web.</span></li>
     <li><span><b>Levantar.</b> Paredes, ventana, muebles, isla, tejado y jardín, en ese orden. Después, Lumi y Michi.</span></li>
@@ -144,20 +144,20 @@
  <div class="in">
   <h2 id="h-mapa">El mapa del código</h2>
   <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
-   <p>Son 38 módulos en <code>app/mundo_static/</code>. Se entienden mejor por pisos: los de abajo no saben que existen los de arriba.</p>
+   <p>Son 49 módulos en <code>app/mundo_static/</code>. Se entienden mejor por pisos: los de abajo no saben que existen los de arriba.</p>
   </div>
   <figure>
    <div class="scroll">
    <svg class="dia" viewBox="0 0 1040 470" role="img" aria-labelledby="t-pisos d-pisos">
     <title id="t-pisos">Los pisos del código</title>
-    <desc id="d-pisos">De abajo arriba: cuentas y formas; el motor con sus luces y texturas; la casa con sus muebles, los cuerpos y las físicas; el mundo, que los junta; y arriba las manos, la interfaz, los sonidos, la vida con sus sucesos y los juegos. A la derecha, los guiones de la web, que entran por el puente vida.js.</desc>
+    <desc id="d-pisos">De abajo arriba: cuentas y formas; el motor con sus luces y texturas; la casa con sus muebles, los cuerpos y las físicas; el mundo, que los junta; y arriba las manos, la interfaz, los sonidos, la vida con sus sucesos, los juegos y el jardín. A la derecha, los guiones de la web, que entran por el puente vida.js.</desc>
     <g font-size="14">
      <g fill="var(--bg)" stroke="var(--line)" stroke-width="1.5">
       <rect x="20" y="392" width="770" height="60" rx="12"/><rect x="20" y="312" width="770" height="60" rx="12"/><rect x="20" y="212" width="770" height="80" rx="12"/><rect x="20" y="132" width="770" height="60" rx="12" stroke="var(--indigo)" stroke-width="2.5"/><rect x="20" y="20" width="770" height="92" rx="12"/>
       <rect x="840" y="20" width="180" height="172" rx="12" stroke="var(--menta)" stroke-width="2.5"/>
      </g>
      <g font-weight="700"><text x="38" y="418">Cuentas y formas</text><text x="38" y="338">El motor</text><text x="38" y="238">La casa y quien vive en ella</text><text x="38" y="158">El mundo</text><text x="38" y="46">Lo que pasa</text><text x="856" y="46">La web de siempre</text></g>
-     <g font-size="13.5"><text x="38" y="438">mates · formas · sdf (volúmenes que se funden)</text><text x="38" y="358">motor (orden y tamaños) · luces (los programas de la tarjeta) · texturas</text><text x="38" y="258">casa · muebles · taller · despensa · figuras · cuentos</text><text x="38" y="278">huesos · lumi · michi · fisica</text><text x="38" y="178">mundo: el reloj, la cámara, la hora del día y el turno de cada uno</text><text x="38" y="68">vida · sucesos · andanzas · entradas · libera · pintura · tiempo · cocina · empatia</text><text x="38" y="88">juegos · partida · partidas · recreo · cielo · fogon &#160;|&#160; manos · interfaz · sonidos · utileria</text>
+     <g font-size="13.5"><text x="38" y="438">mates · formas · sdf (volúmenes que se funden)</text><text x="38" y="358">motor (orden y tamaños) · luces (los programas de la tarjeta) · texturas</text><text x="38" y="258">casa · muebles · taller · despensa · figuras · cuentos · cama · soga</text><text x="38" y="278">huesos · brazos · lumi · michi · fisica</text><text x="38" y="178">mundo: el reloj, la cámara, la hora del día y el turno de cada uno</text><text x="38" y="66">vida · sucesos · andanzas · entradas · libera · pintura · tiempo · cocina · empatia</text><text x="38" y="84">juegos · partida · partidas · recreo · cielo · fogon &#160;|&#160; manos · interfaz · sonidos · utileria</text><text x="38" y="102">jardín: almanaque · estaciones · jardin · huerta · silvestres · fauna · bichos · criadero</text>
      <text x="856" y="72">31 guiones de Lumi</text><text x="856" y="92">y de Michi</text><text x="856" y="112">+ bienvenida.js</text><text x="856" y="144">Los mismos ficheros,</text><text x="856" y="164">sin copiar ni tocar</text></g>
      <g stroke="currentColor" stroke-width="2" fill="none"><path d="M405 392v-20M405 312v-20M405 212v-20M405 132v-20"/><path d="M840 66h-50" stroke="var(--menta)" stroke-width="3"/></g>
      <g fill="currentColor"><path d="M399 376l6-8 6 8zM399 296l6-8 6 8zM399 196l6-8 6 8zM399 116l6-8 6 8z"/><path d="M798 60l-10 6 10 6z" fill="var(--menta)"/></g>
@@ -171,14 +171,16 @@
    <div class="tabla"><table>
     <tr><th>Módulo</th><th>Líneas</th><th>Qué hay dentro</th></tr>
     <tr><td><code>motor.js</code></td><td>224</td><td>Los pasos del fotograma, los tamaños, las capas de geometría, el recorte y la calidad.</td></tr>
-    <tr><td><code>luces.js</code></td><td>204</td><td>Los programas de la tarjeta: sombras, materiales, rebote, rayos, reflejos, suavizado y cuadro final.</td></tr>
+    <tr><td><code>luces.js</code></td><td>211</td><td>Los programas de la tarjeta: sombras, materiales, rebote, rayos, reflejos, suavizado y cuadro final.</td></tr>
     <tr><td><code>texturas.js</code></td><td>63</td><td>Los materiales pintados al arrancar.</td></tr>
     <tr><td><code>muebles.js</code></td><td>135</td><td>Cada mueble y cada cosa, con su ficha y su historia.</td></tr>
-    <tr><td><code>lumi.js</code> · <code>michi.js</code></td><td>218 · 101</td><td>Los cuerpos, los gestos y las posturas.</td></tr>
-    <tr><td><code>fisica.js</code></td><td>113</td><td>Telas, cuerdas, sólidos, agua, arpa y pétalos.</td></tr>
-    <tr><td><code>mundo.js</code></td><td>191</td><td>Junta todo y le da el turno a cada uno.</td></tr>
-    <tr><td><code>vida.js</code></td><td>251</td><td>El puente con la web.</td></tr>
-    <tr><td><code>sucesos.js</code> · <code>andanzas.js</code> · <code>cocina.js</code></td><td>351 · 418 · 349</td><td>Lo que ocurre: sucesos, actividades y recetas.</td></tr>
+    <tr><td><code>lumi.js</code> · <code>michi.js</code></td><td>244 · 101</td><td>Los cuerpos, los gestos y las posturas.</td></tr>
+    <tr><td><code>fisica.js</code></td><td>114</td><td>Telas, cuerdas, sólidos, agua, arpa y pétalos.</td></tr>
+    <tr><td><code>mundo.js</code></td><td>200</td><td>Junta todo y le da el turno a cada uno.</td></tr>
+    <tr><td><code>vida.js</code></td><td>269</td><td>El puente con la web.</td></tr>
+    <tr><td><code>sucesos.js</code> · <code>andanzas.js</code> · <code>cocina.js</code></td><td>357 · 448 · 428</td><td>Lo que ocurre: sucesos, actividades y recetas.</td></tr>
+    <tr><td><code>brazos.js</code> · <code>cama.js</code> · <code>soga.js</code></td><td>109 · 241 · 73</td><td>Las manos y la boca, la colcha y la soga de la lámpara.</td></tr>
+    <tr><td><code>jardin.js</code> · <code>huerta.js</code> · <code>fauna.js</code></td><td>206 · 131 · 295</td><td>El <a href="wiki-jardin.html">jardín dinámico</a>, que tiene su propia página.</td></tr>
    </table></div>
    <p>Hay pocas líneas, pero son largas: el código es denso a propósito, con un comentario por idea.</p>
   </div>
@@ -187,7 +189,7 @@
    <ul>
     <li>Metros y segundos. El eje <i>y</i> va hacia arriba y −<i>z</i>, hacia el fondo de la habitación.</li>
     <li>La sala va de −6 a 6 en <i>x</i> y de −3,25 a 3,25 en <i>z</i>, con el techo a 3,20. Lo que tiene <i>z</i> menor que −3,3 está fuera.</li>
-    <li>Un objeto es una fila de 12 números (matriz de 3×4). Caben 320, con 64 materiales y 10 luces de lámpara.</li>
+    <li>Un objeto es una fila de 12 números (matriz de 3×4). Caben 460 (340 en tarjetas con límites muy bajos), con 64 materiales y 10 luces de lámpara.</li>
     <li>Los cálculos de vectores devuelven listas nuevas en lo que pasa pocas veces, y escriben en memoria fija en lo que pasa en cada fotograma, para no despertar al recolector de basura.</li>
    </ul>
   </div>
@@ -212,7 +214,7 @@
    <figcaption>El mismo instante, con piel y sin ella. Los triángulos se concentran donde hay curvas: el pelo, la cara, el gato y el borde de la alfombra.</figcaption>
   </figure>
   <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
-   <p>En total son <b>676.409 triángulos</b> en 34 capas y 188 objetos. Cada vértice ocupa 32 bytes justos, así que entran bien en la memoria de vídeo compartida de un portátil:</p>
+   <p>En primavera, con la huerta crecida y visitas en el jardín, son <b>1.011.151 triángulos</b> en 43 capas y 348 objetos. Cada vértice ocupa 32 bytes justos, así que entran bien en la memoria de vídeo compartida de un portátil:</p>
   </div>
   <figure class="nivel n3" style="padding-top:12px">
    <div class="scroll">
@@ -233,7 +235,7 @@
    <ul>
     <li><b>Una sola orden para muebles y huesos.</b> Cada vértice apunta a dos «objetos» y a un peso. En una mesa los dos son el mismo; en el codo de Lumi son el brazo y el antebrazo. No hay un camino aparte para personajes.</li>
     <li><b>Se guarda la matriz de ahora y la del fotograma anterior.</b> Restándolas se sabe cuánto se ha movido cada punto, y eso es lo que necesita el suavizado.</li>
-    <li><b>Versión de lejos.</b> <code>junta()</code> agrupa los vértices en cubitos de 14 mm y se queda con uno por cubito. Los triángulos aplastados desaparecen: 676.409 pasan a 447.312. Comparten los mismos vértices, así que solo cuesta una lista de índices más.</li>
+    <li><b>Versión de lejos.</b> <code>junta()</code> agrupa los vértices en cubitos de 14 mm y se queda con uno por cubito. Los triángulos aplastados desaparecen: 1.052.989 pasan a 596.229. Comparten los mismos vértices, así que solo cuesta una lista de índices más.</li>
     <li><b>Lo que rebota la luz es otra casa, mucho más simple.</b> Por cada pieza se guarda una caja con su color medio. Con esas cajas se calcula el rebote.</li>
     <li><b>Lo menudo no da sombra.</b> Una pieza de menos de 5,5 cm no entra en el mapa de sombras: no se nota y ahorra mucho.</li>
    </ul>
@@ -292,21 +294,21 @@
    <p>Los cristales, el agua, las pompas y las motas no caben en ese sistema, porque a través de ellos se ve otra cosa. Van aparte, después de la luz.</p>
   </div>
   <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
-   <p>Cuánto cuesta cada paso, medido con el cronómetro de la propia tarjeta. Portátil con Core Ultra 5 125U y gráfica integrada, enchufado, calidad media, 1128×640 puntos por dentro y 1520×855 por fuera:</p>
+   <p>Cuánto cuesta cada paso, medido con el cronómetro de la propia tarjeta. Portátil con Core Ultra 5 125U y gráfica integrada, enchufado, calidad media, 1096×616 puntos por dentro y 1520×855 por fuera, con el jardín puesto:</p>
    <div class="tabla"><table class="barras">
     <tr><th>Paso</th><th>Qué hace</th><th style="text-align:right">ms</th><th><span class="oculto-nivel">de los 12</span></th></tr>
-    <tr><td>Sombras</td><td>Mapas del sol y de la lámpara</td><td class="v">2,68</td><td class="b"><i style="--v:74.4"></i></td></tr>
-    <tr><td>Visible</td><td>Las cuatro láminas de datos</td><td class="v">3,60</td><td class="b"><i style="--v:100"></i></td></tr>
-    <tr><td>Rebote</td><td>Una sonda nueva de las 120</td><td class="v">0,47</td><td class="b"><i style="--v:13"></i></td></tr>
-    <tr><td>Rincones</td><td>Oclusión a media resolución</td><td class="v">0,36</td><td class="b"><i style="--v:10"></i></td></tr>
-    <tr><td>Rayos</td><td>Aire iluminado a un cuarto</td><td class="v">0,25</td><td class="b"><i style="--v:7"></i></td></tr>
-    <tr><td>Luz</td><td>Materiales, sombras suaves y reflejos</td><td class="v">2,57</td><td class="b"><i style="--v:71.4"></i></td></tr>
-    <tr><td>Cristal</td><td>Cristales, agua, lluvia y motas</td><td class="v">0,09</td><td class="b"><i style="--v:2.5"></i></td></tr>
-    <tr><td>Suaviza</td><td>Mezcla con los fotogramas anteriores</td><td class="v">0,54</td><td class="b"><i style="--v:15"></i></td></tr>
-    <tr><td>Resplandor</td><td>El halo de lo que brilla</td><td class="v">0,24</td><td class="b"><i style="--v:6.7"></i></td></tr>
-    <tr><td>Final</td><td>Pinceladas, color y grano</td><td class="v">1,49</td><td class="b"><i style="--v:41.4"></i></td></tr>
+    <tr><td>Sombras</td><td>Mapas del sol y de la lámpara</td><td class="v">2,93</td><td class="b"><i style="--v:59.9"></i></td></tr>
+    <tr><td>Visible</td><td>Las cuatro láminas de datos</td><td class="v">4,89</td><td class="b"><i style="--v:100.0"></i></td></tr>
+    <tr><td>Rebote</td><td>Una sonda nueva de las 120</td><td class="v">0,40</td><td class="b"><i style="--v:8.2"></i></td></tr>
+    <tr><td>Rincones</td><td>Oclusión a media resolución</td><td class="v">0,28</td><td class="b"><i style="--v:5.7"></i></td></tr>
+    <tr><td>Rayos</td><td>Aire iluminado a un cuarto</td><td class="v">0,26</td><td class="b"><i style="--v:5.3"></i></td></tr>
+    <tr><td>Luz</td><td>Materiales, sombras suaves y reflejos</td><td class="v">2,02</td><td class="b"><i style="--v:41.3"></i></td></tr>
+    <tr><td>Cristal</td><td>Cristales, agua, lluvia y motas</td><td class="v">0,09</td><td class="b"><i style="--v:1.8"></i></td></tr>
+    <tr><td>Suaviza</td><td>Mezcla con los fotogramas anteriores</td><td class="v">0,50</td><td class="b"><i style="--v:10.2"></i></td></tr>
+    <tr><td>Resplandor</td><td>El halo de lo que brilla</td><td class="v">0,21</td><td class="b"><i style="--v:4.3"></i></td></tr>
+    <tr><td>Final</td><td>Pinceladas, color y grano</td><td class="v">1,37</td><td class="b"><i style="--v:28.0"></i></td></tr>
    </table></div>
-   <p>Suman 12,3 ms. El total medido de una vez da 12,1, y el límite para ir a 60 es de 16,7. Hay un undécimo paso, el <b>desenfoque</b>, que solo existe mientras miras algo de cerca.</p>
+   <p>Suman 12,9 ms. El total medido de una vez da 12,6, y el límite para ir a 60 es de 16,7. Hay un undécimo paso, el <b>desenfoque</b>, que solo existe mientras miras algo de cerca.</p>
   </div>
   <div class="nivel n4"><span class="chip">Nivel 4 · Las tripas</span>
    <div class="tabla"><table>
@@ -500,7 +502,7 @@ c = mix(original, c, fuerza * (esPiel ? .35 : 1.));</code></pre>
     <li><b><code>porHuecos()</code></b>: desde dentro, el exterior solo puede verse por la ventana y por la puerta, así que se recorta contra esos dos rectángulos.</li>
     <li><b><code>menuda()</code></b> elige la versión de lejos cuando el cubito de 14 mm ocupa en pantalla menos de cierto número de puntos: 0,8 en alta, 1,3 en media, 2,6 en mínima.</li>
     <li>Lo que queda va en una sola llamada con <code>multiDrawElements</code>.</li>
-    <li>La vista general pasa así de 622.000 a 416.000 triángulos.</li>
+    <li>La vista general pasa así de 1.076.367 a 567.773 triángulos.</li>
     <li>El mundo se calcula aparte del dibujo: si el ordenador va lento, se dan varios pasos cortos (hasta cinco, de 50 ms como mucho) por imagen. Nadie anda a cámara lenta y las telas no explotan.</li>
     <li>Con batería se conforma con el 75 % del tiempo de tarjeta, para que Windows no tenga que frenarla a tirones. Al enchufar, vuelve a media.</li>
     <li>Con la pestaña oculta no se calcula nada.</li>
@@ -514,7 +516,7 @@ c = mix(original, c, fuerza * (esPiel ? .35 : 1.));</code></pre>
   <h2 id="h-cue">Los cuerpos de Lumi y Michi</h2>
   <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
    <p>Los dos están modelados como si fueran de plastilina: una bola para la cabeza, un óvalo para la barriga, un churro para cada brazo… y se funden unos con otros donde se tocan. Por eso no hay costuras en el cuello ni en los hombros.</p>
-   <p>Dentro llevan un esqueleto: <b>34 huesos Lumi y 35 Michi</b>. Ningún movimiento está grabado. Cuando Lumi coge una taza, se calcula dónde está la taza y cómo hay que doblar el codo para llegar.</p>
+   <p>Dentro llevan un esqueleto: <b>44 huesos Lumi y 35 Michi</b>. Ningún movimiento está grabado. Cuando Lumi coge una taza, se calcula dónde está la taza y cómo hay que doblar el codo para llegar.</p>
   </div>
   <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
    <div class="cols">
@@ -539,6 +541,14 @@ c = mix(original, c, fuerza * (esPiel ? .35 : 1.));</code></pre>
    </div>
    <figcaption>Cinemática inversa de dos huesos: el teorema de Pitágoras, dos veces. El «polo» evita que el codo se doble hacia donde no puede.</figcaption>
   </figure>
+  <div class="pares">
+   <figure class="foto"><img src="img/hiper-boca.webp" width="720" height="468" loading="lazy" alt="Lumi, muy de cerca, con la boca abierta y una cuchara de vorí vorí a punto de entrar."><figcaption>Un bocado. La cuchara viaja derecha, la boca se abre cuando la ve cerca, se cierra sobre ella y después mastica.</figcaption></figure>
+   <div class="nivel n2" style="margin-top:0"><span class="chip">Nivel 2 · Cómo funciona</span>
+    <h4>Manos que no se tuercen</h4>
+    <p>Antes se decía adónde iba la mano, y la muñeca se las arreglaba como podía: al remover o al picar acababa doblada al revés. Ahora se dice <b>dónde está lo que se agarra y hacia dónde sale el mango</b>. El antebrazo gira, la muñeca pone lo poco que falta y los dedos se cierran sobre lo que hay.</p>
+    <p>Hay 13 agarres. No se coge igual un cuchillo que una taza, una miga o una pelota de masa.</p>
+   </div>
+  </div>
   <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
    <p>El cuerpo se describe con <b>distancias con signo</b>: una función que en cada punto del espacio dice a cuánto está la superficie, negativa por dentro. Dos formas se funden con un mínimo suave:</p>
    <div class="formula">smin(a, b) = min(a, b) − k·h²/4 &#160;&#160; con &#160;&#160; h = máx(k − |a − b|, 0) / k</div>
@@ -550,6 +560,7 @@ c = mix(original, c, fuerza * (esPiel ? .35 : 1.));</code></pre>
     <li><b>Primero a bulto.</b> El volumen se recorre en bloques de 4×4×4 celdas. Si el centro de un bloque está lejos de la superficie, no se calcula dentro; si está cerca, solo se miran las piezas que pueden contar allí. Es lo que permite crear los dos cuerpos en menos de un segundo.</li>
     <li><b>Dos pasadas de Newton</b> llevan cada vértice justo a la superficie, y su dirección sale de la propia función con cuatro lecturas en tetraedro. Los pliegues se oscurecen mirando a cuánto queda la superficie un poco más arriba.</li>
     <li><b>Un gesto es una función del tiempo:</b> <code>f(u, L) → { mD, mI, torso, cab, cadera, salto… }</code>. Dice dónde van las manos y cuánto se inclina el cuerpo; lo demás lo pone el esqueleto. Hay más de 50, y los sucesos añaden los suyos.</li>
+    <li><b>Una mano</b> son la palma, el pulgar y cuatro dedos con sus falanges, movidos por seis huesos. La orden que recibe es corta: el punto que se agarra, el agarre, hacia dónde mira la palma y por dónde sale el mango. Un bocado es otra función del tiempo que reparte cuatro cosas: cuánto ha viajado la cuchara, cuánto se abre la boca, cuándo aprietan los labios y cuánto se mastica.</li>
     <li><b>Aplastar y estirar.</b> Un número por cuerpo lo hace más bajo y más ancho, o al revés, conservando el volumen. Es un viejo truco de los dibujos animados.</li>
     <li><b>Caminos:</b> A* sobre la cuadrícula, con un sobreprecio cerca de los muebles para que no vaya rozando, y después se quitan los puntos que sobran si hay línea recta libre.</li>
    </ul>
@@ -565,14 +576,19 @@ c = mix(original, c, fuerza * (esPiel ? .35 : 1.));</code></pre>
   </div>
   <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
    <div class="cols">
-    <div class="card"><h4>🪟 Telas</h4><p>Dos cortinas de 24×15 cuadros. Cada nudo tira de sus vecinos y recuerda dónde tenía el pliegue.</p></div>
-    <div class="card"><h4>🧵 Cuerdas</h4><p>El hilo del ovillo, la guirnalda de bombillas y el cable de la lámpara: cuentas de un collar que no se pueden separar.</p></div>
+    <div class="card"><h4>🪟 Telas</h4><p>Dos cortinas de 24×15 cuadros, y la colcha de la cama, con 725 nudos. Cada nudo tira de sus vecinos y recuerda dónde tenía el pliegue.</p></div>
+    <div class="card"><h4>🧵 Cuerdas</h4><p>El hilo del ovillo, la guirnalda de bombillas y la soga de la lámpara: cuentas de un collar que no se pueden separar.</p></div>
     <div class="card"><h4>🧊 Cosas sueltas</h4><p>Cubos de letras, pelota, ovillo, peluche, mochila, tetera, radio… Se cogen, se lanzan, se apilan y se duermen cuando paran.</p></div>
     <div class="card"><h4>💧 Agua</h4><p>El estanque y el cuenco son cuadrículas donde cada punto quiere ponerse a la altura de los de al lado. De ahí salen solas las ondas.</p></div>
     <div class="card"><h4>🎶 Arpa</h4><p>36 cuerdas. Cada una es una onda que se apaga: se ve vibrar y suena su nota.</p></div>
     <div class="card"><h4>🌸 Pétalos y motas</h4><p>90 pétalos y 90 papelitos que planean con el viento, y hasta 900 puntos de luz: polvo, vapor, chispas y luciérnagas.</p></div>
    </div>
   </div>
+  <div class="pares">
+   <figure class="foto"><img src="img/hiper-soga.webp" width="600" height="320" loading="lazy" alt="La lámpara de mimbre, inclinada tras un empujón, colgada de una soga atada a la viga."><figcaption><b>La lámpara de mimbre</b>, después de un empujón. Si le das fuerte, sube, la soga se afloja y al caer da el tirón.</figcaption></figure>
+   <figure class="foto"><img src="img/hiper-gancho.webp" width="720" height="389" loading="lazy" alt="El gancho de hierro de la viga, muy de cerca, con el ojal de la soga y su ligada de hilo."><figcaption><b>De dónde cuelga.</b> Tres cabos retorcidos, un ojal, una ligada de hilo y un gancho de hierro en la viga.</figcaption></figure>
+  </div>
+  <figure class="foto"><img src="img/hiper-manta.webp" width="956" height="540" loading="lazy" alt="Lumi duerme bajo una colcha de retales que marca el bulto de su cuerpo; Michi está sentado a los pies y los zapatos, en el suelo."><figcaption><b>La hora de dormir.</b> Lumi abre la cama, se sienta, se descalza, mete las piernas por debajo y se tapa. Bigotes, el peluche, duerme a su lado. La colcha pesa, se arruga y sube y baja cuando respira.</figcaption></figure>
   <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
    <p>Casi todo es <b>dinámica basada en posiciones</b>. En vez de sumar fuerzas, se mueve cada punto y luego se corrige hasta que cumple las reglas («estos dos están a 6 cm», «no se entra en la pared»). No puede explotar, ni siquiera si un fotograma llega tarde.</p>
    <div class="formula">x′ = x + (x − x_antes)·0,985 + g·Δt² &#160;&#160;&#160; y después, 4 vueltas corrigiendo distancias</div>
@@ -584,6 +600,8 @@ c = mix(original, c, fuerza * (esPiel ? .35 : 1.));</code></pre>
     <li>Un cuerpo que lleva 0,45 s a menos de 4,5 cm/s se duerme y deja de costar. Un golpe lo despierta.</li>
     <li>Las manos son un muelle hacia el puntero, y al soltar se hereda la velocidad de los últimos seis fotogramas, con tope de 7 m/s.</li>
     <li>Lumi y Michi son bolas invisibles para las telas y las cosas: por eso pueden atravesar una cortina o empujar un cubo.</li>
+    <li><b>La soga</b> va a 240 pasos por segundo. La lámpara es un palo con peso arriba y abajo, así que cabecea respecto a la soga, y la soga se tuerce y se destuerce sola. No estira, pero sí se afloja: por eso hay tirón.</li>
+    <li><b>La colcha</b> se apoya en lo que tiene debajo (el colchón, las piernas, la barriga que respira), y si Michi salta encima, el aire corre hacia los bordes. Moviéndose cuesta 1,8 ms de procesador; quieta se duerme y baja a 0,002.</li>
     <li>Agua: <code>v += (media de los 4 vecinos − y)·k·Δt</code>, con dos pasos por fotograma y sin calcular nada cuando está en calma.</li>
     <li>Cuerda del arpa: <code>A·e<sup>−1,7t</sup>·sen(2πft)·sen(πx)</code>, más un segundo armónico que le da vida.</li>
    </ul>
@@ -740,7 +758,7 @@ c = mix(original, c, fuerza * (esPiel ? .35 : 1.));</code></pre>
   <div class="nivel n1"><span class="chip">Nivel 1 · Desde cero</span>
    <p>Fuera hay mañana, tarde, atardecer y noche, y hace sol, hay nubes, llueve o hay tormenta. Cuando llueve, el agua resbala por el cristal de la ventana y cae en el estanque. Si escampa de día, sale el arcoíris. De noche hay luciérnagas.</p>
   </div>
-  <figure class="foto"><img src="img/casita-jardin.webp" width="1120" height="630" loading="lazy" alt="El jardín con el lapacho en flor, el estanque y la casa detrás."><figcaption>El lapacho es el árbol nacional de Paraguay. Aquí no deja de florecer.</figcaption></figure>
+  <figure class="foto"><img src="img/casita-jardin.webp" width="1120" height="630" loading="lazy" alt="El jardín en primavera, con el lapacho en flor, la huerta, el estanque y la casa detrás."><figcaption>El lapacho es el árbol nacional del Paraguay, y aquí florece en su mes. Las estaciones, la huerta y los animales están contados en <a href="wiki-jardin.html">Jardín dinámico</a>.</figcaption></figure>
   <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
    <p>El tiempo lo decide la web, como siempre: así, si en la habitación de la web hay tormenta y Lumi tiene miedo, aquí también. La casita lo enseña: cierra el cielo, enfría los colores, moja y pone los truenos después del rayo.</p>
    <p>Cada hora del día es una receta de luz: de dónde viene el sol, su fuerza y su color, el cielo arriba y en el horizonte, las nubes, las lámparas y el tono de las sombras. Pasar de una a otra es mezclar las dos recetas.</p>
@@ -832,7 +850,7 @@ class Papel extends Partida {
    <p>Lo que hay que recordar:</p>
    <ul>
     <li>Un fichero nuevo tiene que entrar en <code>ESTATICOS</code>, en <code>app/lumi_mundo.py</code>. Si no, la página da un 404, y la prueba lo dice antes.</li>
-    <li>Quedan plazas: 188 objetos de 320 y 51 materiales de 64. Lo que no se mueve no gasta objeto si se cose a otro.</li>
+    <li>Quedan plazas: 348 objetos de 460 y 51 materiales de 64. Lo que no se mueve no gasta objeto si se cose a otro.</li>
     <li>Un programa de sombreado arriesgado se prueba con <b>un solo fotograma</b> y mirando <code>gl.getError()</code>: si la tarjeta se reinicia, lo nota todo el ordenador.</li>
     <li>Toda función nueva lleva su botón y su tecla, y respeta «Menos movimiento».</li>
    </ul>
@@ -844,7 +862,7 @@ class Papel extends Partida {
  <div class="in">
   <h2 id="h-pru">Cómo se prueba, y lo que salió mal</h2>
   <div class="nivel n2"><span class="chip">Nivel 2 · Cómo funciona</span>
-   <p>Hay dos clases de pruebas. Las automáticas (<code>tests/test_mundo_065.py</code>) miran lo que no se debe romper: que la lista de ficheros sea exacta, que cada módulo exporte lo que otro le pide, que no haya direcciones de fuera, que la web no cargue nada de esto, que haya diez juegos con su historia y nueve recetas. Lo que se ve se prueba en un navegador de verdad, con imágenes, y se compara antes y después.</p>
+   <p>Hay dos clases de pruebas. Las automáticas (<code>tests/test_mundo_065.py</code>) miran lo que no se debe romper: que la lista de ficheros sea exacta, que cada módulo exporte lo que otro le pide, que no haya direcciones de fuera, que la web no cargue nada de esto, que haya diez juegos con su historia y nueve recetas. El jardín tiene las suyas (<code>tests/test_jardin_066.py</code>). Lo que se ve se prueba en un navegador de verdad, con imágenes, y se compara antes y después.</p>
   </div>
   <div class="nivel n3"><span class="chip">Nivel 3 · Técnico</span>
    <p>Los errores que más enseñaron:</p>
@@ -855,6 +873,10 @@ class Papel extends Partida {
     <tr><td>Con poca batería, la calidad bajaba hasta el suelo y aun así iba lento</td><td>La que frenaba era Windows, no la casa</td><td>Si la tarjeta va sobrada, no se toca la calidad</td></tr>
     <tr><td>La luz del techo salía a manchas</td><td>Había sondas metidas dentro de los muebles</td><td>Copian a su vecina</td></tr>
     <tr><td>Al mirar algo de cerca, el fondo dejó de desenfocarse</td><td>Dos cosas distintas usaban el mismo nombre, y una pisaba a la otra en cada fotograma</td><td>Cada una con su nombre, y una prueba que lo vigila. Apareció al escribir esta página</td></tr>
+    <tr><td>La lámpara de mimbre parecía flotar</td><td>El cable estaba, pero los tubos finos tenían las caras del revés y solo se veían por dentro</td><td>Caras en su sitio y, ya puestos, una soga con gancho, nudo y peso</td></tr>
+    <tr><td>La boca abierta no tenía fondo: se veía piel</td><td>Lo mismo, en el interior de la boca y en los dientes</td><td>Se les dio la vuelta</td></tr>
+    <tr><td>Lumi atravesaba la manta, y el peluche quedaba en medio</td><td>La colcha era una pieza rígida y nadie apartaba nada</td><td>Una tela que se apoya en lo que tiene debajo. Lumi coge antes a Bigotes y luego lo acuesta a su lado</td></tr>
+    <tr><td>En la portada, media casa asomaba fuera de la isla</td><td>La isla se dibujó antes de que la casa creciera por detrás</td><td>La isla se alarga hasta sostenerla entera, y las sombras del sol cubren todo lo que se ve</td></tr>
    </table></div>
   </div>
  </div>
@@ -900,7 +922,7 @@ class Papel extends Partida {
   </dl>
   <div class="sig">
    <a class="boton sec" href="wiki-web.html">← La web, diseccionada</a>
-   <a class="boton" href="wiki.html">Wiki técnica general →</a>
+   <a class="boton" href="wiki-jardin.html">Jardín dinámico →</a>
   </div>
  </div>
 </section>

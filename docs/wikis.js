@@ -31,8 +31,8 @@
     const capas = [...v.querySelectorAll('ol.capas > li')];
     if (capas.length < 2) return;
     let k = 0, reloj = 0;
-    const grupo = 'capa-' + n;
-    const para = () => { clearInterval(reloj); reloj = 0; monta.textContent = '▶ Montarla paso a paso'; };
+    const grupo = 'capa-' + n, pasa = v.dataset.pasa || '▶ Montarla paso a paso';
+    const para = () => { clearInterval(reloj); reloj = 0; monta.textContent = pasa; };
     const ve = (i, foco) => {
       k = (i + capas.length) % capas.length;
       capas.forEach((c, j) => c.classList.toggle('esta', j === k));
@@ -43,7 +43,7 @@
       const sig = capas[(k + 1) % capas.length].querySelector('img');
       if (sig) sig.loading = 'eager';
     };
-    const monta = crea('button', { type: 'button', class: 'pasa', text: '▶ Montarla paso a paso', onclick: () => {
+    const monta = crea('button', { type: 'button', class: 'pasa', text: pasa, onclick: () => {
       if (reloj) { para(); return; }
       ve(0); monta.textContent = '⏸ Parar';
       reloj = setInterval(() => { if (k + 1 >= capas.length) para(); else ve(k + 1); }, 2200);
@@ -66,5 +66,24 @@
     c.querySelectorAll('img').forEach((i) => { i.draggable = false; });
     c.classList.add('on');
     pon(50);
+  });
+})();
+
+/* El año en una gráfica: una raya marca el mes y debajo se leen sus valores, que salen de la tabla. Sin JavaScript quedan la gráfica y la tabla. */
+(function () {
+  'use strict';
+  document.querySelectorAll('.anual').forEach((f) => {
+    const svg = f.querySelector('svg'), raya = f.querySelector('.raya'), lee = f.querySelector('.lee'), L = [...f.querySelectorAll('tr[data-lee]')];
+    if (!svg || !raya || !lee || L.length !== 12) return;
+    const [x0, x1] = [172, 884], r = document.createElement('input'), et = document.createElement('label');
+    const ve = (m) => { m = Math.min(11, Math.max(0, m)); r.value = String(m + 1); r.setAttribute('aria-valuetext', L[m].querySelector('th').textContent); raya.setAttribute('transform', 'translate(' + (x0 + (x1 - x0) * (m + 0.5) / 12) + ' 0)'); lee.textContent = L[m].dataset.lee; };
+    Object.assign(r, { type: 'range', min: '1', max: '12', step: '1' });
+    r.addEventListener('input', () => ve(r.value - 1));
+    et.className = 'mando'; et.append('Mueve el mes, o pasa por encima de la gráfica:', r);
+    lee.setAttribute('aria-live', 'polite'); lee.before(et);
+    svg.addEventListener('pointermove', (e) => { const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 900; if (x >= x0 && x <= x1) ve(Math.floor((x - x0) / (x1 - x0) * 12)); });
+    svg.addEventListener('pointerdown', (e) => { const b = svg.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 900; if (x >= x0 && x <= x1) ve(Math.floor((x - x0) / (x1 - x0) * 12)); });
+    raya.removeAttribute('visibility');
+    ve(new Date().getMonth());
   });
 })();
