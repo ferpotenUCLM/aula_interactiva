@@ -23,7 +23,7 @@ Hecha con Python (FastAPI) en el servidor y HTML, CSS y JavaScript sin framework
 
 ## Vídeo de demostración
 
-▶️ **[Ver el vídeo de demostración](ENLACE_AL_VIDEO)**
+▶️ **[Ver el vídeo de demostración](https://www.youtube.com/watch?v=4XvK-fx8o0U)**
 
 📘 **[Wiki técnica](docs/wiki/README.md)**: 16 páginas con diagramas que se leen aquí mismo en GitHub (arquitectura, flujo de
 la clase, respaldo sin internet, módulos, seguridad, rendimiento, accesibilidad, despliegue, la casita en 3D y su jardín). Versión visual en una sola página: [`docs/wiki.html`](docs/wiki.html).
